@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "fetchedAt": "2026-12-24T08:58:25.421Z",
+    "apiBase": "https://openapi.foodsafetykorea.go.kr/api",
+    "keyMode": "sample",
+    "note": "sample 인증키: 엔드포인트마다 최대 5행만 조회됩니다. 실제 발급 키를 MFDS_API_KEY에 넣고 다시 실행하면 1000행씩 전수 조회합니다.",
+    "endpoints": {
+      "I0490": {
+        "title": "식품 회수·판매중지",
+        "endpoint": "https://openapi.foodsafetykorea.go.kr/api/{KEY}/I0490/json/1/1000",
+        "totalCount": 397,
+        "rowsFetched": 5,
+        "pages": 1,
+        "resultCode": "INFO-000",
+        "resultMsg": "정상처리되었습니다."
+      },
+      "I0080": {
+        "title": "어린이 기호식품 품질인증",
+        "endpoint": "https://openapi.foodsafetykorea.go.kr/api/{KEY}/I0080/json/1/1000",
+        "totalCount": 5,
+        "rowsFetched": 5,
+        "pages": 1,
+        "resultCode": "INFO-000",
+        "resultMsg": "정상처리되었습니다."
+      },
+      "I2715": {
+        "title": "해외직구 위해식품 차단",
+        "endpoint": "https://openapi.foodsafetykorea.go.kr/api/{KEY}/I2715/json/1/1000",
+        "totalCount": 5489,
+        "rowsFetched": 5,
+        "pages": 1,
+        "resultCode": "INFO-000",
+        "resultMsg": "정상처리되었습니다."
+      }
+    },
+    "status": "ok"
+  },
+  "I0490": [
+    {
+      "name": "위생랩",
+      "company": "주식회사 목원무역",
+      "reason": "디에틸헥실아디페이트 규격 초과",
+      "grade": "3등급",
+      "date": "2026-12-24",
+      "reportNo": "",
+      "barcode": "8809623890911",
+      "type": "기구용기포장"
+    },
+    {
+      "name": "녹차모찌 붕어빵",
+      "company": "(주)디앤푸드 여주공장",
+      "reason": "보존료(데히드로초산나트륨) 사용 기준 부적합",
+      "grade": "3등급",
+      "date": "2026-12-22",
+      "reportNo": "20210393340170",
+      "barcode": "",
+      "type": "가공식품"
+    },
+    {
+      "name": "대림선 신선한 김밥우엉",
+      "company": "(주)진푸드",
+      "reason": "보존료(파라옥시안식향산에틸) 사용 기준 위반",
+      "grade": "3등급",
+      "date": "2026-12-22",
+      "reportNo": "2002056801252",
+      "barcode": "8801066650206",
+      "type": "가공식품"
+    },
+    {
+      "name": "순살 간장 새우장",
+      "company": "다미식품",
+      "reason": "표시대상 알레르기 유발 원료성분(새우,대두,밀) 미표시",
+      "grade": "1등급",
+      "date": "2026-12-23",
+      "reportNo": "2018052700561",
+      "barcode": "",
+      "type": "가공식품"
+    },
+    {
+      "name": "프로틴 피스타치오 초코",
+      "company": "(주)리빙라이프",
+      "reason": "알레르기 유발물질 (땅콩) 표시 미표기",
+      "grade": "1등급",
+      "date": "2026-12-17",
+      "reportNo": "20030368010921",
+      "barcode": "8800341680334",
+      "type": "가공식품"
+    }
+  ],
+  "I0080": [
+    {
+      "name": "요미요미 유기농쌀과자 초록 1단계",
+      "company": "도울바이오푸드영농조합법인",
+      "foodType": "과자",
+      "startDate": "20121012",
+      "endDate": "20141011",
+      "certNo": "20120025",
+      "reportNo": "20080517001115"
+    },
+    {
+      "name": "요미요미 유기농 쌀과자 초록 2단계",
+      "company": "도울바이오푸드영농조합법인",
+      "foodType": "과자",
+      "startDate": "20121012",
+      "endDate": "20141011",
+      "certNo": "20120024",
+      "reportNo": "20080517001118"
+    },
+    {
+      "name": "백설오리지널더(The)건강한핫도그",
+      "company": "(주)우양",
+      "foodType": "빵류",
+      "startDate": "20120726",
+      "endDate": "20140725",
+      "certNo": "20120021",
+      "reportNo": "2008030823412"
+    },
+    {
+      "name": "메로나",
+      "company": "(주)빙그레",
+      "foodType": "아이스밀크",
+      "startDate": "20120704",
+      "endDate": "20140703",
+      "certNo": "20120013",
+      "reportNo": "199805750012"
+    },
+    {
+      "name": "메로나",
+      "company": "(주)빙그레",
+      "foodType": "아이스밀크",
+      "startDate": "20120704",
+      "endDate": "20140703",
+      "certNo": "20120012",
+      "reportNo": "1998026202958"
+    }
+  ],
+  "I2715": [
+    {
+      "name": "GREVIP MAX STRENGTH PUERARIA MIRIFICA",
+      "company": "GREVIP",
+      "country": "미국",
+      "ingredient": "Pueraria mirifica",
+      "date": "20261221",
+      "url": "http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260398&atch_file_seq=2743224&prgr_idntfc_grp=SELFIMPORTCUS, http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260398&atch_file_seq=2743225&prgr_idntfc_grp=SELFIMPORTCUS"
+    },
+    {
+      "name": "Naturebell DHEA dehydroepiandrosterone 100mg",
+      "company": "Naturebell",
+      "country": "미국",
+      "ingredient": "Dehydroepiandrosterone",
+      "date": "20261221",
+      "url": "http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260397&atch_file_seq=2743222&prgr_idntfc_grp=SELFIMPORTCUS, http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260397&atch_file_seq=2743223&prgr_idntfc_grp=SELFIMPORTCUS"
+    },
+    {
+      "name": "EV ERA VITAL PRE-WORKOUT ORANGE MANGO",
+      "company": "ERA Vital",
+      "country": "미국",
+      "ingredient": "L-citrulline",
+      "date": "20261221",
+      "url": "http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260396&atch_file_seq=2743220&prgr_idntfc_grp=SELFIMPORTCUS, http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260396&atch_file_seq=2743221&prgr_idntfc_grp=SELFIMPORTCUS"
+    },
+    {
+      "name": "NaturesPlus HIGH POTENCY SUPER B-50 Balanced B-Complex",
+      "company": "NaturesPlus",
+      "country": "미국",
+      "ingredient": "Para-aminobenzoic acid",
+      "date": "20261221",
+      "url": "http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260395&atch_file_seq=2743218&prgr_idntfc_grp=SELFIMPORTCUS, http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260395&atch_file_seq=2743219&prgr_idntfc_grp=SELFIMPORTCUS"
+    },
+    {
+      "name": "PROSUPPS HYDE NIGHTMARE INTENSE ENERGY PRE-WORKOUT BLOOD BERRY",
+      "company": "PROSUPPS",
+      "country": "미국",
+      "ingredient": "L-Citrulline",
+      "date": "20261221",
+      "url": "http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260394&atch_file_seq=2743216&prgr_idntfc_grp=SELFIMPORTCUS, http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq=20260394&atch_file_seq=2743217&prgr_idntfc_grp=SELFIMPORTCUS"
+    }
+  ]
+}

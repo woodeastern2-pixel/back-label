@@ -1,0 +1,469 @@
+# 「뒷면 스티커」 v5.1 검증 로그 — 2026-12-25T01:26:54.367Z · BASE http://127.0.0.1:3175
+
+
+==================== 360×800 ====================
+[/] 360px — overflowX 0px · maxFont 36px (hero 36px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0 · hero chroma 44.8%
+    (촬영 시 scrollY=0)
+  ok   / 360px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 360px 콘솔·요청 오류 0 — errors=0
+  ok   / 360px 외부 요청 0 — external=0
+  ok   / 360px 각설탕 텍스트 0 — 0건
+  ok   / 360px 말하지 않음 텍스트 0 — 0건
+  ok   / 360px 실험실 영문 용어 0
+  ok   / 360px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 360px 글자 잘림 0 — clipped=0
+  ok   / 360px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (360px) — cardOverflow=0
+  ok   히어로 실제 질문 표시 (360px) — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 빠진 항목 한 줄 (360px) — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   히어로 GenRank 원문 링크 (360px) — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 측정일 2026-12-20 (360px) — 측정일 2026-12-20
+  ok   히어로 식약처 DB 기준 명시 (360px) — 식약처 공식 DB · 100ml 기준
+  ok   히어로 대표 제품 탭 4개 (360px) — tabs=4
+  ok   히어로 유채 면적 360px ≥ 25% — 44.8%
+[/p/불닭볶음면] 360px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 360px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 360px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 360px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 360px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 360px 말하지 않음 텍스트 0 — 0건
+  ok   /p/불닭볶음면 360px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 360px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 360px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 360px 겹침 0 — overlap=0
+[/facts] 360px — overflowX 0px · maxFont 32px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 273 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    offscreen: [{"inScene":false,"tag":"th","cls":"num","left":307,"right":386,"text":"열량 kcal"},{"inScene":false,"tag":"th","cls":"num","left":386,"right":447,"text":"당류 g"},{"inScene":false,"tag":"th","cls":"num","left":447,"right":509,"text":"원산지"},{"inScene":false,"tag":"th","cls":"num","left":509,"right":596,"text":"감미료 이름"},{"inScene":false,"tag":"th","cls":"num","left":596,"right":672,"text":"언급 없음"},{"inScene":false,"tag":"td","cls":"num n-zero","left":307,"right":386,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-dim","left":386,"right":447,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-zero","left":447,"right":509,"text":"0"}]
+    (촬영 시 scrollY=0)
+  ok   /facts 360px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 360px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 360px 외부 요청 0 — external=0
+  ok   /facts 360px 각설탕 텍스트 0 — 0건
+  ok   /facts 360px 말하지 않음 텍스트 0 — 0건
+  ok   /facts 360px 실험실 영문 용어 0
+  ok   /facts 360px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 360px 글자 잘림 0 — clipped=0
+  ok   /facts 360px 겹침 0 — overlap=0
+[/scan (판정 결과)] 360px — overflowX 0px · maxFont 32px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두","cautions":"식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요.","verdictText":"한눈에 보는 판정 촬영 파일 label-clean.png 감미료 2종 · 주의 성분 2종을 찾았어요 ‘하루 단백 초코 쉐이크’ · 인식 신뢰도 87% · 모든 칸 인식됨 OCR 보정 확인 필요: 당류 열량 125 kcal 당류 8 g 나트륨 180 mg 원산지 미국산 1 원재료명 정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 2 식품첨가물 · 감미료 2종 아스파탐 수크랄로스 3 알레르기 유발물질 19종 · 주의 성분 2종 우유 대두 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요. 5 식약처 공개 DB 대조 · ‘하루 단백 초코 쉐이크’ 회수·판매중지 I0490 일치 없음 398건 전수 대조 해외직구 차단 I2715 일치 없음 5,479건 전수 대조 어린이 품질인증 I0080 일치 없음 540건 전수 대조 조회 결과 없음은 안전 보증이 아닙니다. 감미료는 공개 영양"}
+  ok   /scan (판정 결과) 360px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 360px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 360px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 360px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 360px 말하지 않음 텍스트 0 — 0건
+  ok   /scan (판정 결과) 360px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 360px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 360px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 360px 겹침 0 — overlap=0
+
+==================== 390×844 ====================
+[/] 390px — overflowX 0px · maxFont 36px (hero 36px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0 · hero chroma 46.6%
+    (촬영 시 scrollY=0)
+  ok   / 390px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 390px 콘솔·요청 오류 0 — errors=0
+  ok   / 390px 외부 요청 0 — external=0
+  ok   / 390px 각설탕 텍스트 0 — 0건
+  ok   / 390px 말하지 않음 텍스트 0 — 0건
+  ok   / 390px 실험실 영문 용어 0
+  ok   / 390px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 390px 글자 잘림 0 — clipped=0
+  ok   / 390px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (390px) — cardOverflow=0
+  ok   히어로 실제 질문 표시 (390px) — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 빠진 항목 한 줄 (390px) — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   히어로 GenRank 원문 링크 (390px) — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 측정일 2026-12-20 (390px) — 측정일 2026-12-20
+  ok   히어로 식약처 DB 기준 명시 (390px) — 식약처 공식 DB · 100ml 기준
+  ok   히어로 대표 제품 탭 4개 (390px) — tabs=4
+  ok   히어로 최대 활자 390≥32px — 36px
+  ok   히어로 유채 면적 390px ≥ 25% — 46.6%
+[/p/불닭볶음면] 390px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 390px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 390px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 390px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 390px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 390px 말하지 않음 텍스트 0 — 0건
+  ok   /p/불닭볶음면 390px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 390px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 390px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 390px 겹침 0 — overlap=0
+[/facts] 390px — overflowX 0px · maxFont 32px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 224 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    offscreen: [{"inScene":false,"tag":"th","cls":"num","left":386,"right":447,"text":"당류 g"},{"inScene":false,"tag":"th","cls":"num","left":447,"right":509,"text":"원산지"},{"inScene":false,"tag":"th","cls":"num","left":509,"right":596,"text":"감미료 이름"},{"inScene":false,"tag":"th","cls":"num","left":596,"right":672,"text":"언급 없음"},{"inScene":false,"tag":"td","cls":"num n-dim","left":386,"right":447,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-zero","left":447,"right":509,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-dim","left":509,"right":596,"text":"0"},{"inScene":false,"tag":"td","cls":"num","left":596,"right":672,"text":"6"}]
+    (촬영 시 scrollY=0)
+  ok   /facts 390px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 390px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 390px 외부 요청 0 — external=0
+  ok   /facts 390px 각설탕 텍스트 0 — 0건
+  ok   /facts 390px 말하지 않음 텍스트 0 — 0건
+  ok   /facts 390px 실험실 영문 용어 0
+  ok   /facts 390px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 390px 글자 잘림 0 — clipped=0
+  ok   /facts 390px 겹침 0 — overlap=0
+[/scan (판정 결과)] 390px — overflowX 0px · maxFont 34.3px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두","cautions":"식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요.","verdictText":"한눈에 보는 판정 촬영 파일 label-clean.png 감미료 2종 · 주의 성분 2종을 찾았어요 ‘하루 단백 초코 쉐이크’ · 인식 신뢰도 87% · 모든 칸 인식됨 OCR 보정 확인 필요: 당류 열량 125 kcal 당류 8 g 나트륨 180 mg 원산지 미국산 1 원재료명 정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 2 식품첨가물 · 감미료 2종 아스파탐 수크랄로스 3 알레르기 유발물질 19종 · 주의 성분 2종 우유 대두 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요. 5 식약처 공개 DB 대조 · ‘하루 단백 초코 쉐이크’ 회수·판매중지 I0490 일치 없음 398건 전수 대조 해외직구 차단 I2715 일치 없음 5,479건 전수 대조 어린이 품질인증 I0080 일치 없음 540건 전수 대조 조회 결과 없음은 안전 보증이 아닙니다. 감미료는 공개 영양"}
+  ok   /scan (판정 결과) 390px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 390px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 390px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 390px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 390px 말하지 않음 텍스트 0 — 0건
+  ok   /scan (판정 결과) 390px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 390px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 390px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 390px 겹침 0 — overlap=0
+
+==================== 430×932 ====================
+[/] 430px — overflowX 0px · maxFont 40.4px (hero 40.4px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0 · hero chroma 47.1%
+    (촬영 시 scrollY=0)
+  ok   / 430px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 430px 콘솔·요청 오류 0 — errors=0
+  ok   / 430px 외부 요청 0 — external=0
+  ok   / 430px 각설탕 텍스트 0 — 0건
+  ok   / 430px 말하지 않음 텍스트 0 — 0건
+  ok   / 430px 실험실 영문 용어 0
+  ok   / 430px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 430px 글자 잘림 0 — clipped=0
+  ok   / 430px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (430px) — cardOverflow=0
+  ok   히어로 실제 질문 표시 (430px) — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 빠진 항목 한 줄 (430px) — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   히어로 GenRank 원문 링크 (430px) — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 측정일 2026-12-20 (430px) — 측정일 2026-12-20
+  ok   히어로 식약처 DB 기준 명시 (430px) — 식약처 공식 DB · 100ml 기준
+  ok   히어로 대표 제품 탭 4개 (430px) — tabs=4
+  ok   히어로 유채 면적 430px ≥ 25% — 47.1%
+[/p/불닭볶음면] 430px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 430px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 430px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 430px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 430px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 430px 말하지 않음 텍스트 0 — 0건
+  ok   /p/불닭볶음면 430px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 430px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 430px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 430px 겹침 0 — overlap=0
+[/facts] 430px — overflowX 0px · maxFont 32px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 217 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    offscreen: [{"inScene":false,"tag":"th","cls":"num","left":386,"right":447,"text":"당류 g"},{"inScene":false,"tag":"th","cls":"num","left":447,"right":509,"text":"원산지"},{"inScene":false,"tag":"th","cls":"num","left":509,"right":596,"text":"감미료 이름"},{"inScene":false,"tag":"th","cls":"num","left":596,"right":672,"text":"언급 없음"},{"inScene":false,"tag":"td","cls":"num n-dim","left":386,"right":447,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-zero","left":447,"right":509,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-dim","left":509,"right":596,"text":"0"},{"inScene":false,"tag":"td","cls":"num","left":596,"right":672,"text":"6"}]
+    (촬영 시 scrollY=0)
+  ok   /facts 430px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 430px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 430px 외부 요청 0 — external=0
+  ok   /facts 430px 각설탕 텍스트 0 — 0건
+  ok   /facts 430px 말하지 않음 텍스트 0 — 0건
+  ok   /facts 430px 실험실 영문 용어 0
+  ok   /facts 430px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 430px 글자 잘림 0 — clipped=0
+  ok   /facts 430px 겹침 0 — overlap=0
+[/scan (판정 결과)] 430px — overflowX 0px · maxFont 37.8px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두","cautions":"식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요.","verdictText":"한눈에 보는 판정 촬영 파일 label-clean.png 감미료 2종 · 주의 성분 2종을 찾았어요 ‘하루 단백 초코 쉐이크’ · 인식 신뢰도 87% · 모든 칸 인식됨 OCR 보정 확인 필요: 당류 열량 125 kcal 당류 8 g 나트륨 180 mg 원산지 미국산 1 원재료명 정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 2 식품첨가물 · 감미료 2종 아스파탐 수크랄로스 3 알레르기 유발물질 19종 · 주의 성분 2종 우유 대두 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요. 5 식약처 공개 DB 대조 · ‘하루 단백 초코 쉐이크’ 회수·판매중지 I0490 일치 없음 398건 전수 대조 해외직구 차단 I2715 일치 없음 5,479건 전수 대조 어린이 품질인증 I0080 일치 없음 540건 전수 대조 조회 결과 없음은 안전 보증이 아닙니다. 감미료는 공개 영양"}
+  ok   /scan (판정 결과) 430px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 430px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 430px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 430px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 430px 말하지 않음 텍스트 0 — 0건
+  ok   /scan (판정 결과) 430px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 430px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 430px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 430px 겹침 0 — overlap=0
+
+==================== 768×1024 ====================
+[/] 768px — overflowX 0px · maxFont 44px (hero 44px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0 · hero chroma 47.3%
+    (촬영 시 scrollY=0)
+  ok   / 768px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 768px 콘솔·요청 오류 0 — errors=0
+  ok   / 768px 외부 요청 0 — external=0
+  ok   / 768px 각설탕 텍스트 0 — 0건
+  ok   / 768px 말하지 않음 텍스트 0 — 0건
+  ok   / 768px 실험실 영문 용어 0
+  ok   / 768px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 768px 글자 잘림 0 — clipped=0
+  ok   / 768px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (768px) — cardOverflow=0
+  ok   히어로 실제 질문 표시 (768px) — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 빠진 항목 한 줄 (768px) — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   히어로 GenRank 원문 링크 (768px) — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 측정일 2026-12-20 (768px) — 측정일 2026-12-20
+  ok   히어로 식약처 DB 기준 명시 (768px) — 식약처 공식 DB · 100ml 기준
+  ok   히어로 대표 제품 탭 4개 (768px) — tabs=4
+  ok   히어로 유채 면적 768px ≥ 25% — 47.3%
+[/p/불닭볶음면] 768px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 768px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 768px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 768px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 768px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 768px 말하지 않음 텍스트 0 — 0건
+  ok   /p/불닭볶음면 768px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 768px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 768px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 768px 겹침 0 — overlap=0
+[/facts] 768px — overflowX 0px · maxFont 33.8px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /facts 768px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 768px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 768px 외부 요청 0 — external=0
+  ok   /facts 768px 각설탕 텍스트 0 — 0건
+  ok   /facts 768px 말하지 않음 텍스트 0 — 0건
+  ok   /facts 768px 실험실 영문 용어 0
+  ok   /facts 768px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 768px 글자 잘림 0 — clipped=0
+  ok   /facts 768px 겹침 0 — overlap=0
+[/scan (판정 결과)] 768px — overflowX 0px · maxFont 40px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두","cautions":"식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요.","verdictText":"한눈에 보는 판정 촬영 파일 label-clean.png 감미료 2종 · 주의 성분 2종을 찾았어요 ‘하루 단백 초코 쉐이크’ · 인식 신뢰도 87% · 모든 칸 인식됨 OCR 보정 확인 필요: 당류 열량 125 kcal 당류 8 g 나트륨 180 mg 원산지 미국산 1 원재료명 정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 2 식품첨가물 · 감미료 2종 아스파탐 수크랄로스 3 알레르기 유발물질 19종 · 주의 성분 2종 우유 대두 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요. 5 식약처 공개 DB 대조 · ‘하루 단백 초코 쉐이크’ 회수·판매중지 I0490 일치 없음 398건 전수 대조 해외직구 차단 I2715 일치 없음 5,479건 전수 대조 어린이 품질인증 I0080 일치 없음 540건 전수 대조 조회 결과 없음은 안전 보증이 아닙니다. 감미료는 공개 영양"}
+  ok   /scan (판정 결과) 768px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 768px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 768px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 768px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 768px 말하지 않음 텍스트 0 — 0건
+  ok   /scan (판정 결과) 768px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 768px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 768px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 768px 겹침 0 — overlap=0
+
+==================== 1280×800 ====================
+[/] 1280px — overflowX 0px · maxFont 66.6px (hero 66.6px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0 · hero chroma 64.3%
+    (촬영 시 scrollY=0)
+  ok   / 1280px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 1280px 콘솔·요청 오류 0 — errors=0
+  ok   / 1280px 외부 요청 0 — external=0
+  ok   / 1280px 각설탕 텍스트 0 — 0건
+  ok   / 1280px 말하지 않음 텍스트 0 — 0건
+  ok   / 1280px 실험실 영문 용어 0
+  ok   / 1280px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 1280px 글자 잘림 0 — clipped=0
+  ok   / 1280px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (1280px) — cardOverflow=0
+  ok   히어로 실제 질문 표시 (1280px) — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 빠진 항목 한 줄 (1280px) — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   히어로 GenRank 원문 링크 (1280px) — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 측정일 2026-12-20 (1280px) — 측정일 2026-12-20
+  ok   히어로 식약처 DB 기준 명시 (1280px) — 식약처 공식 DB · 100ml 기준
+  ok   히어로 대표 제품 탭 4개 (1280px) — tabs=4
+  ok   첫 화면 1280×800 — 히어로 카드 전체가 스크롤 없이 한 화면에 들어옴 — top=97 bottom=669 height=572
+  ok   첫 화면 대표 제품은 빠삐코 (불닭볶음면 제거) — 빠삐코
+  ok   히어로 빠진 항목 — 빠삐코 5개 항목 정확히 — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   히어로 질문 원문 — 아이스크림 질문 — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 GenRank 링크 — food-frozen-best-general — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 최대 활자 1280≥48px — 66.6px
+  ok   히어로 유채 면적 1280px ≥ 25% — 64.3%
+[/p/불닭볶음면] 1280px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 1280px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 1280px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 1280px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 1280px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 1280px 말하지 않음 텍스트 0 — 0건
+  ok   /p/불닭볶음면 1280px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 1280px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 1280px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 1280px 겹침 0 — overlap=0
+[/facts] 1280px — overflowX 0px · maxFont 54px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /facts 1280px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 1280px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 1280px 외부 요청 0 — external=0
+  ok   /facts 1280px 각설탕 텍스트 0 — 0건
+  ok   /facts 1280px 말하지 않음 텍스트 0 — 0건
+  ok   /facts 1280px 실험실 영문 용어 0
+  ok   /facts 1280px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 1280px 글자 잘림 0 — clipped=0
+  ok   /facts 1280px 겹침 0 — overlap=0
+[/scan (판정 결과)] 1280px — overflowX 0px · maxFont 58px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두","cautions":"식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요.","verdictText":"한눈에 보는 판정 촬영 파일 label-clean.png 감미료 2종 · 주의 성분 2종을 찾았어요 ‘하루 단백 초코 쉐이크’ · 인식 신뢰도 87% · 모든 칸 인식됨 OCR 보정 확인 필요: 당류 열량 125 kcal 당류 8 g 나트륨 180 mg 원산지 미국산 1 원재료명 정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 2 식품첨가물 · 감미료 2종 아스파탐 수크랄로스 3 알레르기 유발물질 19종 · 주의 성분 2종 우유 대두 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요. 5 식약처 공개 DB 대조 · ‘하루 단백 초코 쉐이크’ 회수·판매중지 I0490 일치 없음 398건 전수 대조 해외직구 차단 I2715 일치 없음 5,479건 전수 대조 어린이 품질인증 I0080 일치 없음 540건 전수 대조 조회 결과 없음은 안전 보증이 아닙니다. 감미료는 공개 영양"}
+    scan edit: {"fieldsVisible":true,"before":"8g","after":"12g","status":"직접 입력·수정"}
+  ok   /scan (판정 결과) 1280px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 1280px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 1280px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 1280px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 1280px 말하지 않음 텍스트 0 — 0건
+  ok   /scan (판정 결과) 1280px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 1280px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 1280px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 1280px 겹침 0 — overlap=0
+
+==================== 1440×900 ====================
+[/] 1440px — overflowX 0px · maxFont 68px (hero 68px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0 · hero chroma 68.7%
+    (촬영 시 scrollY=0)
+  ok   / 1440px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 1440px 콘솔·요청 오류 0 — errors=0
+  ok   / 1440px 외부 요청 0 — external=0
+  ok   / 1440px 각설탕 텍스트 0 — 0건
+  ok   / 1440px 말하지 않음 텍스트 0 — 0건
+  ok   / 1440px 실험실 영문 용어 0
+  ok   / 1440px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 1440px 글자 잘림 0 — clipped=0
+  ok   / 1440px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (1440px) — cardOverflow=0
+  ok   히어로 실제 질문 표시 (1440px) — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 빠진 항목 한 줄 (1440px) — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   히어로 GenRank 원문 링크 (1440px) — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 측정일 2026-12-20 (1440px) — 측정일 2026-12-20
+  ok   히어로 식약처 DB 기준 명시 (1440px) — 식약처 공식 DB · 100ml 기준
+  ok   히어로 대표 제품 탭 4개 (1440px) — tabs=4
+  ok   히어로 유채 면적 1440px ≥ 25% — 68.7%
+[/p/불닭볶음면] 1440px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 1440px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 1440px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 1440px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 1440px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 1440px 말하지 않음 텍스트 0 — 0건
+  ok   /p/불닭볶음면 1440px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 1440px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 1440px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 1440px 겹침 0 — overlap=0
+[/facts] 1440px — overflowX 0px · maxFont 54px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /facts 1440px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 1440px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 1440px 외부 요청 0 — external=0
+  ok   /facts 1440px 각설탕 텍스트 0 — 0건
+  ok   /facts 1440px 말하지 않음 텍스트 0 — 0건
+  ok   /facts 1440px 실험실 영문 용어 0
+  ok   /facts 1440px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 1440px 글자 잘림 0 — clipped=0
+  ok   /facts 1440px 겹침 0 — overlap=0
+[/scan (판정 결과)] 1440px — overflowX 0px · maxFont 58px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 말하지 않음 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두","cautions":"식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요.","verdictText":"한눈에 보는 판정 촬영 파일 label-clean.png 감미료 2종 · 주의 성분 2종을 찾았어요 ‘하루 단백 초코 쉐이크’ · 인식 신뢰도 87% · 모든 칸 인식됨 OCR 보정 확인 필요: 당류 열량 125 kcal 당류 8 g 나트륨 180 mg 원산지 미국산 1 원재료명 정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 2 식품첨가물 · 감미료 2종 아스파탐 수크랄로스 3 알레르기 유발물질 19종 · 주의 성분 2종 우유 대두 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요. 5 식약처 공개 DB 대조 · ‘하루 단백 초코 쉐이크’ 회수·판매중지 I0490 일치 없음 398건 전수 대조 해외직구 차단 I2715 일치 없음 5,479건 전수 대조 어린이 품질인증 I0080 일치 없음 540건 전수 대조 조회 결과 없음은 안전 보증이 아닙니다. 감미료는 공개 영양"}
+  ok   /scan (판정 결과) 1440px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 1440px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 1440px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 1440px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 1440px 말하지 않음 텍스트 0 — 0건
+  ok   /scan (판정 결과) 1440px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 1440px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 1440px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 1440px 겹침 0 — overlap=0
+
+==================== 히어로 대표 카드 전환 ====================
+  ok   히어로 카드 전환 빠삐코 — 123~125kcal / 17.69~20g / 19mg
+  ok   히어로 빠삐코 빠진 항목 정확히 — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   히어로 빠삐코 질문 — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 빠삐코 GenRank 링크 — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 빠삐코 측정일 — 측정일 2026-12-20
+  ok   히어로 빠삐코 AI 영양 수치 — 답변에 없음 — AI 답변에 없음 | AI 답변에 없음 | AI 답변에 없음
+  ok   히어로 빠삐코 공개 DB 없는 항목 → /scan 한 줄 — 공개 DB에 없는 항목 — 원재료명 · 첨가물 · 알레르기 19종 뒷면 촬영으로 확인 → → /scan
+  ok   히어로 카드(빠삐코) 밖 넘침 0 — overflow=0
+  ok   히어로 카드(빠삐코) 1280×800 한 화면 유지 — bottom=669 height=572
+  ok   히어로 카드 전환 구구콘 — 188~191kcal / 11.88~12.12g / 31~36mg
+  ok   히어로 구구콘 빠진 항목 정확히 — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   히어로 구구콘 질문 — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 구구콘 GenRank 링크 — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 구구콘 측정일 — 측정일 2026-12-20
+  ok   히어로 구구콘 AI 영양 수치 — 답변에 없음 — AI 답변에 없음 | AI 답변에 없음 | AI 답변에 없음
+  ok   히어로 구구콘 공개 DB 없는 항목 → /scan 한 줄 — 공개 DB에 없는 항목 — 원재료명 · 첨가물 · 알레르기 19종 뒷면 촬영으로 확인 → → /scan
+  ok   히어로 카드(구구콘) 밖 넘침 0 — overflow=0
+  ok   히어로 카드(구구콘) 1280×800 한 화면 유지 — bottom=660 height=563
+  ok   히어로 카드 전환 돼지바-저당 — 214kcal / 2.43g / 100mg
+  ok   히어로 돼지바-저당 빠진 항목 정확히 — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 원산지 AI가 말한 항목: 감미료 말티톨
+  ok   히어로 돼지바 저당 — 빠진 항목에서 감미료 제외 (AI가 말한 항목: 말티톨) — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 원산지 AI가 말한 항목: 감미료 말티톨
+  ok   히어로 돼지바-저당 질문 — 질문 “저당 아이스크림 중 맛있는 제품은?” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 돼지바-저당 GenRank 링크 — https://www.genrank.com/ko-kr/q/low-sugar-frozen-desserts-ko
+  ok   히어로 돼지바-저당 측정일 — 측정일 2026-12-20
+  ok   히어로 돼지바-저당 AI 영양 수치 — 답변에 없음 — AI 답변에 없음 | AI 답변에 없음 | AI 답변에 없음
+  ok   히어로 돼지바-저당 공개 DB 없는 항목 → /scan 한 줄 — 공개 DB에 없는 항목 — 원재료명 · 첨가물 · 알레르기 19종 뒷면 촬영으로 확인 → → /scan
+  ok   히어로 카드(돼지바-저당) 밖 넘침 0 — overflow=0
+  ok   히어로 카드(돼지바-저당) 1280×800 한 화면 유지 — bottom=683 height=586
+  ok   히어로 카드 전환 라라스윗-저당-멜론바 — 143kcal / 4.29g / 79mg
+  ok   히어로 라라스윗-저당-멜론바 빠진 항목 정확히 — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 원산지 AI가 말한 항목: 감미료 ‘대체당·감미료’라고만 뭉뚱그림
+  ok   히어로 멜론바 — 빠진 항목에서 감미료 제외 (AI가 뭉뚱그림) — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 원산지 AI가 말한 항목: 감미료 ‘대체당·감미료’라고만 뭉뚱그림
+  ok   히어로 라라스윗-저당-멜론바 질문 — 질문 “아이들 간식으로 좋은 아이스크림 추천해 줘” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   히어로 라라스윗-저당-멜론바 GenRank 링크 — https://www.genrank.com/ko-kr/q/food-frozen-best-general
+  ok   히어로 라라스윗-저당-멜론바 측정일 — 측정일 2026-12-20
+  ok   히어로 라라스윗-저당-멜론바 AI 영양 수치 — 답변에 없음 — AI 답변에 없음 | AI 답변에 없음 | AI 답변에 없음
+  ok   히어로 라라스윗-저당-멜론바 공개 DB 없는 항목 → /scan 한 줄 — 공개 DB에 없는 항목 — 원재료명 · 첨가물 · 알레르기 19종 뒷면 촬영으로 확인 → → /scan
+  ok   히어로 카드(라라스윗-저당-멜론바) 밖 넘침 0 — overflow=0
+  ok   히어로 카드(라라스윗-저당-멜론바) 1280×800 한 화면 유지 — bottom=690 height=593
+
+==================== /scan 판정·수정 동작 ====================
+  ok   판정 카드가 먼저 — 수동 수정 폼은 처음에 접혀 있음 — {"detailsOpen":false,"fieldsVisible":false}
+  ok   판정 요약 제목 26~32px급 문장 — 감미료 2종 · 주의 성분 2종을 찾았어요
+  ok   열량·당류·나트륨 숫자 3칸 + 원산지 — ["125kcal","8g","180mg","미국산"]
+  ok   원재료명 OCR 1순위 표시 — 정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)
+  ok   감미료 검출 — 아스파탐수크랄로스
+  ok   알레르기 검출 — 우유대두
+  ok   원재료명 띄어쓰기 복원 (식물성크림, 수크랄로스, 아스파탐) — 정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)
+  ok   ③ 주의·알레르기 근거 줄도 같은 복원 유틸 (띄어 읽힘 0) — 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유) 주의사항: 우유, 대두함유. 임산부및어린이는 과량섭취를피하세요.
+  ok   ③ 판정 카드 전체에 띄어 읽힘 패턴 0 — 한눈에 보는 판정 촬영 파일 label-clean.png 감미료 2종 · 주의 성분 2종을 찾았어요 ‘하루 단백 초코 쉐이크’ · 인식 신뢰도 87% · 모든 칸 인식됨 OCR 보정 확인 필요: 당류 열량 125 k
+  ok   인식 결과 고치기 1클릭으로 열림
+  ok   수정 즉시 판정 카드 재계산 (당류 8 → 12) — 8g → 12g
+  ok   수정 칸 상태 직접 입력·수정 표시 — 직접 입력·수정
+
+==================== /p/[slug] 질문·빠진 항목·단위 기준 ====================
+  ok   제품 페이지 질문 표시 — 가장 맛있는 라면과 간편식은? — 실제 질문 “가장 맛있는 라면과 간편식은?” GenRank 원문 ↗ 측정일 2026-12-20
+  ok   제품 페이지 GenRank 원문 링크 — question.genrankUrl — https://www.genrank.com/ko-kr/q/instant-noodles-ready-meals-ko
+  ok   제품 페이지 측정일 2026-12-20 — 측정일 2026-12-20
+  ok   제품 페이지 AI 답변에 없는 정보 — 불닭 (감미료 포함 4항목) — AI 답변에 없는 정보: 당류 · 나트륨 · 감미료 · 원산지 AI가 말한 항목: 열량 530kcal
+  ok   제품 페이지 단위 기준 안내 — AI: 1봉지 기준 / 식약처: 100g 기준 — 기준 안내 — AI: 1봉지 기준 / 식약처: 100g 기준
+  ok   제품 페이지 AI 원문 수치 530kcal — AI 답변 원문: 530kcal
+  ok   제품 페이지 AI 없는 수치 — 답변에 없음 — AI 답변 원문: 답변에 없음
+  ok   제품 페이지 식약처 DB 379kcal · 5g — 379 kcal / 5 g
+
+==================== 상태 안내 점검 (/p · /basket · 404 · 빈 검색) ====================
+  ok   /p 전체 제품 표 정상 로드 (1,413행 이상) — {"hasTable":true,"header":"AI 답변에 없는 항목","rows":1441,"malhaji":false}
+  ok   /p 표 머리글 — AI 답변에 없는 항목 — AI 답변에 없는 항목
+  ok   /p 말하지 않음 0건
+  ok   /basket 빈 장바구니 안내 — 장바구니가 비어 있어요 첫 화면에서 제품을 뒤집어 보고 ‘장바구니에 담기’를 누르면 여기에 모입니다. 이 브라우저에만 저장됩니다. 뒷면 스티커 보러 가기
+  ok   /p/[없는 slug] → 404 안내 — 404 · 404 · 찾는 제품 없음 찾는 스티커가 스냅샷에 없습니다 GenRank.com이 이번 측정(2026-12-20)에서 추출한 
+  ok   /q/[없는 slug] → 404 안내 — 404
+  ok   홈 매대 빈 검색 안내 — ‘없는제품xyz’에 맞는 제품이 없습니다 제품 이름이나 브랜드의 일부를 다른 낱말로 검색해 보세요. 1413개 제품 엔티티 전체에서 찾습니다. 추천 10으로 돌아
+  ok   홈 매대 검색 — 빠삐코 즉시 표시 — {"hit":true,"empty":false}
+  ok   /scan 첫 상태 — 체험 안내·개인정보 고지 표시 (판정 없음) — {"guide":true,"privacy":true,"verdict":false}
+  ok   /p/빠삐코 — 빠진 항목 5개 (열량·당류·나트륨·감미료·원산지) — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 감미료 · 원산지
+  ok   /p/빠삐코 — AI 수치 없음 안내 — 기준 안내 — 식약처 DB 100ml 기준 · AI 답변에는 열량·당류·나트륨 수치가 없습니다
+  ok   /p/빠삐코 — 영양 세 칸 모두 답변에 없음 — AI 답변 원문: 답변에 없음 | AI 답변 원문: 답변에 없음 | AI 답변 원문: 답변에 없음
+  ok   /p/빠삐코 말하지 않음 0건
+  ok   /p/돼지바 저당 — 빠진 항목에서 감미료 제외 — AI 답변에 없는 정보: 열량 · 당류 · 나트륨 · 원산지 AI가 말한 항목: 감미료 말티톨
+  ok   /p/돼지바 저당 — AI가 말한 감미료(말티톨) 표시 — 말티톨
+  ok   /p/켈로그 (DB 미등록) — '이름 일치 없음' 안내 — 미등록 안내 표시
+  ok   /p/켈로그 — 당류 21g은 빠진 항목에서 제외 — AI 답변에 없는 정보: 열량 · 나트륨 · 감미료 · 원산지 AI가 말한 항목: 당류 21g
+  ok   /p/켈로그 말하지 않음 0건
+  ok   /facts — 학부모 조사 출처·안내 5상태·한계 고지 — 표시
+  ok   /facts 말하지 않음 0건
+
+# 6개 폭 실측 표 (가로 넘침 · 최대 활자 · 13px 미만 · 잘림 · 겹침 · 오류 · 각설탕 · 말하지 않음)
+| 페이지 | 폭 | 가로 넘침(px) | 페이지 최대 활자 | 히어로 최대 활자 | 최소 활자 | <13px | 잘림 | 겹침 | 콘솔·요청 오류 | 외부 요청 | 각설탕 | 말하지 않음 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| home | 360 | 0 | 36px | 36 | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 360 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 360 | 0 | 32px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 360 | 0 | 32px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 390 | 0 | 36px | 36 | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 390 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 390 | 0 | 32px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 390 | 0 | 34.3px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 430 | 0 | 40.4px | 40.4 | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 430 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 430 | 0 | 32px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 430 | 0 | 37.8px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 768 | 0 | 44px | 44 | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 768 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 768 | 0 | 33.8px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 768 | 0 | 40px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 1280 | 0 | 66.6px | 66.6 | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 1280 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 1280 | 0 | 54px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 1280 | 0 | 58px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 1440 | 0 | 68px | 68 | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 1440 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 1440 | 0 | 54px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 1440 | 0 | 58px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+# 히어로 카드 1280×800 한 화면 여부
+- home 360px: fitsViewport=false
+- home 390px: fitsViewport=false
+- home 430px: fitsViewport=false
+- home 768px: fitsViewport=false
+- home 1280px: fitsViewport=true
+- home 1440px: fitsViewport=true
+
+# 히어로 유채 면적
+- home-360: 44.8% (360×1386 캡처)
+- home-390: 46.6% (390×1312 캡처)
+- home-430: 47.1% (430×1303 캡처)
+- home-768: 47.3% (768×1100 캡처)
+- home-1280: 64.3% (1280×644 캡처)
+- home-1440: 68.7% (1440×659 캡처)
+
+# 결과: 통과 349 · 실패 0

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Back Label//뒷면 스티커//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:back-label-20261227@back-label.local
+DTSTAMP:20261224T100553Z
+DTSTART;TZID=Asia/Seoul:20261227T090000
+DTEND;TZID=Asia/Seoul:20261227T093000
+RRULE:FREQ=WEEKLY;BYDAY=SU
+SUMMARY:뒷면 스티커 — GenRank 새 측정 확인 (켈로그)
+DESCRIPTION:GenRank.com 측정 주가 새로 바뀌는 날입니다. 뒷
+ 면 스티커에서 새 측정의 AI 답변과 공개 DB 대조를 확인
+ 하세요.\n장바구니: 켈로그\nhttps://back-label.amplifyapp.com/p/
+ %EC%BC%88%EB%A1%9C%EA%B7%B8
+URL:https://back-label.amplifyapp.com/p/%EC%BC%88%EB%A1%9C%EA%B7%B8
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:뒷면 스티커 — GenRank 새 측정 확인 (켈로그)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

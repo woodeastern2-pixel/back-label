@@ -1,0 +1,200 @@
+next start (port 3175) 준비 완료
+
+[1] 320·390·430·1280·1440 뷰포트 — 가로 넘침 · 잘린 텍스트
+  ok   320x568 / — status 200 · overflow 0px · clipped 0
+  ok   320x568 /facts — status 200 · overflow 0px · clipped 0
+  ok   320x568 /basket — status 200 · overflow 0px · clipped 0
+  ok   320x568 /p — status 200 · overflow 0px · clipped 0
+  ok   320x568 /p/%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4 — status 200 · overflow 0px · clipped 0
+  ok   320x568 /q/food-coffee-best-rtd-coffee — status 200 · overflow 0px · clipped 0
+  ok   320x568 /scan — status 200 · overflow 0px · clipped 0
+  ok   390x844 / — status 200 · overflow 0px · clipped 0
+  ok   390x844 /facts — status 200 · overflow 0px · clipped 0
+  ok   390x844 /basket — status 200 · overflow 0px · clipped 0
+  ok   390x844 /p — status 200 · overflow 0px · clipped 0
+  ok   390x844 /p/%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4 — status 200 · overflow 0px · clipped 0
+  ok   390x844 /q/food-coffee-best-rtd-coffee — status 200 · overflow 0px · clipped 0
+  ok   390x844 /scan — status 200 · overflow 0px · clipped 0
+  ok   430x932 / — status 200 · overflow 0px · clipped 0
+  ok   430x932 /facts — status 200 · overflow 0px · clipped 0
+  ok   430x932 /basket — status 200 · overflow 0px · clipped 0
+  ok   430x932 /p — status 200 · overflow 0px · clipped 0
+  ok   430x932 /p/%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4 — status 200 · overflow 0px · clipped 0
+  ok   430x932 /q/food-coffee-best-rtd-coffee — status 200 · overflow 0px · clipped 0
+  ok   430x932 /scan — status 200 · overflow 0px · clipped 0
+  ok   1280x800 / — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /facts — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /basket — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /p — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /p/%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4 — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /q/food-coffee-best-rtd-coffee — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /scan — status 200 · overflow 0px · clipped 0
+  ok   1440x900 / — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /facts — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /basket — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /p — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /p/%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4 — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /q/food-coffee-best-rtd-coffee — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /scan — status 200 · overflow 0px · clipped 0
+
+[2] 홈 1440×900 — 제품군 확장(1,413) · 새 탭 3개 · 촬영 분석 버튼
+  ok   기본 시그니처 10종 유지 — 10개
+  ok   확장 탭 7개 — 추천 10 · 아이 173 · 제로 294 · 수입 39 · 단백질 261 · 커피 252 · 편의점 422 — 추천 10 | 아이 먹거리 173 | 제로·저당 294 | 수입 과자 39 | 단백질·건강 261 | 커피·차 252 | 편의점 간식 422
+  ok   검색창 "1413개 제품 검색" — 1413개 제품 검색
+  ok   상단 바에 촬영 분석 버튼 → /scan — 촬영 분석 → /scan
+  ok   홈 1440 가로 넘침 0 — 0px
+  ok   새 탭 protein — 261개 · 12개/페이지 — 단백질·건강 간식 261개 · 1–12 표시 중 · 단백질·건강 간식 261개 · 1–12 이전 1 / 22 다음
+  ok   새 탭 coffee — 252개 · 12개/페이지 — 커피·차 252개 · 1–12 표시 중 · 커피·차 252개 · 1–12 이전 1 / 21 다음
+  ok   새 탭 convenience — 422개 · 12개/페이지 — 편의점 간편식 422개 · 1–12 표시 중 · 편의점 간편식 422개 · 1–12 이전 1 / 36 다음
+  ok   새 묶음 포커스 — 단백질·건강 간식 FACT E 문구 — 뉴욕쉐이크-초코바나나맛 · BACK-LABEL · 명세 35
+닫기
+단백질·건강 간식 · 병 음료
+뉴욕쉐이크 초코바나나맛
+“뉴욕쉐이크 초
+  ok   촬영 분석 버튼 클릭 → /scan 이동 — http://127.0.0.1:3175/scan
+
+[3] /scan 1440×900 — OCR 전 화면
+  ok   개인정보 고지 문구 — 기기 안에서만 분석·서버 전송 없음·직접 확인 — 사진은 기기 안에서만 분석되며 서버로 전송되지 않습니다. OCR 인식 결과는 실제 포장 뒷면과 다를 수 있으
+  ok   모바일 카메라 입력 capture="environment" + accept="image/*" — environment / image/*
+  ok   PC 파일 선택 input + 샘플 버튼 2종 — 샘플 라벨로 바로 체험 · 기울어진·노이즈 라벨 체험
+  ok   배지 — 서버 업로드 0건 · 외부 API 0개 · 0원 · 못 읽은 칸은 직접 입력 필요 — 서버 업로드 0건 외부 API 0개 · 비용 0원 Tesseract.js kor+eng · 브라우저 내 실행 못 읽은 칸은 지어내지 않고 ‘직접
+  ok   /scan HTML에 API 키 이름/값 0건
+  ok   /scan OCR 전 잘린 텍스트 0 — []
+
+[4] /scan — 깔끔한 샘플 라벨 OCR 실행 (진행률 → 결과 → X-Ray)
+  · OCR 완료 2.7s · 전체 신뢰도 전체 인식 신뢰도 87%
+  ok   진행률 바 → 결과 전환 — 2.7s
+  ok   인식 요약 — 전체 신뢰도 표시 — 전체 인식 신뢰도 87%
+  ok   제품명 인식 — 하루단백 초코 쉐이크 — 하루 단백 초코 쉐이크
+  ok   열량 125 kcal 추출 — 125 · 인식됨 · 신뢰도 52%
+  ok   당류 8 g 추출 (g→8 보정 · 확인 필요 표시) — 8 · OCR 보정 · 확인 필요
+  ok   보정 안내 칩 노출 — OCR 보정 확인 필요: 당류 (숫자 뒤 g를 8로 읽은 경우 — 라벨 %와 맞을 때만 보정)
+  ok   나트륨 180 mg 추출 — 180 · 인식됨 · 신뢰도 90%
+  ok   원산지 미국산 추출 — 미국산 · 인식됨 · 신뢰도 95%
+  ok   감미료 — 아스파탐·수크랄로스 추출 — 아스파탐, 수크랄로스
+  ok   주의 성분 — 우유·대두 추출 — 우유, 대두
+  ok   반영된 4항목 모두 인식 (직접 입력 필요 0) — 모든 항목 인식됨
+  ok   각설탕 환산 — 당류 8g = 각설탕 2.5개 분량 (1개 3g) — = 각설탕 2.5개 분량 (1개 3g)
+  ok   1일 기준치 참고 % — 16% (50g 기준) — 1일 기준치(50g) 참고 16%
+  ok   감미료·원산지·주의 성분 요약 카드 — 아스파탐수크랄로스 · 미국산 · 우유대두
+  ok   X-Ray 렌즈 기본 ON · clip-path circle() — on · circle(96px at 491px 176px)
+  ok   X-Ray 렌즈 안 당류 8g 투시 — 8g
+  ok   렌즈 손잡이 touch-action: none — none
+  ok   마우스로 렌즈 이동 → 리드아웃·clip-path 변경 — X 491 Y 176 → X 295 Y 317
+  ok   투시 ON/OFF · 렌즈 리셋 — off → on · X 491 Y 176
+  ok   결과 화면 잘린 텍스트 0 — []
+
+[5] /scan — 항목별 수동 수정 · 빈 칸은 직접 입력 필요
+  ok   당류 수정(10) → 각설탕 3.5개·20% 즉시 재계산 — = 각설탕 3.5개 분량 (1개 3g) · 1일 기준치(50g) 참고 20%
+  ok   수정된 칸 상태 = 직접 입력·수정 — 직접 입력·수정
+  ok   당류 비움 → 직접 입력 필요 + 각설탕 비움 안내 — 직접 입력 필요 · 당류(g) 수치가 인식되지 않아 각설탕으로 환산하지 않았습니다. 위 당류 칸을 직접 입력하면 바로 환산됩니다.
+  ok   빈 항목이 요약 칩·X-Ray 경고에 반영 — 직접 입력 필요 1항목: 당류 · 미입력
+  ok   당류 8 복원 → 각설탕 2.5개 복귀 — = 각설탕 2.5개 분량 (1개 3g)
+
+[6] /scan — 스냅샷 1,413 + I0490·I0080·I2715 즉시 교차 조회 · 장바구니
+  ok   검색어가 인식된 제품명으로 자동 설정 — 하루 단백 초코 쉐이크
+  ok   스냅샷 유사 제품 결과 표시 — 6개
+  ok   유사 제품 장바구니 담기 — localStorage·버튼 상태 — 오그래-단백질-쉐이크-딥초코라떼 · 장바구니에 담김
+  ok   장바구니 빼기 — []
+  ok   I0490 회수·판매중지 — “프로틴 피스타치오 초코” 실제 일치 — 398건 중 1건 일치 · 프로틴 피스타치오 초코 (주)리빙라이프알레르기 유발물질 (땅콩) 표시 미표기 · 1등급 · 2026.12.1
+  ok   I0080 어린이 품질인증 — “하루야채유기농포도비트” 실제 일치 — 하루야채유기농포도비트 (주)비락대구공장과·채주스 · 140mL하루야채유기농포도비트 (주)건강마을과·채주스 ·
+  ok   I2715 해외직구 차단 — “라라크러쉬 곤약젤리 포도” 실제 일치 — 라라크러쉬 곤약젤리 포도 만난라이프일본 · 2017-12-28 · 곤약곤약젤리 포도 만난라이프일본 · 201
+  ok   일치 없는 이름(신라면) → I0490 “일치 없음” · 안전 보증 아님 고지 — 이름이 일치하는 회수·판매중지 행이 없습니다. 조회 결과 없음은 안전 보증이 아닙니다.
+  ok   같은 검색어로 스냅샷 유사 제품 표시 — 6개
+
+[7] OCR 정확도 실측 — 6개 테스트 PNG (성공·오인식·미검출을 정직하게 기록)
+  · label-clean.png (1.2s, 전체 인식 신뢰도 87%) → 성공 7 · 부분 0 · 오인식 0 · 미검출 0
+      productName 성공   기대 "하루단백초코쉐이크" / 인식 "하루 단백 초코 쉐이크" (인식됨 · 신뢰도 95%)
+      kcal        성공   기대 "125" / 인식 "125" (인식됨 · 신뢰도 52%)
+      sugar       성공   기대 "8" / 인식 "8" (OCR 보정 · 확인 필요)
+      sodium      성공   기대 "180" / 인식 "180" (인식됨 · 신뢰도 90%)
+      origin      성공   기대 "미국산" / 인식 "미국산" (인식됨 · 신뢰도 95%)
+      sweeteners  성공   기대 ["아스파탐","수크랄로스"] / 인식 "아스파탐, 수크랄로스" (인식됨 · 신뢰도 94%)
+      allergens   성공   기대 ["우유","대두"] / 인식 "우유, 대두" (인식됨 · 신뢰도 94%)
+  ok   실측: 깔끔한 라벨 — 7개 항목 전부 정확 추출 — {"성공":7,"부분":0,"오인식":0,"미검출":0}
+  · label-tilt.png (1.2s, 전체 인식 신뢰도 86%) → 성공 6 · 부분 0 · 오인식 0 · 미검출 1
+      productName 성공   기대 "하루단백초코쉐이크" / 인식 "하루 단백 초코 쉐이크" (인식됨 · 신뢰도 92%)
+      kcal        성공   기대 "125" / 인식 "125" (인식됨 · 신뢰도 71%)
+      sugar       성공   기대 "8" / 인식 "8" (OCR 보정 · 확인 필요)
+      sodium      미검출  기대 "180" / 인식 "" (직접 입력 필요)
+      origin      성공   기대 "미국산" / 인식 "미국산" (인식됨 · 신뢰도 94%)
+      sweeteners  성공   기대 ["아스파탐","수크랄로스"] / 인식 "아스파탐, 수크랄로스" (인식됨 · 신뢰도 93%)
+      allergens   성공   기대 ["우유","대두"] / 인식 "우유, 대두" (인식됨 · 신뢰도 94%)
+  ok   label-tilt.png — 빈 칸 상태 일관성 — 직접 입력 필요 1항목: 나트륨
+  ok   label-tilt.png — 결과 화면 잘린 텍스트 0 — []
+  · label-lowcontrast.png (1.1s, 전체 인식 신뢰도 88%) → 성공 7 · 부분 0 · 오인식 0 · 미검출 0
+      productName 성공   기대 "하루단백초코쉐이크" / 인식 "하루 단백 초코 쉐이크" (인식됨 · 신뢰도 95%)
+      kcal        성공   기대 "125" / 인식 "125" (인식됨 · 신뢰도 62%)
+      sugar       성공   기대 "8" / 인식 "8" (OCR 보정 · 확인 필요)
+      sodium      성공   기대 "180" / 인식 "180" (인식됨 · 신뢰도 90%)
+      origin      성공   기대 "미국산" / 인식 "미국산" (인식됨 · 신뢰도 96%)
+      sweeteners  성공   기대 ["아스파탐","수크랄로스"] / 인식 "아스파탐, 수크랄로스" (인식됨 · 신뢰도 94%)
+      allergens   성공   기대 ["우유","대두"] / 인식 "우유, 대두" (인식됨 · 신뢰도 94%)
+  · label-noise.png (1.3s, 전체 인식 신뢰도 85%) → 성공 6 · 부분 0 · 오인식 0 · 미검출 1
+      productName 성공   기대 "하루단백초코쉐이크" / 인식 "하루 단백 초코 쉐이크" (인식됨 · 신뢰도 90%)
+      kcal        성공   기대 "125" / 인식 "125" (인식됨 · 신뢰도 66%)
+      sugar       미검출  기대 "8" / 인식 "" (직접 입력 필요)
+      sodium      성공   기대 "180" / 인식 "180" (인식됨 · 신뢰도 87%)
+      origin      성공   기대 "미국산" / 인식 "미국산" (인식됨 · 신뢰도 96%)
+      sweeteners  성공   기대 ["아스파탐","수크랄로스"] / 인식 "아스파탐, 수크랄로스" (인식됨 · 신뢰도 93%)
+      allergens   성공   기대 ["우유","대두"] / 인식 "우유, 대두" (인식됨 · 신뢰도 93%)
+  ok   label-noise.png — 빈 칸 상태 일관성 — 직접 입력 필요 1항목: 당류
+  ok   label-noise.png — 결과 화면 잘린 텍스트 0 — []
+  · label-hard.png (1.3s, 전체 인식 신뢰도 87%) → 성공 6 · 부분 0 · 오인식 0 · 미검출 1
+      productName 성공   기대 "하루단백초코쉐이크" / 인식 "하루 단백 초코 쉐이크" (인식됨 · 신뢰도 92%)
+      kcal        미검출  기대 "125" / 인식 "" (직접 입력 필요)
+      sugar       성공   기대 "8" / 인식 "8" (OCR 보정 · 확인 필요)
+      sodium      성공   기대 "180" / 인식 "180" (인식됨 · 신뢰도 84%)
+      origin      성공   기대 "미국산" / 인식 "미국산" (인식됨 · 신뢰도 93%)
+      sweeteners  성공   기대 ["아스파탐","수크랄로스"] / 인식 "아스파탐, 수크랄로스" (인식됨 · 신뢰도 92%)
+      allergens   성공   기대 ["우유","대두"] / 인식 "우유, 대두" (인식됨 · 신뢰도 93%)
+  ok   label-hard.png — 빈 칸 상태 일관성 — 직접 입력 필요 1항목: 열량
+  ok   label-hard.png — 결과 화면 잘린 텍스트 0 — []
+  · label-blank.png (11.0s, 전체 인식 신뢰도 16%) → 성공 0 · 부분 0 · 오인식 0 · 미검출 7
+      productName 미검출  기대 "하루단백초코쉐이크" / 인식 "" (직접 입력 필요)
+      kcal        미검출  기대 "125" / 인식 "" (직접 입력 필요)
+      sugar       미검출  기대 "8" / 인식 "" (직접 입력 필요)
+      sodium      미검출  기대 "180" / 인식 "" (직접 입력 필요)
+      origin      미검출  기대 "미국산" / 인식 "" (직접 입력 필요)
+      sweeteners  미검출  기대 ["아스파탐","수크랄로스"] / 인식 "" (직접 입력 필요)
+      allergens   미검출  기대 ["우유","대두"] / 인식 "" (직접 입력 필요)
+  ok   실측: 빈 사진 — 어떤 값도 지어내지 않고 전부 “직접 입력 필요” — 직접 입력 필요 7항목: 제품명 · 열량 · 당류 · 나트륨 · 원산지 · 감미료 · 주의 성분
+  ok   빈 사진 — 각설탕 환산 안 함 안내 — 당류(g) 수치가 인식되지 않아 각설탕으로 환산하지 않았습니다. 위 당류 칸을 직접 입력하면 바로 환산됩니다.
+  ok   label-blank.png — 빈 칸 상태 일관성 — 직접 입력 필요 7항목: 제품명 · 열량 · 당류 · 나트륨 · 원산지 · 감미료 · 주의 성분
+  ok   label-blank.png — 결과 화면 잘린 텍스트 0 — []
+  ok   OCR 정확도 리포트 저장 — docs/screenshots-v3-5/ocr-accuracy-report.json
+
+[8] /scan 네트워크 — 같은 출처 정적 파일만 · POST 0건 · 외부 유료 OCR 0건
+  ok   외부(CDN·유료 OCR) 요청 0건
+  ok   POST 등 업로드 요청 0건 (전부 GET 정적 파일)
+  ok   OCR 자산(worker·core·tessdata)은 같은 출처 /tesseract·/tessdata에서만 로드 — 4건
+  ok   교차 조회 인덱스도 같은 출처 /scan-index.json — 6건
+
+[9] 모바일 390×844 — /scan OCR 결과 · 가로 넘침 0 · 잘린 텍스트 0
+  ok   모바일 390 — 깔끔 샘플 추출 동일 — 125kcal · 8g · 180mg
+  ok   모바일 390 결과 — 가로 넘침 0 · 잘린 텍스트 0 — overflow 0px · clipped 0
+  ok   모바일 390 — 항목 1열 스택 · 버튼·X-Ray 영역 뷰포트 안 — {"cols":1,"btnsOut":0,"xrW":326,"xrH":360,"vw":390,"zones":0}
+
+[10] /facts 확장 팩트 · 새 제품 DB 일치 · 매칭률 변화
+  ok   FACT A/B/C 기존 수치 보존 (0/54 · 1/54 · 91% · 16/66 · 0/6 · 6/6)
+  ok   FACT E/F/G — 새 3묶음 66·72·78답변 집계 — E/F/G
+  ok   공개 DB 매칭률 갱신 — 영양 203/1413 (14.4%) · 원산지 27 · 품질인증 3
+  ok   측정 공백 갱신 — 활성 194개 중 57개 측정
+  ok   /facts 잘린 텍스트 0 — []
+  ok   신규 제품(불닭볶음면) — 공개 DB 이름 일치 379kcal·5g 표시
+  ok   신규 제품 — FACT G(편의점 간편식 78답변) 문구
+  ok   신규 제품 페이지 잘린 텍스트 0 — []
+
+[11] sitemap · OG · 키 노출 회귀
+  ok   sitemap — /scan + 질문 57 + 제품 1413 (1,475 URL 이상) — 1475 URLs
+  ok   HTML에 API 키 이름/값 0건
+  ok   /scan title · description
+  ok   동적 OG(facts) 200
+  ok   콘솔·페이지 오류 0건
+  ok   요청 오류 0건
+
+================ v3.5 검증 요약 ================
+통과 118건 · 실패 0건 · 가로 넘침 발생 0건 · 잘린 텍스트 0건
+콘솔/페이지 오류 0건 · 요청 오류 0건
+제품 502 → 1413 (질문 21 → 57 · 답변 126 → 342) · 공개 DB 영양 매칭 76/502 → 203/1413
+스크린샷: docs/screenshots-v3-5/ · OCR 정확도 리포트: docs/screenshots-v3-5/ocr-accuracy-report.json

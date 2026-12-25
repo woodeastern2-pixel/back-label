@@ -1,0 +1,149 @@
+next start (port 3168) 준비 완료
+
+[1] 320·390·430·1280·1440 뷰포트 — 가로 넘침 · 잘린 텍스트
+  ok   320x568 / — status 200 · overflow 0px · clipped 0
+  ok   320x568 /facts — status 200 · overflow 0px · clipped 0
+  ok   320x568 /basket — status 200 · overflow 0px · clipped 0
+  ok   320x568 /p — status 200 · overflow 0px · clipped 0
+  ok   320x568 /p/%EC%BC%88%EB%A1%9C%EA%B7%B8 — status 200 · overflow 0px · clipped 0
+  ok   320x568 /q/food-breakfast-best-general — status 200 · overflow 0px · clipped 0
+  ok   390x844 / — status 200 · overflow 0px · clipped 0
+  ok   390x844 /facts — status 200 · overflow 0px · clipped 0
+  ok   390x844 /basket — status 200 · overflow 0px · clipped 0
+  ok   390x844 /p — status 200 · overflow 0px · clipped 0
+  ok   390x844 /p/%EC%BC%88%EB%A1%9C%EA%B7%B8 — status 200 · overflow 0px · clipped 0
+  ok   390x844 /q/food-breakfast-best-general — status 200 · overflow 0px · clipped 0
+  ok   430x932 / — status 200 · overflow 0px · clipped 0
+  ok   430x932 /facts — status 200 · overflow 0px · clipped 0
+  ok   430x932 /basket — status 200 · overflow 0px · clipped 0
+  ok   430x932 /p — status 200 · overflow 0px · clipped 0
+  ok   430x932 /p/%EC%BC%88%EB%A1%9C%EA%B7%B8 — status 200 · overflow 0px · clipped 0
+  ok   430x932 /q/food-breakfast-best-general — status 200 · overflow 0px · clipped 0
+  ok   1280x800 / — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /facts — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /basket — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /p — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /p/%EC%BC%88%EB%A1%9C%EA%B7%B8 — status 200 · overflow 0px · clipped 0
+  ok   1280x800 /q/food-breakfast-best-general — status 200 · overflow 0px · clipped 0
+  ok   1440x900 / — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /facts — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /basket — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /p — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /p/%EC%BC%88%EB%A1%9C%EA%B7%B8 — status 200 · overflow 0px · clipped 0
+  ok   1440x900 /q/food-breakfast-best-general — status 200 · overflow 0px · clipped 0
+  ok   빈 결과 404 화면 — status 404 · overflow 0
+  ok   콘솔·페이지 오류 0건
+  ok   요청 오류 0건
+
+[2] 홈 1440×900 — 성수동 컨셉 매대 (시그니처 10종)
+  ok   기본 화면 시그니처 10종 진열 — 10개
+  ok   3단 오크 선반(물리적 두께 24px + 밑그림자) — ["as-tier t1:3","as-tier t2:4","as-tier t3:3"]
+  ok   상단 슬림 바 1줄 — BL 뒷면 스티커 · 카테고리 · 검색 · 측정·/facts·/basket — BL 뒷면 스티커 AISLE-03 추천 10 아이 먹거리 173 제로·저당 294 수입 과자 39 측정 2026-12-20 · /facts · /basket
+  ok   카테고리/컬렉션 전환 — 추천 10 · 아이 먹거리 173 · 제로·저당 294 · 수입 과자 39 — 추천 10 | 아이 먹거리 173 | 제로·저당 294 | 수입 과자 39
+  ok   첫 화면 힌트 문구 — 제품을 눌러 뒷면을 확인하세요 — 켈로그를 눌러 보세요
+  ok   로컬 폰트 로드 — Pretendard Variable · IBM Plex Mono — Pretendard Variable, IBM Plex Mono
+  ok   데스크톱 기본 화면 잘린 텍스트 0 — []
+
+[3] 홈 포커스 — 피사계 심도 블러 · 중앙 왼쪽 줌인 · 우측 명세 · X-Ray 렌즈
+  ok   켈로그 클릭 → 포커스(선택 1개)
+  ok   URL ?p= 동기화 — http://127.0.0.1:3168/?p=%EC%BC%88%EB%A1%9C%EA%B7%B8
+  ok   명세 패널이 뷰포트 안 (1440×900) — {"l":945,"t":96,"r":1377,"b":721,"h":625}
+  ok   선택 제품이 중앙 왼쪽으로 줌인 — {"l":158,"t":137,"r":668,"b":817}
+  ok   나머지 매대 피사계 심도 블러 blur(11px)+채도 저하 — blur(11px) saturate(0.78) brightness(0.95)
+  ok   X-Ray 렌즈 ON · Ø 300px 이상 메탈 베젤 — Ø 309px
+  ok   렌즈 손잡이만 touch-action: none — none
+  ok   clip-path: circle() 안쪽에서만 투시 — circle(160px at 280px 335px)
+  ok   렌즈 안 — 당류 21g = 각설탕 7개 (1개 3g) · 1일 기준치 42% — 21g · = 각설탕 7개 1개 3g · 1일 기준치 참고 42%
+  ok   렌즈 안 — 빨간 경고 3종 (열량·원산지·감미료 미기재) — 열량 미기재 · 원산지 미기재 · 감미료 미기재
+  ok   렌즈 안 — AI 원문 인용 (켈로그 콘푸로스트 라이트슈거 · 당류가 21g) — “켈로그 콘푸로스트 라이트슈거: 일반 콘푸로스트보다 당을 줄인 제품으로, 블로그 비교표에서
+  ok   렌즈 안 — FACT A 실데이터 — 아이 먹거리 54답변 — 열량 0 · 원산지 0 · 감미료 이름 1AI 켈로그 · 열량 — · 원산지 — · 당류 21 g공개
+  ok   실시간 LENS X/Y 리드아웃 — 당류 21g = 각설탕 7개 분량 / X-RAY LENS · X 280 Y 335
+  ok   플로팅 명세 패널 — 실데이터 21g·각설탕 7개·누락 3·기재 1 — panel undefined×625
+  ok   명세 패널 — FACT A + 공개 공식 DB 전수 대조 고지(350,238행·영양 76)
+  ok   명세 패널 — GenRank 원문 링크 + 측정 주
+  ok   뒷면 전체 라벨 보기 링크 → /p/켈로그 — /p/%EC%BC%88%EB%A1%9C%EA%B7%B8
+  ok   포커스 상태 잘린 텍스트 0 — []
+  ok   마우스 드래그 → 렌즈가 인용 구역(280,520)으로 이동 — (280.0, 520.0)
+  ok   드래그 후 리드아웃이 AI 원문으로 바뀜 — AI 답변 원문 · “켈로그 콘푸로스트 라이트슈거:…”
+  ok   렌즈 리셋 → 히어로(280,335)로 복귀 — (280.0, 335.0) · 당류 21g = 각설탕 7개 분량
+  ok   투시 OFF → 렌즈·투시층 숨김 — {"lens":"off","pressed":"false","vis":"hidden","lensVis":"hidden"}
+  ok   투시 ON 복귀
+  ok   ?p= 새로고침 — 포커스 유지
+  ok   장바구니 담기 연동 — localStorage + HUD 개수 + 버튼 상태 — /basket1 ·  장바구니에 담김
+  ok   장바구니 빼기 연동 — []
+  ok   ESC → 매대로 즉시 복귀 (?p= 제거 · 블러 해제) — {"focused":"","panel":false,"url":"http://127.0.0.1:3168/","blurCleared":"none"}
+  ok   바깥 클릭 → 매대로 복귀
+  ok   닫기(×) 버튼 → 매대로 복귀
+  ok   ?p= 딥링크 → 해당 제품 포커스로 진입 — {"focused":"하리보-골드베렌","title":"하리보 골드베렌","tab":"추천10"}
+  ok   ?p= 딥링크 제목 = 하리보 골드베렌 — 하리보 골드베렌
+
+[4] 카테고리 전환 · 검색 · 12개/페이지 · 자동 생성 패키지
+  ok   아이 먹거리 탭 — 오크 선반 위 12개 (1페이지) — 12개 · boards 3
+  ok   아이 먹거리 탭 — 대표 제품부터(켈로그·베베쿡·비비고…) — 켈로그, 베베쿡, 비비고-우리아이-한입-백김치
+  ok   페이지 정보 — 173개 · 1–12 · 1 / 15 — 아이 먹거리 173개 · 1–12 이전 1 / 15 다음
+  ok   아이 먹거리 — 자동 생성 패키지(템플릿 SVG) 10종 이상 진열 — generated 11
+  ok   카테고리 화면 잘린 텍스트 0 · 가로 넘침 0 — []
+  ok   다음 페이지 → 2 / 15 · 다른 제품 12개 — 아이 먹거리 173개 · 13–24 이전 2 / 15 다음 · first 라라스윗
+  ok   제로·저당 탭 — 294개 · 1 / 25 · 첫 제품 몬스터 — 제로·저당 294개 · 1–12 이전 1 / 25 다음 · 몬스터-에너지-울트라
+  ok   제로 탭 포커스 — 포스트 그래놀라 4.5g = 각설탕 1.5개 — 4.5g · = 각설탕 1.5개 1개 3g · 1일 기준치 참고 9%
+  ok   제로 탭 포커스 — 감미료 알룰로스·스테비아 + 경고 2종(열량·원산지) — 열량 미기재 · 원산지 미기재 / 확인 항목 열량 — 원산지 — 감미료 알룰로스·스테비아 당류 4.5 g 나트륨 —
+  ok   제로 탭 포커스 — FACT B (감미료 이름 16 · 언급 없음 42 (64%))
+  ok   수입 과자 탭 — 39개 · 1 / 4 · 첫 제품 로아커 웨하스 — 수입 과자 39개 · 1–12 이전 1 / 4 다음 · 로아커-웨하스
+  ok   검색 "하리보" → 502개 전체에서 1개 즉시 필터 — 하리보-골드베렌 · ‘하리보’ 검색 결과 1개
+  ok   검색 "켈로그" → 4개 (켈로그·저당 그래놀라 2·프로틴) — 4개 · 검색 결과 4개 · 1–4 이전 1 / 1 다음
+  ok   검색 결과 0 → 빈 결과 안내 + 돌아가기 버튼 — ‘zzzz없는제품’에 맞는 제품이 없습니다
+
+제품 이름이나 브랜드의 일부를 다른 낱말로 검색해 보세요. 50
+  ok   빈 결과에서 돌아가기 → 추천 10 · 검색어 비움 — {"slots":10,"query":"","tab":"추천10"}
+  ok   검색어 지우기 → 추천 10 복귀
+
+[5] 제품 상세 /p/켈로그 — X-Ray 돋보기 · 전체 라벨 카드 · 공유 PNG
+  ok   제품 상세 title · 헤더 — 켈로그 뒷면 스티커 · 뒷면 스티커
+  ok   상세 상단 X-Ray 스테이지 (1440×900 첫 화면을 채움) — stage 843px
+  ok   상세 렌즈 안 — 21g = 각설탕 7개 · 경고 3종 · 원문 — 21g · 열량 미기재 / 원산지 미기재 / 감미료 미기재
+  ok   상세 — LENS READOUT + 리드아웃 서브 LENS X/Y — 당류 21g = 각설탕 7개 분량 · X-RAY LENS · X 280 Y 335
+  ok   상세 — 계기판 라벨(SPECIMEN·LEGEND·힌트) + 조작 버튼 3개 — 투시 ON | 렌즈 리셋 | 뒷면 전체 라벨 보기 →
+  ok   상세 — 뒷면 전체 라벨 링크(#full-label) + 멘션 + 뒤집기 카드 보존 — mentions 2
+  ok   상세 — 잘린 텍스트 0 · 가로 넘침 0 — []
+  ok   상세 렌즈 드래그 → Y 520 인용 구역 · 리드아웃 변경 — (280.0, 520.0) · AI 답변 원문 · “켈로그 콘푸로스트 라이트슈거:…”
+  ok   상세 투시 OFF
+  ok   뒷면 전체 라벨 — 뒤집기 + 각설탕 7개 + 정직한 마크(기재·누락·이름 일치 없음) — 7 cubes · 8 rows
+  ok   뒷면 고지 문구 보존
+  ok   공유 PNG 저장 보존 — 1080×1350 실제 다운로드 — 켈로그-뒷면스티커.png · 1080×1350 · 184KB
+  ok   인용 없는 제품 상세 — 당류 수치 미기재 · 지어낸 인용 금지 — 수치 미기재 · 당류 수치 미기재 · 각설탕 환산 불가
+  ok   모바일 상세 390 — 컨트롤 1줄 · 리드아웃과 겹침 없음 · 넘침 0 — {"ctrl":{"t":716,"b":741,"l":85,"r":305,"h":25},"ro":{"t":640,"b":691}}
+
+[6] 모바일 390×844 — 2열 컴팩트 선반 · 바텀시트 · 렌즈 터치 드래그
+  ok   모바일 390 — 2열 컴팩트 선반 10제품 (5줄 · 오크 보드 5개) — rows 5 · slots 10
+  ok   모바일 — HUD 3줄(브랜드·탭·검색) + 탭 4개 + 검색 노출 — hud 109px · tabs 4
+  ok   모바일 탭 → 포커스 · 스펙시먼 + 바텀시트 모두 뷰포트 안 — {"focus":{"l":12,"t":12,"r":378,"b":400,"h":388},"panel":{"l":8,"t":482,"r":382,"b":836,"h":354}}
+  ok   모바일 바텀시트 — 실데이터 21g·각설탕 7개·누락 3·닫기 버튼
+  ok   모바일 포커스 — X-Ray 렌즈 ON · 경고 3종 · 손잡이 touch-action none — handle 139px
+  ok   모바일 포커스 잘린 텍스트 0 · 가로 넘침 0 — []
+  ok   모바일 터치 드래그 → 렌즈가 인용 구역으로 이동 · 리드아웃 변경 — (280.0, 520.0) · AI 답변 원문 · “켈로그 콘푸로스트 라이트슈거:…”
+  ok   모바일 투시 OFF 탭 동작
+  ok   모바일 렌즈 리셋 → 히어로 복귀 + 투시 ON — (280.0, 335.0)
+  ok   모바일 닫기 → 매대 복귀
+  ok   320×568 포커스 — 카드·바텀시트가 뷰포트 안 · 넘침 0 · 잘림 0 — {"overflow":0,"panel":{"l":8,"t":321,"r":312,"b":560},"focus":{"l":10,"t":12,"r":310,"b":280}}
+
+[7] v3-aisle-xray-demo.gif — 매대 클릭 → 포커스/보케 → 렌즈 드래그
+  ok   v3-aisle-xray-demo.gif 생성 (18fps · 680px 폭) — 0.66 MB · 58 frames · width=680 height=446 avg_frame_rate=20/1 nb_frames=58
+
+[8] 찾아낸 사실 캡처 · 동적 OG · 사이트맵 · API 키 노출 회귀
+  ok   FACT A/B/C 문구 보존 (0/54 · 1/54 · 91% · 16/66 · 0/6 · 6/6)
+  ok   공개 공식 DB 대조 표 NUTRI/I0490/I0080/I2715 + 매칭률 15.1%
+  ok   오류 5상태 안내 카드 5개 보존
+  ok   동적 OG (제품 켈로그) 200 · 1200×630 — {"width":1200,"height":630}
+  ok   동적 OG (질문) 200 · 1200×630
+  ok   동적 OG (facts) 200 PNG
+  ok   홈 opengraph-image 200 · 1200×630
+  ok   홈 title · description · og:image
+  ok   제품 페이지 고유 title · og:image
+  ok   sitemap.xml — 질문 21 + 제품 502 (527 URL 이상) — 527 URLs
+  ok   robots.txt — sitemap · /api/ 차단
+  ok   API 키 이름/값 클라이언트 노출 0건
+
+================ v3 검증 요약 ================
+통과 125건 · 실패 0건 · 가로 넘침 발생 0건 · 잘린 텍스트 0건
+콘솔/페이지 오류 0건 · 요청 오류 0건
+스크린샷: docs/screenshots-v3/

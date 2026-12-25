@@ -1,0 +1,331 @@
+# 「뒷면 스티커」 v5 검증 로그 — 2026-12-24T17:03:21.426Z · BASE http://127.0.0.1:3175
+
+
+==================== 360×800 ====================
+[/] 360px — overflowX 0px · maxFont 36px (hero 36px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0 · hero chroma 40.2%
+    (촬영 시 scrollY=0)
+  ok   / 360px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 360px 콘솔·요청 오류 0 — errors=0
+  ok   / 360px 외부 요청 0 — external=0
+  ok   / 360px 각설탕 텍스트 0 — 0건
+  ok   / 360px 실험실 영문 용어 0
+  ok   / 360px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 360px 글자 잘림 0 — clipped=0
+  ok   / 360px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (360px) — cardOverflow=0
+  ok   히어로 유채 면적 360px ≥ 25% — 40.2%
+[/p/불닭볶음면] 360px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 360px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 360px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 360px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 360px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 360px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 360px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 360px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 360px 겹침 0 — overlap=0
+[/facts] 360px — overflowX 0px · maxFont 32px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 273 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    offscreen: [{"inScene":false,"tag":"th","cls":"num","left":307,"right":386,"text":"열량 kcal"},{"inScene":false,"tag":"th","cls":"num","left":386,"right":447,"text":"당류 g"},{"inScene":false,"tag":"th","cls":"num","left":447,"right":509,"text":"원산지"},{"inScene":false,"tag":"th","cls":"num","left":509,"right":596,"text":"감미료 이름"},{"inScene":false,"tag":"th","cls":"num","left":596,"right":672,"text":"언급 없음"},{"inScene":false,"tag":"td","cls":"num n-zero","left":307,"right":386,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-dim","left":386,"right":447,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-zero","left":447,"right":509,"text":"0"}]
+    (촬영 시 scrollY=0)
+  ok   /facts 360px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 360px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 360px 외부 요청 0 — external=0
+  ok   /facts 360px 각설탕 텍스트 0 — 0건
+  ok   /facts 360px 실험실 영문 용어 0
+  ok   /facts 360px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 360px 글자 잘림 0 — clipped=0
+  ok   /facts 360px 겹침 0 — overlap=0
+[/scan (판정 결과)] 360px — overflowX 0px · maxFont 32px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두"}
+  ok   /scan (판정 결과) 360px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 360px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 360px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 360px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 360px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 360px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 360px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 360px 겹침 0 — overlap=0
+
+==================== 390×844 ====================
+[/] 390px — overflowX 0px · maxFont 36px (hero 36px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0 · hero chroma 41.2%
+    (촬영 시 scrollY=0)
+  ok   / 390px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 390px 콘솔·요청 오류 0 — errors=0
+  ok   / 390px 외부 요청 0 — external=0
+  ok   / 390px 각설탕 텍스트 0 — 0건
+  ok   / 390px 실험실 영문 용어 0
+  ok   / 390px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 390px 글자 잘림 0 — clipped=0
+  ok   / 390px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (390px) — cardOverflow=0
+  ok   히어로 최대 활자 390≥32px — 36px
+  ok   히어로 유채 면적 390px ≥ 25% — 41.2%
+[/p/불닭볶음면] 390px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 390px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 390px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 390px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 390px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 390px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 390px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 390px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 390px 겹침 0 — overlap=0
+[/facts] 390px — overflowX 0px · maxFont 32px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 224 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    offscreen: [{"inScene":false,"tag":"th","cls":"num","left":386,"right":447,"text":"당류 g"},{"inScene":false,"tag":"th","cls":"num","left":447,"right":509,"text":"원산지"},{"inScene":false,"tag":"th","cls":"num","left":509,"right":596,"text":"감미료 이름"},{"inScene":false,"tag":"th","cls":"num","left":596,"right":672,"text":"언급 없음"},{"inScene":false,"tag":"td","cls":"num n-dim","left":386,"right":447,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-zero","left":447,"right":509,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-dim","left":509,"right":596,"text":"0"},{"inScene":false,"tag":"td","cls":"num","left":596,"right":672,"text":"6"}]
+    (촬영 시 scrollY=0)
+  ok   /facts 390px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 390px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 390px 외부 요청 0 — external=0
+  ok   /facts 390px 각설탕 텍스트 0 — 0건
+  ok   /facts 390px 실험실 영문 용어 0
+  ok   /facts 390px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 390px 글자 잘림 0 — clipped=0
+  ok   /facts 390px 겹침 0 — overlap=0
+[/scan (판정 결과)] 390px — overflowX 0px · maxFont 34.3px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두"}
+  ok   /scan (판정 결과) 390px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 390px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 390px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 390px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 390px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 390px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 390px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 390px 겹침 0 — overlap=0
+
+==================== 430×932 ====================
+[/] 430px — overflowX 0px · maxFont 40.4px (hero 40.4px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0 · hero chroma 42.3%
+    (촬영 시 scrollY=0)
+  ok   / 430px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 430px 콘솔·요청 오류 0 — errors=0
+  ok   / 430px 외부 요청 0 — external=0
+  ok   / 430px 각설탕 텍스트 0 — 0건
+  ok   / 430px 실험실 영문 용어 0
+  ok   / 430px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 430px 글자 잘림 0 — clipped=0
+  ok   / 430px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (430px) — cardOverflow=0
+  ok   히어로 유채 면적 430px ≥ 25% — 42.3%
+[/p/불닭볶음면] 430px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 430px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 430px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 430px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 430px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 430px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 430px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 430px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 430px 겹침 0 — overlap=0
+[/facts] 430px — overflowX 0px · maxFont 32px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 217 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    offscreen: [{"inScene":false,"tag":"th","cls":"num","left":386,"right":447,"text":"당류 g"},{"inScene":false,"tag":"th","cls":"num","left":447,"right":509,"text":"원산지"},{"inScene":false,"tag":"th","cls":"num","left":509,"right":596,"text":"감미료 이름"},{"inScene":false,"tag":"th","cls":"num","left":596,"right":672,"text":"언급 없음"},{"inScene":false,"tag":"td","cls":"num n-dim","left":386,"right":447,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-zero","left":447,"right":509,"text":"0"},{"inScene":false,"tag":"td","cls":"num n-dim","left":509,"right":596,"text":"0"},{"inScene":false,"tag":"td","cls":"num","left":596,"right":672,"text":"6"}]
+    (촬영 시 scrollY=0)
+  ok   /facts 430px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 430px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 430px 외부 요청 0 — external=0
+  ok   /facts 430px 각설탕 텍스트 0 — 0건
+  ok   /facts 430px 실험실 영문 용어 0
+  ok   /facts 430px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 430px 글자 잘림 0 — clipped=0
+  ok   /facts 430px 겹침 0 — overlap=0
+[/scan (판정 결과)] 430px — overflowX 0px · maxFont 37.8px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두"}
+  ok   /scan (판정 결과) 430px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 430px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 430px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 430px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 430px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 430px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 430px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 430px 겹침 0 — overlap=0
+
+==================== 768×1024 ====================
+[/] 768px — overflowX 0px · maxFont 44px (hero 44px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0 · hero chroma 41.5%
+    (촬영 시 scrollY=0)
+  ok   / 768px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 768px 콘솔·요청 오류 0 — errors=0
+  ok   / 768px 외부 요청 0 — external=0
+  ok   / 768px 각설탕 텍스트 0 — 0건
+  ok   / 768px 실험실 영문 용어 0
+  ok   / 768px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 768px 글자 잘림 0 — clipped=0
+  ok   / 768px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (768px) — cardOverflow=0
+  ok   히어로 유채 면적 768px ≥ 25% — 41.5%
+[/p/불닭볶음면] 768px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 768px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 768px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 768px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 768px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 768px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 768px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 768px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 768px 겹침 0 — overlap=0
+[/facts] 768px — overflowX 0px · maxFont 33.8px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /facts 768px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 768px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 768px 외부 요청 0 — external=0
+  ok   /facts 768px 각설탕 텍스트 0 — 0건
+  ok   /facts 768px 실험실 영문 용어 0
+  ok   /facts 768px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 768px 글자 잘림 0 — clipped=0
+  ok   /facts 768px 겹침 0 — overlap=0
+[/scan (판정 결과)] 768px — overflowX 0px · maxFont 40px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두"}
+  ok   /scan (판정 결과) 768px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 768px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 768px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 768px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 768px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 768px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 768px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 768px 겹침 0 — overlap=0
+
+==================== 1280×800 ====================
+[/] 1280px — overflowX 0px · maxFont 66.6px (hero 66.6px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0 · hero chroma 58.0%
+    (촬영 시 scrollY=0)
+  ok   / 1280px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 1280px 콘솔·요청 오류 0 — errors=0
+  ok   / 1280px 외부 요청 0 — external=0
+  ok   / 1280px 각설탕 텍스트 0 — 0건
+  ok   / 1280px 실험실 영문 용어 0
+  ok   / 1280px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 1280px 글자 잘림 0 — clipped=0
+  ok   / 1280px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (1280px) — cardOverflow=0
+  ok   히어로 최대 활자 1280≥48px — 66.6px
+  ok   히어로 유채 면적 1280px ≥ 25% — 58.0%
+[/p/불닭볶음면] 1280px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 1280px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 1280px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 1280px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 1280px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 1280px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 1280px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 1280px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 1280px 겹침 0 — overlap=0
+[/facts] 1280px — overflowX 0px · maxFont 54px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /facts 1280px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 1280px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 1280px 외부 요청 0 — external=0
+  ok   /facts 1280px 각설탕 텍스트 0 — 0건
+  ok   /facts 1280px 실험실 영문 용어 0
+  ok   /facts 1280px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 1280px 글자 잘림 0 — clipped=0
+  ok   /facts 1280px 겹침 0 — overlap=0
+[/scan (판정 결과)] 1280px — overflowX 0px · maxFont 58px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두"}
+    scan edit: {"fieldsVisible":true,"before":"8g","after":"12g","status":"직접 입력·수정"}
+  ok   /scan (판정 결과) 1280px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 1280px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 1280px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 1280px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 1280px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 1280px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 1280px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 1280px 겹침 0 — overlap=0
+
+==================== 1440×900 ====================
+[/] 1440px — overflowX 0px · maxFont 68px (hero 68px "AI 추천 간식,뒷면 먼저 보세요.") · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0 · hero chroma 62.2%
+    (촬영 시 scrollY=0)
+  ok   / 1440px 가로 넘침 0 — scrollWidth-vw=0
+  ok   / 1440px 콘솔·요청 오류 0 — errors=0
+  ok   / 1440px 외부 요청 0 — external=0
+  ok   / 1440px 각설탕 텍스트 0 — 0건
+  ok   / 1440px 실험실 영문 용어 0
+  ok   / 1440px 13px 미만 글자 0 — small=0 min=13px
+  ok   / 1440px 글자 잘림 0 — clipped=0
+  ok   / 1440px 겹침 0 — overlap=0
+  ok   히어로 카드 밖 넘침 0 (1440px) — cardOverflow=0
+  ok   히어로 유채 면적 1440px ≥ 25% — 62.2%
+[/p/불닭볶음면] 1440px — overflowX 0px · maxFont 84px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /p/불닭볶음면 1440px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /p/불닭볶음면 1440px 콘솔·요청 오류 0 — errors=0
+  ok   /p/불닭볶음면 1440px 외부 요청 0 — external=0
+  ok   /p/불닭볶음면 1440px 각설탕 텍스트 0 — 0건
+  ok   /p/불닭볶음면 1440px 실험실 영문 용어 0
+  ok   /p/불닭볶음면 1440px 13px 미만 글자 0 — small=0 min=13px
+  ok   /p/불닭볶음면 1440px 글자 잘림 0 — clipped=0
+  ok   /p/불닭볶음면 1440px 겹침 0 — overlap=0
+[/facts] 1440px — overflowX 0px · maxFont 54px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    (촬영 시 scrollY=0)
+  ok   /facts 1440px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /facts 1440px 콘솔·요청 오류 0 — errors=0
+  ok   /facts 1440px 외부 요청 0 — external=0
+  ok   /facts 1440px 각설탕 텍스트 0 — 0건
+  ok   /facts 1440px 실험실 영문 용어 0
+  ok   /facts 1440px 13px 미만 글자 0 — small=0 min=13px
+  ok   /facts 1440px 글자 잘림 0 — clipped=0
+  ok   /facts 1440px 겹침 0 — overlap=0
+[/scan (판정 결과)] 1440px — overflowX 0px · maxFont 58px (hero 0px) · minFont 13px · small(<13px) 0 · clipped 0 · offscreen 0 · overlap 0 · errors 0 · external 0 · 각설탕 0 · 실험실영문 0
+    scan verdict: {"detailsOpenInitially":false,"fieldsVisibleInitially":false,"verdictTitle":"감미료 2종 · 주의 성분 2종을 찾았어요","kcal":"125kcal","sugar":"8g","sodium":"180mg","origin":"미국산","ingredients":"정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)","sweeteners":"아스파탐수크랄로스","allergens":"우유대두"}
+  ok   /scan (판정 결과) 1440px 가로 넘침 0 — scrollWidth-vw=0
+  ok   /scan (판정 결과) 1440px 콘솔·요청 오류 0 — errors=0
+  ok   /scan (판정 결과) 1440px 외부 요청 0 — external=0
+  ok   /scan (판정 결과) 1440px 각설탕 텍스트 0 — 0건
+  ok   /scan (판정 결과) 1440px 실험실 영문 용어 0
+  ok   /scan (판정 결과) 1440px 13px 미만 글자 0 — small=0 min=13px
+  ok   /scan (판정 결과) 1440px 글자 잘림 0 — clipped=0
+  ok   /scan (판정 결과) 1440px 겹침 0 — overlap=0
+
+==================== 히어로 대표 카드 전환 ====================
+  ok   히어로 카드 전환 불닭볶음면 — 379kcal / 5g / 914mg
+  ok   히어로 카드(불닭볶음면) 밖 넘침 0 — overflow=0
+  ok   히어로 카드 전환 하리보-골드베렌 — 136~370kcal / 19~50g / 0~46mg
+  ok   히어로 카드(하리보-골드베렌) 밖 넘침 0 — overflow=0
+  ok   히어로 카드 전환 매일두유-99.9 — 50kcal / 0.95g / 68mg
+  ok   히어로 카드(매일두유-99.9) 밖 넘침 0 — overflow=0
+  ok   히어로 카드 전환 몬스터-에너지-울트라 — 4kcal / 0g / 77mg
+  ok   히어로 카드(몬스터-에너지-울트라) 밖 넘침 0 — overflow=0
+
+==================== /scan 판정·수정 동작 ====================
+  ok   판정 카드가 먼저 — 수동 수정 폼은 처음에 접혀 있음 — {"detailsOpen":false,"fieldsVisible":false}
+  ok   판정 요약 제목 26~32px급 문장 — 감미료 2종 · 주의 성분 2종을 찾았어요
+  ok   열량·당류·나트륨 숫자 3칸 + 원산지 — ["125kcal","8g","180mg","미국산"]
+  ok   원재료명 OCR 1순위 표시 — 정제수, 분리유청단백질 (미국산), 코코아분말, 식물성크림, 수크랄로스, 아스파탐 (페닐알라닌함유)
+  ok   감미료 검출 — 아스파탐수크랄로스
+  ok   알레르기 검출 — 우유대두
+  ok   인식 결과 고치기 1클릭으로 열림
+  ok   수정 즉시 판정 카드 재계산 (당류 8 → 12) — 8g → 12g
+  ok   수정 칸 상태 직접 입력·수정 표시 — 직접 입력·수정
+
+# 6개 폭 실측 표 (가로 넘침 · 최대 활자 · 13px 미만 · 잘림 · 겹침 · 오류 · 각설탕)
+| 페이지 | 폭 | 가로 넘침(px) | 페이지 최대 활자 | 히어로 최대 활자 | 최소 활자 | <13px | 잘림 | 겹침 | 콘솔·요청 오류 | 외부 요청 | 각설탕 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| home | 360 | 0 | 36px | 36 | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 360 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 360 | 0 | 32px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 360 | 0 | 32px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 390 | 0 | 36px | 36 | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 390 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 390 | 0 | 32px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 390 | 0 | 34.3px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 430 | 0 | 40.4px | 40.4 | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 430 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 430 | 0 | 32px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 430 | 0 | 37.8px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 768 | 0 | 44px | 44 | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 768 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 768 | 0 | 33.8px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 768 | 0 | 40px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 1280 | 0 | 66.6px | 66.6 | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 1280 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 1280 | 0 | 54px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 1280 | 0 | 58px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| home | 1440 | 0 | 68px | 68 | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| product | 1440 | 0 | 84px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| facts | 1440 | 0 | 54px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+| scan | 1440 | 0 | 58px | — | 13px | 0 | 0 | 0 | 0 | 0 | 0 |
+
+# 히어로 유채 면적
+- home-360: 40.2% (360×1608 캡처)
+- home-390: 41.2% (390×1549 캡처)
+- home-430: 42.3% (430×1501 캡처)
+- home-768: 41.5% (768×1298 캡처)
+- home-1280: 58.0% (1280×912 캡처)
+- home-1440: 62.2% (1440×963 캡처)
+
+# 결과: 통과 223 · 실패 0

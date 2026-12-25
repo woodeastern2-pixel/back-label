@@ -1,0 +1,41 @@
+{
+  "name": "back-label",
+  "version": "1.0.0",
+  "private": true,
+  "description": "뒷면 스티커 — AI가 말한 앞면, 식약처 공개 DB에 적힌 뒷면. GenRank.com 2026-12-20 측정 응답과 식품안전나라 공개 API를 대조하는 앞면⇄뒷면 카드 (GenRank 2027 개발 트랙 신작 MVP)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "snapshot": "node scripts/fetch-mfds.mjs && node scripts/build-snapshot.mjs",
+    "publicdb": "python3 scripts/fetch-public-db.py all && python3 scripts/match-public-db.py && node --import tsx scripts/build-snapshot.mjs",
+    "verify": "node scripts/verify.mjs",
+    "gif": "node scripts/record-flip-gif.mjs",
+    "verify:v3": "node scripts/verify-v3.mjs",
+    "verify:v3.5": "node scripts/verify-v3-5.mjs",
+    "vendor:ocr": "node scripts/copy-vendor-ocr.mjs",
+    "scan:fixtures": "node scripts/build-scan-fixtures.mjs",
+    "scan:index": "node scripts/build-scan-index.mjs",
+    "shots:v4": "node scripts/capture-v4.mjs"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/kor": "^1.0.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tesseract.js": "^6.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

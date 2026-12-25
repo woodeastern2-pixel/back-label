@@ -1,0 +1,7433 @@
+{
+ "generatedAt": "2026-12-24T22:13:08+09:00",
+ "method": {
+  "rule": [
+   "정규화: NFKC·소문자. strict=괄호/대괄호 내용 제거+공백·기호 제거, full=괄호 내용 유지+공백·기호 제거",
+   "완전일치: strict 이름 일치 → 매칭. 같은 이름 공식 행이 여러 개면 값 범위(min~max)와 건수를 그대로 기록",
+   "포함일치(회사 확인 필수): full 이름 포함관계 + 제품명이 더 길면 비율>=0.6, DB명이 더 길면 비율>=0.7, 짧은 쪽 정규화 길이>=4. 제조사·수입사·유통사에 제품명 토큰(2자+, 또는 3자+ 토큰의 앞 2자)이 있어야 함",
+   "회사 확인 후 남는 DB 이름이 1개면 매칭, 2개 이상이면 ambiguous(미매칭), 아니면 none",
+   "같은 규칙을 품질인증(I0080)·회수(I0490)·해외직구 차단(I2715)에 적용. 추정·보간·생성값 없음"
+  ],
+  "minNameLen": 3,
+  "minContainLen": 4,
+  "prefixRatio": 0.6,
+  "suffixRatio": 0.7
+ },
+ "sources": {
+  "recall": {
+   "key": "recall",
+   "code": "I0490",
+   "title": "회수·판매중지",
+   "publisher": "식품의약품안전처 · 식품안전나라",
+   "datasetUrl": "https://www.foodsafetykorea.go.kr/portal/fooddanger/suspension.do?menu_no=2713&menu_grp=MENU_NEW02",
+   "downloadUrl": "https://www.foodsafetykorea.go.kr/portal/fooddanger/searchSuspensionList.do (POST, show_cnt=60 페이지)",
+   "access": "키리스 — 식품안전나라 공개 목록 화면이 부르는 조회 API",
+   "fetchedAt": "2026-12-24T21:21:01+0900",
+   "rows": 398,
+   "totalCount": 398,
+   "file": "data/public-raw/recall_i0490.json",
+   "detailUrl": "https://www.foodsafetykorea.go.kr/layer/suspensionDetail.do?search_keyword={rtrvldsuse_seq}",
+   "note": "목록 398건 + 각 건의 공개 상세 팝업(회수등급·바코드번호·식품분류·회수방법)"
+  },
+  "blocked": {
+   "key": "blocked",
+   "code": "I2715",
+   "title": "해외직구 위해식품 차단 목록",
+   "publisher": "식품의약품안전처 · 식품안전나라",
+   "datasetUrl": "https://www.foodsafetykorea.go.kr/portal/fooddanger/foodDirectImportBlock.do",
+   "downloadUrl": "https://www.foodsafetykorea.go.kr/portal/fooddanger/foodDirectImportBlockExeclListDown.do (POST, 엑셀 내려받기)",
+   "access": "키리스 — 식품안전나라 공개 목록 화면의 엑셀 내려받기 버튼",
+   "fetchedAt": "2026-12-24T21:11:25+0900",
+   "rows": 5479,
+   "columns": [
+    "제품명",
+    "제조사명",
+    "제조국가",
+    "등록일",
+    "검출성분",
+    "검출성분(국문)",
+    "유통바코드정보"
+   ],
+   "files": [
+    "data/public-raw/blocked_i2715.xls",
+    "data/public-raw/blocked_i2715.json"
+   ]
+  },
+  "cert": {
+   "key": "cert",
+   "code": "I0080",
+   "title": "어린이 기호식품 품질인증 현황 (2026.10.31. 기준)",
+   "publisher": "식품의약품안전처 · 식품안전나라 게시글 45249",
+   "datasetUrl": "https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?bbs_no=bbs078&menu_no=2852&ntctxt_no=45249",
+   "downloadUrl": "https://www.mfds.go.kr/brd/m_74/down.do?brd_id=ntc0003&seq=45249&data_tp=A&file_seq=1",
+   "access": "키리스 — 식품안전나라 게시글 첨부 PDF(식약처 배포 목록)",
+   "fetchedAt": "2026-12-24T21:11:40+0900",
+   "basisDate": "2026-10-31",
+   "rows": 540,
+   "files": [
+    "data/public-raw/child_cert_i0080_20261031.pdf",
+    "data/public-raw/child_cert_i0080_20261031.json"
+   ],
+   "note": "게시글 본문: 13개 유형 135개 업체 총 540개 인증('26.10.31.기준)"
+  },
+  "nutrition": {
+   "key": "nutrition",
+   "title": "전국통합식품영양성분정보(가공식품) 표준데이터",
+   "publisher": "식품의약품안전처 · 공공데이터포털",
+   "datasetUrl": "https://www.data.go.kr/data/15100066/standard.do",
+   "downloadUrl": "https://www.data.go.kr/download/standard.json?publicDataPk=15100066&svcTableNm=tn_pubr_public_nutri_process_info_svc&perPage=10000&page={page}",
+   "access": "키리스 — 표준데이터 페이지의 파일 다운로드(CSV/JSON 등)가 쓰는 공개 그리드 JSON",
+   "fetchedAt": "2026-12-24T21:28:47+0900",
+   "rows": 343821,
+   "pages": 35,
+   "columns": [
+    "FOOD_CD",
+    "FOOD_NM",
+    "DATA_CD",
+    "TYPE_NM",
+    "FOOD_LV3_NM",
+    "FOOD_LV6_NM",
+    "NUT_CON_SRTR_QUA",
+    "ENERC",
+    "SUGAR",
+    "NAT",
+    "SERV_SIZE",
+    "FOOD_SIZE",
+    "ITEM_MNFTR_RPT_NO",
+    "MFR_NM",
+    "IMPT_NM",
+    "DIST_NM",
+    "IMPT_YN",
+    "COO_NM",
+    "SRC_NM",
+    "CRTR_YMD"
+   ],
+   "files": [
+    "data/public-raw/nutri/process_standard_p01.json",
+    "data/public-raw/nutri/process_standard_p02.json",
+    "data/public-raw/nutri/process_standard_p03.json",
+    "data/public-raw/nutri/process_standard_p04.json",
+    "data/public-raw/nutri/process_standard_p05.json",
+    "data/public-raw/nutri/process_standard_p06.json",
+    "data/public-raw/nutri/process_standard_p07.json",
+    "data/public-raw/nutri/process_standard_p08.json",
+    "data/public-raw/nutri/process_standard_p09.json",
+    "data/public-raw/nutri/process_standard_p10.json",
+    "data/public-raw/nutri/process_standard_p11.json",
+    "data/public-raw/nutri/process_standard_p12.json",
+    "data/public-raw/nutri/process_standard_p13.json",
+    "data/public-raw/nutri/process_standard_p14.json",
+    "data/public-raw/nutri/process_standard_p15.json",
+    "data/public-raw/nutri/process_standard_p16.json",
+    "data/public-raw/nutri/process_standard_p17.json",
+    "data/public-raw/nutri/process_standard_p18.json",
+    "data/public-raw/nutri/process_standard_p19.json",
+    "data/public-raw/nutri/process_standard_p20.json",
+    "data/public-raw/nutri/process_standard_p21.json",
+    "data/public-raw/nutri/process_standard_p22.json",
+    "data/public-raw/nutri/process_standard_p23.json",
+    "data/public-raw/nutri/process_standard_p24.json",
+    "data/public-raw/nutri/process_standard_p25.json",
+    "data/public-raw/nutri/process_standard_p26.json",
+    "data/public-raw/nutri/process_standard_p27.json",
+    "data/public-raw/nutri/process_standard_p28.json",
+    "data/public-raw/nutri/process_standard_p29.json",
+    "data/public-raw/nutri/process_standard_p30.json",
+    "data/public-raw/nutri/process_standard_p31.json",
+    "data/public-raw/nutri/process_standard_p32.json",
+    "data/public-raw/nutri/process_standard_p33.json",
+    "data/public-raw/nutri/process_standard_p34.json",
+    "data/public-raw/nutri/process_standard_p35.json"
+   ],
+   "pageRows": [
+    {
+     "file": "data/public-raw/nutri/process_standard_p01.json",
+     "page": 1,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p02.json",
+     "page": 2,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p03.json",
+     "page": 3,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p04.json",
+     "page": 4,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p05.json",
+     "page": 5,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p06.json",
+     "page": 6,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p07.json",
+     "page": 7,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p08.json",
+     "page": 8,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p09.json",
+     "page": 9,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p10.json",
+     "page": 10,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p11.json",
+     "page": 11,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p12.json",
+     "page": 12,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p13.json",
+     "page": 13,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p14.json",
+     "page": 14,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p15.json",
+     "page": 15,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p16.json",
+     "page": 16,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p17.json",
+     "page": 17,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p18.json",
+     "page": 18,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p19.json",
+     "page": 19,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p20.json",
+     "page": 20,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p21.json",
+     "page": 21,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p22.json",
+     "page": 22,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p23.json",
+     "page": 23,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p24.json",
+     "page": 24,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p25.json",
+     "page": 25,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p26.json",
+     "page": 26,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p27.json",
+     "page": 27,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p28.json",
+     "page": 28,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p29.json",
+     "page": 29,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p30.json",
+     "page": 30,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p31.json",
+     "page": 31,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p32.json",
+     "page": 32,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p33.json",
+     "page": 33,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p34.json",
+     "page": 34,
+     "rows": 10000
+    },
+    {
+     "file": "data/public-raw/nutri/process_standard_p35.json",
+     "page": 35,
+     "rows": 3821
+    }
+   ],
+   "modified": "2026-12-24 (포털 수정일)",
+   "note": "포털 화면의 그리드 다운로드 한도(5만 행)는 표시용이고, 같은 공개 엔드포인트를 페이지로 넘겨 전량(343,821행)을 받았다."
+  }
+ },
+ "coverage": {
+  "products": 1413,
+  "nutrition": {
+   "matched": 203,
+   "exact": 166,
+   "contains": 37,
+   "ambiguous": 3,
+   "ratePct": 14.4
+  },
+  "origin": {
+   "matched": 27,
+   "ratePct": 1.9
+  },
+  "imported": {
+   "yes": 24,
+   "no": 176
+  },
+  "cert": {
+   "matched": 3,
+   "ratePct": 0.2
+  },
+  "recall": {
+   "matched": 0,
+   "ratePct": 0.0
+  },
+  "blocked": {
+   "matched": 0,
+   "ratePct": 0.0
+  }
+ },
+ "signatureSamples": [
+  {
+   "key": "켈로그",
+   "name": "켈로그",
+   "slug": "켈로그",
+   "group": "kids",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "켈로그",
+   "name": "켈로그 저당 그래놀라",
+   "slug": "켈로그-저당-그래놀라",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "저당 그래놀라",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 391,
+     "max": 391
+    },
+    "sugar": {
+     "min": 4.6,
+     "max": 4.6
+    },
+    "sodium": {
+     "min": 280,
+     "max": 280
+    },
+    "valuesConflict": false,
+    "company": [
+     "농심켈로그주식회사"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "농산가공식품류",
+    "reportNos": [
+     "19830360016207"
+    ],
+    "foodCodes": [
+     "P116-705070200-002291"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "contains",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "contains"
+  },
+  {
+   "key": "켈로그",
+   "name": "켈로그 저당 그래놀라 파로",
+   "slug": "켈로그-저당-그래놀라-파로",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "켈로그",
+   "name": "켈로그 프로틴 그래놀라 제로슈거",
+   "slug": "켈로그-프로틴-그래놀라-제로슈거",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "프로틴 그래놀라 제로슈거",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 412,
+     "max": 412
+    },
+    "sugar": {
+     "min": 0.48,
+     "max": 0.48
+    },
+    "sodium": {
+     "min": 360,
+     "max": 360
+    },
+    "valuesConflict": false,
+    "company": [
+     "농심켈로그주식회사"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "농산가공식품류",
+    "reportNos": [
+     "19830360016203"
+    ],
+    "foodCodes": [
+     "P116-400070200-000307"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "contains",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "contains"
+  },
+  {
+   "key": "켈로그",
+   "name": "켈로그 프로틴 그래놀라",
+   "slug": "켈로그-프로틴-그래놀라",
+   "group": "protein",
+   "nutrition": {
+    "dbName": "프로틴 그래놀라",
+    "rows": 2,
+    "basis": "100g",
+    "kcal": {
+     "min": 426,
+     "max": 430
+    },
+    "sugar": {
+     "min": 14,
+     "max": 15
+    },
+    "sodium": {
+     "min": 120,
+     "max": 320
+    },
+    "valuesConflict": true,
+    "company": [
+     "MULDER NATURAL FOODS N.V.",
+     "농심켈로그(주)"
+    ],
+    "origin": "벨기에",
+    "origins": [
+     "벨기에"
+    ],
+    "imported": true,
+    "category": "농산가공식품류",
+    "reportNos": [
+     "22BE0EJ00D8",
+     "25BE04D00D0"
+    ],
+    "foodCodes": [
+     "P116-705070200-001735",
+     "P116-400070200-000367"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "contains",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "contains"
+  },
+  {
+   "key": "몬스터",
+   "name": "몬스터 에너지 울트라",
+   "slug": "몬스터-에너지-울트라",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "몬스터에너지  울트라",
+    "rows": 1,
+    "basis": "100ml",
+    "kcal": {
+     "min": 4,
+     "max": 4
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 77,
+     "max": 77
+    },
+    "valuesConflict": false,
+    "company": [
+     "해태에이치티비주식회사"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "음료류",
+    "reportNos": [
+     "19980449002555"
+    ],
+    "foodCodes": [
+     "P109-401040100-002135"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "몬스터",
+   "name": "몬스터 에너지 제로 슈거",
+   "slug": "몬스터-에너지-제로-슈거",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "몬스터 에너지 제로 슈거",
+    "rows": 1,
+    "basis": "100ml",
+    "kcal": {
+     "min": 5,
+     "max": 5
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 77,
+     "max": 77
+    },
+    "valuesConflict": false,
+    "company": [
+     "해태에이치티비주식회사"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "음료류",
+    "reportNos": [
+     "19980449002703"
+    ],
+    "foodCodes": [
+     "P109-401040100-002315"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "몬스터",
+   "name": "몬스터 울트라 시트라",
+   "slug": "몬스터-울트라-시트라",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "몬스터",
+   "name": "몬스터 울트라 제로",
+   "slug": "몬스터-울트라-제로",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "컵누들",
+   "name": "고단백 컵누들 마라샹궈맛",
+   "slug": "고단백-컵누들-마라샹궈맛",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "고단백 컵누들 마라샹궈맛",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 366,
+     "max": 366
+    },
+    "sugar": {
+     "min": 17.07,
+     "max": 17.07
+    },
+    "sodium": {
+     "min": 1512,
+     "max": 1512
+    },
+    "valuesConflict": false,
+    "company": [
+     "오뚜기에스에프(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "두부류 또는 묵류",
+    "reportNos": [
+     "19730619001245"
+    ],
+    "foodCodes": [
+     "P106-005000200-000001"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "컵누들",
+   "name": "고단백 컵누들 매콤로제맛",
+   "slug": "고단백-컵누들-매콤로제맛",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "고단백 컵누들 매콤로제맛",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 354,
+     "max": 354
+    },
+    "sugar": {
+     "min": 19.79,
+     "max": 19.79
+    },
+    "sodium": {
+     "min": 1167,
+     "max": 1167
+    },
+    "valuesConflict": false,
+    "company": [
+     "오뚜기에스에프(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "두부류 또는 묵류",
+    "reportNos": [
+     "19730619001244"
+    ],
+    "foodCodes": [
+     "P106-005000200-000002"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "컵누들",
+   "name": "오뚜기 컵누들",
+   "slug": "오뚜기-컵누들",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "컵누들",
+   "name": "오뚜기 컵누들 매콤한맛",
+   "slug": "오뚜기-컵누들-매콤한맛",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "컵누들 매콤한맛",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 317,
+     "max": 317
+    },
+    "sugar": {
+     "min": 7.94,
+     "max": 7.94
+    },
+    "sodium": {
+     "min": 2354,
+     "max": 2354
+    },
+    "valuesConflict": false,
+    "company": [
+     "오뚜기에스에프(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "면류",
+    "reportNos": [
+     "19730619001201"
+    ],
+    "foodCodes": [
+     "P108-001000300-000747"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "contains",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "contains"
+  },
+  {
+   "key": "컵누들",
+   "name": "컵누들 열라면",
+   "slug": "컵누들-열라면",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "컵누들 열라면",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 343,
+     "max": 343
+    },
+    "sugar": {
+     "min": 5.71,
+     "max": 5.71
+    },
+    "sodium": {
+     "min": 2543,
+     "max": 2543
+    },
+    "valuesConflict": false,
+    "company": [
+     "오뚜기에스에프(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "면류",
+    "reportNos": [
+     "19730619001254"
+    ],
+    "foodCodes": [
+     "P108-001000300-000682"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "펩시 제로",
+   "name": "펩시 제로 디카페인",
+   "slug": "펩시-제로-디카페인",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "펩시 제로",
+   "name": "펩시 제로슈거",
+   "slug": "펩시-제로슈거",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "펩시제로슈거",
+    "rows": 4,
+    "basis": "100ml",
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 15,
+     "max": 19
+    },
+    "valuesConflict": true,
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "음료류",
+    "reportNos": [
+     "19780368002631",
+     "19930242053473",
+     "19780614001453",
+     "20000360372323"
+    ],
+    "foodCodes": [
+     "P109-401040100-000984",
+     "P109-401040100-000985",
+     "P109-401040100-002186",
+     "P109-401040100-002418"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "펩시 제로",
+   "name": "펩시 제로슈거 라임 210밀리리터 30캔",
+   "slug": "펩시-제로슈거-라임-210밀리리터-30캔",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "펩시 제로",
+   "name": "펩시 제로슈거 라임향",
+   "slug": "펩시-제로슈거-라임향",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "펩시제로슈거라임향",
+    "rows": 3,
+    "basis": "100ml",
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 17,
+     "max": 36
+    },
+    "valuesConflict": true,
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "음료류",
+    "reportNos": [
+     "20000360372304/19930242053418/19780368002606/1984022101079/19780614001449",
+     "19780368002606",
+     "19780614001449"
+    ],
+    "foodCodes": [
+     "P109-401040100-000553",
+     "P109-401040100-002187",
+     "P109-401040100-002631"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "펩시 제로",
+   "name": "펩시 제로슈거 라임향 제로카페인",
+   "slug": "펩시-제로슈거-라임향-제로카페인",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "펩시제로슈거라임향제로카페인",
+    "rows": 2,
+    "basis": "100ml",
+    "kcal": {
+     "min": 0,
+     "max": 1
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0.01
+    },
+    "sodium": {
+     "min": 17,
+     "max": 25
+    },
+    "valuesConflict": true,
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "음료류",
+    "reportNos": [
+     "19930242053463",
+     "19780368002647"
+    ],
+    "foodCodes": [
+     "P109-401040100-000785",
+     "P109-401040100-000896"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "펩시 제로",
+   "name": "펩시 제로슈거 요거트향 (프리바이오틱 함유)",
+   "slug": "펩시-제로슈거-요거트향-프리바이오틱-함유",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "펩시 제로",
+   "name": "펩시 제로슈거 피치향",
+   "slug": "펩시-제로슈거-피치향",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "펩시제로슈거피치향",
+    "rows": 1,
+    "basis": "100ml",
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 19,
+     "max": 19
+    },
+    "valuesConflict": false,
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "음료류",
+    "reportNos": [
+     "19930242053498"
+    ],
+    "foodCodes": [
+     "P109-401040100-002283"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "하리보",
+   "name": "하리보 골드베렌",
+   "slug": "하리보-골드베렌",
+   "group": "convenience",
+   "nutrition": {
+    "dbName": "하리보골드베렌",
+    "rows": 10,
+    "basis": "100g",
+    "kcal": {
+     "min": 136,
+     "max": 370
+    },
+    "sugar": {
+     "min": 19,
+     "max": 50
+    },
+    "sodium": {
+     "min": 0,
+     "max": 46
+    },
+    "valuesConflict": true,
+    "company": [
+     "PAMIR GIDA SAN. A.S.",
+     "(주)삼경프라자",
+     "HARIBO PRODUKTIONS GMBH & CO. KG",
+     "HARIBO GRAFSCHAFT PRODUKTIONS GMBH"
+    ],
+    "origin": "튀르키예",
+    "origins": [
+     "튀르키예",
+     "독일"
+    ],
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "reportNos": [
+     "23TR0GE00D3",
+     "23DE0PO00D7",
+     "23DE0L800D2",
+     "24TR02600D4",
+     "2021_DNSP_03417"
+    ],
+    "foodCodes": [
+     "P101-205000200-004710",
+     "P101-205000200-004551",
+     "P101-205000200-004552",
+     "P101-205000200-004553",
+     "P101-205000200-004709"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "하리보",
+   "name": "하리보 골드베렌 1kg",
+   "slug": "하리보-골드베렌-1kg",
+   "group": "convenience",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "name-candidate-without-company-match"
+  },
+  {
+   "key": "하리보",
+   "name": "하리보 사운드 큐브 사우어",
+   "slug": "하리보-사운드-큐브-사우어",
+   "group": "convenience",
+   "nutrition": {
+    "dbName": "하리보 사운드큐브 사우어(80g)",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 340,
+     "max": 340
+    },
+    "sugar": {
+     "min": 47.5,
+     "max": 47.5
+    },
+    "sodium": {
+     "min": 69,
+     "max": 69
+    },
+    "valuesConflict": false,
+    "company": [
+     "PAMIR GIDA SAN. A.S.",
+     "(주)삼경프라자"
+    ],
+    "origin": "튀르키예",
+    "origins": [
+     "튀르키예"
+    ],
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "reportNos": [
+     "24TR0FE00D9"
+    ],
+    "foodCodes": [
+     "P101-205000200-004950"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "하리보",
+   "name": "하리보 윈터 딜라이트 980g",
+   "slug": "하리보-윈터-딜라이트-980g",
+   "group": "convenience",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "하리보",
+   "name": "하리보 프루티부시",
+   "slug": "하리보-프루티부시",
+   "group": "convenience",
+   "nutrition": {
+    "dbName": "하리보 프루티부시(100G)",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 340,
+     "max": 340
+    },
+    "sugar": {
+     "min": 56,
+     "max": 56
+    },
+    "sodium": {
+     "min": 10,
+     "max": 10
+    },
+    "valuesConflict": false,
+    "company": [
+     "HARIBO AUSTRIA GMBH & CO KG",
+     "(주)삼경프라자"
+    ],
+    "origin": "오스트리아",
+    "origins": [
+     "오스트리아"
+    ],
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "reportNos": [
+     "26AT00700D4"
+    ],
+    "foodCodes": [
+     "P101-205000200-004880"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "하리보",
+   "name": "하리보 피치",
+   "slug": "하리보-피치",
+   "group": "convenience",
+   "nutrition": {
+    "dbName": "하리보피치",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 348,
+     "max": 348
+    },
+    "sugar": {
+     "min": 63,
+     "max": 63
+    },
+    "sodium": {
+     "min": 30,
+     "max": 30
+    },
+    "valuesConflict": false,
+    "company": [
+     "HARIBO PRODUKTIONS GMBH & CO. KG"
+    ],
+    "origin": "독일",
+    "origins": [
+     "독일"
+    ],
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "reportNos": [
+     "2020_DNSP_05762"
+    ],
+    "foodCodes": [
+     "P101-205000200-001137"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "프롬잇",
+   "name": "프롬잇 프로틴칩",
+   "slug": "프롬잇-프로틴칩",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "키토랩",
+   "name": "키토랩 스테비아 초콜릿",
+   "slug": "키토랩-스테비아-초콜릿",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "키토랩 스테비아 초콜릿",
+    "rows": 1,
+    "basis": "100g",
+    "kcal": {
+     "min": 483,
+     "max": 483
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 0,
+     "max": 0
+    },
+    "valuesConflict": false,
+    "company": [
+     "(주)씨앤지",
+     "㈜디케이에프비"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "코코아가공품류 또는 초콜릿류",
+    "reportNos": [
+     "20170347134168"
+    ],
+    "foodCodes": [
+     "P103-101020500-000928"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗",
+   "slug": "라라스윗",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 저당 멜론바",
+   "slug": "라라스윗-저당-멜론바",
+   "group": "kids",
+   "nutrition": {
+    "dbName": "라라스윗 저당 멜론바",
+    "rows": 2,
+    "basis": "100ml",
+    "kcal": {
+     "min": 143,
+     "max": 143
+    },
+    "sugar": {
+     "min": 4.29,
+     "max": 4.29
+    },
+    "sodium": {
+     "min": 79,
+     "max": 79
+    },
+    "valuesConflict": false,
+    "company": [
+     "동그린주식회사",
+     "훼미리식품(주)부산공장"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "빙과류",
+    "reportNos": [
+     "19960379001487",
+     "19950125004247"
+    ],
+    "foodCodes": [
+     "P102-103010300-000640",
+     "P102-103010300-000853"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 말차",
+   "slug": "라라스윗-말차",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "라라스윗 말차",
+    "rows": 1,
+    "basis": "100ml",
+    "kcal": {
+     "min": 70,
+     "max": 70
+    },
+    "sugar": {
+     "min": 6,
+     "max": 6
+    },
+    "sodium": {
+     "min": 50,
+     "max": 50
+    },
+    "valuesConflict": false,
+    "company": [
+     "홍영식품(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "빙과류",
+    "reportNos": [
+     "2000040500274"
+    ],
+    "foodCodes": [
+     "P102-103010300-000638"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 모나카",
+   "slug": "라라스윗-모나카",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 미니 생초코 바닐라빈",
+   "slug": "라라스윗-미니-생초코-바닐라빈",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 미니생초코 시리즈",
+   "slug": "라라스윗-미니생초코-시리즈",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 생요거트바",
+   "slug": "라라스윗-생요거트바",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 애플망고 생요거트바",
+   "slug": "라라스윗-애플망고-생요거트바",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 저당 생우유 모나카",
+   "slug": "라라스윗-저당-생우유-모나카",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "라라스윗 저당 생우유 모나카",
+    "rows": 1,
+    "basis": "100ml",
+    "kcal": {
+     "min": 86,
+     "max": 86
+    },
+    "sugar": {
+     "min": 2.86,
+     "max": 2.86
+    },
+    "sodium": {
+     "min": 36,
+     "max": 36
+    },
+    "valuesConflict": false,
+    "company": [
+     "홍영식품(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "빙과류",
+    "reportNos": [
+     "2000040500279"
+    ],
+    "foodCodes": [
+     "P102-103010300-000724"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 저칼로리 아이스크림",
+   "slug": "라라스윗-저칼로리-아이스크림",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 쫀득바",
+   "slug": "라라스윗-쫀득바",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 초코바",
+   "slug": "라라스윗-초코바",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 초코퐁당",
+   "slug": "라라스윗-초코퐁당",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 치즈케이크",
+   "slug": "라라스윗-치즈케이크",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "라라스윗치즈케이크",
+    "rows": 1,
+    "basis": "100ml",
+    "kcal": {
+     "min": 75,
+     "max": 75
+    },
+    "sugar": {
+     "min": 4,
+     "max": 4
+    },
+    "sodium": {
+     "min": 80,
+     "max": 80
+    },
+    "valuesConflict": false,
+    "company": [
+     "서주푸드(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "빙과류",
+    "reportNos": [
+     "19960502004110"
+    ],
+    "foodCodes": [
+     "P102-103010300-000117"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 크런치봉봉",
+   "slug": "라라스윗-크런치봉봉",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 프로틴 시리즈",
+   "slug": "라라스윗-프로틴-시리즈",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "제로바 (라라스윗)",
+   "slug": "제로바-라라스윗",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 말차 초코바",
+   "slug": "라라스윗-말차-초코바",
+   "group": "convenience",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "name-candidate-without-company-match"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 생우유",
+   "slug": "라라스윗-생우유",
+   "group": "convenience",
+   "nutrition": {
+    "dbName": "라라스윗 생우유",
+    "rows": 1,
+    "basis": "100ml",
+    "kcal": {
+     "min": 70,
+     "max": 70
+    },
+    "sugar": {
+     "min": 6,
+     "max": 6
+    },
+    "sodium": {
+     "min": 80,
+     "max": 80
+    },
+    "valuesConflict": false,
+    "company": [
+     "홍영식품(주)"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "빙과류",
+    "reportNos": [
+     "2000040500261"
+    ],
+    "foodCodes": [
+     "P102-103010300-000489"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "라라스윗",
+   "name": "라라스윗 저당 카라멜 팝콘",
+   "slug": "라라스윗-저당-카라멜-팝콘",
+   "group": "convenience",
+   "nutrition": {
+    "dbName": "라라스윗 저당 카라멜 팝콘",
+    "rows": 2,
+    "basis": "100g",
+    "kcal": {
+     "min": 383,
+     "max": 393
+    },
+    "sugar": {
+     "min": 3.33,
+     "max": 4.76
+    },
+    "sodium": {
+     "min": 283,
+     "max": 294
+    },
+    "valuesConflict": true,
+    "company": [
+     "(주)제이앤이아산공장",
+     "(주)제이앤이 아산공장"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "reportNos": [
+     "20100461303776"
+    ],
+    "foodCodes": [
+     "P101-101000100-000683",
+     "P101-101000100-001243"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "라라스윗",
+   "name": "CU 라라스윗 듬뿍바",
+   "slug": "cu-라라스윗-듬뿍바",
+   "group": "convenience",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "매일두유 99.9",
+   "name": "매일두유 99.9",
+   "slug": "매일두유-99.9",
+   "group": "zero",
+   "nutrition": {
+    "dbName": "매일두유 99.9",
+    "rows": 2,
+    "basis": "100ml",
+    "kcal": {
+     "min": 50,
+     "max": 50
+    },
+    "sugar": {
+     "min": 0.95,
+     "max": 0.95
+    },
+    "sodium": {
+     "min": 68,
+     "max": 68
+    },
+    "valuesConflict": false,
+    "company": [
+     "매일유업(주)광주공장",
+     "매일유업(주)영동공장"
+    ],
+    "origin": null,
+    "origins": [],
+    "imported": false,
+    "category": "음료류",
+    "reportNos": [
+     "19810227007211",
+     "20000441043301"
+    ],
+    "foodCodes": [
+     "P109-500050200-000516",
+     "P109-500050200-000515"
+    ],
+    "sourceDate": "2026-12-23",
+    "match": "exact",
+    "source": "전국통합식품영양성분정보(가공식품) 표준데이터"
+   },
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "exact"
+  },
+  {
+   "key": "매일두유 99.9",
+   "name": "매일두유 99.9 950ml 4팩",
+   "slug": "매일두유-99.9-950ml-4팩",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "딥앤로우",
+   "name": "빙그레 딥앤로우",
+   "slug": "빙그레-딥앤로우",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "딥앤로우",
+   "name": "빙그레 딥앤로우 쫀득바",
+   "slug": "빙그레-딥앤로우-쫀득바",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "딥앤로우",
+   "name": "빙그레 딥앤로우 크런치바",
+   "slug": "빙그레-딥앤로우-크런치바",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  },
+  {
+   "key": "딥앤로우",
+   "name": "빙그레 딥앤로우 크런치초코",
+   "slug": "빙그레-딥앤로우-크런치초코",
+   "group": "zero",
+   "nutrition": null,
+   "cert": [],
+   "recall": [],
+   "blocked": [],
+   "reason": "no-name-match"
+  }
+ ],
+ "samples": {
+  "exact": [
+   {
+    "name": "구구콘",
+    "slug": "구구콘",
+    "kind": "exact",
+    "dbName": "구구콘",
+    "rows": 2,
+    "kcal": {
+     "min": 188,
+     "max": 191
+    },
+    "sugar": {
+     "min": 11.88,
+     "max": 12.12
+    },
+    "sodium": {
+     "min": 31,
+     "max": 36
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데푸드(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "돼지바 저당",
+    "slug": "돼지바-저당",
+    "kind": "exact",
+    "dbName": "돼지바 저당",
+    "rows": 1,
+    "kcal": {
+     "min": 214,
+     "max": 214
+    },
+    "sugar": {
+     "min": 2.43,
+     "max": 2.43
+    },
+    "sodium": {
+     "min": 100,
+     "max": 100
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데웰푸드주식회사천안공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "라라스윗 저당 멜론바",
+    "slug": "라라스윗-저당-멜론바",
+    "kind": "exact",
+    "dbName": "라라스윗 저당 멜론바",
+    "rows": 2,
+    "kcal": {
+     "min": 143,
+     "max": 143
+    },
+    "sugar": {
+     "min": 4.29,
+     "max": 4.29
+    },
+    "sodium": {
+     "min": 79,
+     "max": 79
+    },
+    "basis": "100ml",
+    "company": [
+     "동그린주식회사",
+     "훼미리식품(주)부산공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "비비고 백김치",
+    "slug": "비비고-백김치",
+    "kind": "exact",
+    "dbName": "비비고 백김치",
+    "rows": 2,
+    "kcal": {
+     "min": 15,
+     "max": 15
+    },
+    "sugar": {
+     "min": 1,
+     "max": 2
+    },
+    "sodium": {
+     "min": 430,
+     "max": 500
+    },
+    "basis": "100g",
+    "company": [
+     "한국농협김치조합공동사업법인 화성지사/ 씨제이제일제당(주)진천 BLOSSOM CAMPUS 4동/ 한국농협김치조합공동사업법인 화성지사무소/ 한국농협김치조합 공동사업법인 파주지사무소",
+     "씨제이제일제당㈜진천BLOSSOM CAMPUS 4동"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "절임류 또는 조림류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "빠삐코",
+    "slug": "빠삐코",
+    "kind": "exact",
+    "dbName": "빠삐코",
+    "rows": 3,
+    "kcal": {
+     "min": 123,
+     "max": 125
+    },
+    "sugar": {
+     "min": 17.69,
+     "max": 20
+    },
+    "sodium": {
+     "min": 19,
+     "max": 19
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데푸드(주)",
+     "동그린주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "아이배냇 유기농 쌀떡뻥 자색고구마",
+    "slug": "아이배냇-유기농-쌀떡뻥-자색고구마",
+    "kind": "exact",
+    "dbName": "아이배냇 유기농 쌀떡뻥 자색고구마",
+    "rows": 1,
+    "kcal": {
+     "min": 350,
+     "max": 350
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 17,
+     "max": 17
+    },
+    "basis": "100g",
+    "company": [
+     "맘스쌀과자"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "아이배냇 유기농 쌀떡뻥 콜라비",
+    "slug": "아이배냇-유기농-쌀떡뻥-콜라비",
+    "kind": "exact",
+    "dbName": "아이배냇 유기농 쌀떡뻥 콜라비",
+    "rows": 1,
+    "kcal": {
+     "min": 350,
+     "max": 350
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 17,
+     "max": 17
+    },
+    "basis": "100g",
+    "company": [
+     "맘스쌀과자"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "잼먹 끄링물",
+    "slug": "잼먹-끄링물",
+    "kind": "exact",
+    "dbName": "잼먹끄링물",
+    "rows": 1,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 0,
+     "max": 0
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)삼양패키징광혜원공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "탱크보이",
+    "slug": "탱크보이",
+    "kind": "exact",
+    "dbName": "탱크보이",
+    "rows": 2,
+    "kcal": {
+     "min": 79,
+     "max": 79
+    },
+    "sugar": {
+     "min": 10.83,
+     "max": 10.83
+    },
+    "sodium": {
+     "min": 17,
+     "max": 17
+    },
+    "basis": "100g",
+    "company": [
+     "해태아이스크림(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "프레벨롱 진한 배도라지즙",
+    "slug": "프레벨롱-진한-배도라지즙",
+    "kind": "exact",
+    "dbName": "프레벨롱 진한 배도라지즙",
+    "rows": 1,
+    "kcal": {
+     "min": 50,
+     "max": 50
+    },
+    "sugar": {
+     "min": 8.75,
+     "max": 8.75
+    },
+    "sodium": {
+     "min": 3,
+     "max": 3
+    },
+    "basis": "100ml",
+    "company": [
+     "좋은영농조합법인"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하루야채 유기농 사과당근",
+    "slug": "하루야채-유기농-사과당근",
+    "kind": "exact",
+    "dbName": "하루야채 유기농 사과당근",
+    "rows": 1,
+    "kcal": {
+     "min": 51,
+     "max": 51
+    },
+    "sugar": {
+     "min": 8.99,
+     "max": 8.99
+    },
+    "sodium": {
+     "min": 6,
+     "max": 6
+    },
+    "basis": "100g",
+    "company": [
+     "(주)비락대구공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하루야채 유기농 포도비트",
+    "slug": "하루야채-유기농-포도비트",
+    "kind": "exact",
+    "dbName": "하루야채 유기농 포도비트",
+    "rows": 1,
+    "kcal": {
+     "min": 56,
+     "max": 56
+    },
+    "sugar": {
+     "min": 9.84,
+     "max": 9.84
+    },
+    "sodium": {
+     "min": 12,
+     "max": 12
+    },
+    "basis": "100g",
+    "company": [
+     "(주)비락대구공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "고단백 컵누들 마라샹궈맛",
+    "slug": "고단백-컵누들-마라샹궈맛",
+    "kind": "exact",
+    "dbName": "고단백 컵누들 마라샹궈맛",
+    "rows": 1,
+    "kcal": {
+     "min": 366,
+     "max": 366
+    },
+    "sugar": {
+     "min": 17.07,
+     "max": 17.07
+    },
+    "sodium": {
+     "min": 1512,
+     "max": 1512
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기에스에프(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "두부류 또는 묵류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "고단백 컵누들 매콤로제맛",
+    "slug": "고단백-컵누들-매콤로제맛",
+    "kind": "exact",
+    "dbName": "고단백 컵누들 매콤로제맛",
+    "rows": 1,
+    "kcal": {
+     "min": 354,
+     "max": 354
+    },
+    "sugar": {
+     "min": 19.79,
+     "max": 19.79
+    },
+    "sodium": {
+     "min": 1167,
+     "max": 1167
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기에스에프(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "두부류 또는 묵류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "나랑드 사이다 제로",
+    "slug": "나랑드-사이다-제로",
+    "kind": "exact",
+    "dbName": "나랑드사이다 제로",
+    "rows": 1,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 18,
+     "max": 18
+    },
+    "basis": "100ml",
+    "company": [
+     "튤립인터내셔널(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "누들핏 튀김우동맛",
+    "slug": "누들핏-튀김우동맛",
+    "kind": "exact",
+    "dbName": "누들핏 튀김우동맛",
+    "rows": 1,
+    "kcal": {
+     "min": 366,
+     "max": 366
+    },
+    "sugar": {
+     "min": 5.63,
+     "max": 5.63
+    },
+    "sodium": {
+     "min": 3042,
+     "max": 3042
+    },
+    "basis": "100g",
+    "company": [
+     "농업회사법인(주)두리두리"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "닥터페퍼",
+    "slug": "닥터페퍼",
+    "kind": "exact",
+    "dbName": "닥터 페퍼",
+    "rows": 4,
+    "kcal": {
+     "min": 42,
+     "max": 42
+    },
+    "sugar": {
+     "min": 10.42,
+     "max": 10.6
+    },
+    "sodium": {
+     "min": 4,
+     "max": 4
+    },
+    "basis": "100ml",
+    "company": [
+     "대구경북능금농협음료가공공장",
+     "동아에코팩 주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "라라스윗 말차",
+    "slug": "라라스윗-말차",
+    "kind": "exact",
+    "dbName": "라라스윗 말차",
+    "rows": 1,
+    "kcal": {
+     "min": 70,
+     "max": 70
+    },
+    "sugar": {
+     "min": 6,
+     "max": 6
+    },
+    "sodium": {
+     "min": 50,
+     "max": 50
+    },
+    "basis": "100ml",
+    "company": [
+     "홍영식품(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "라라스윗 저당 생우유 모나카",
+    "slug": "라라스윗-저당-생우유-모나카",
+    "kind": "exact",
+    "dbName": "라라스윗 저당 생우유 모나카",
+    "rows": 1,
+    "kcal": {
+     "min": 86,
+     "max": 86
+    },
+    "sugar": {
+     "min": 2.86,
+     "max": 2.86
+    },
+    "sodium": {
+     "min": 36,
+     "max": 36
+    },
+    "basis": "100ml",
+    "company": [
+     "홍영식품(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "라라스윗 치즈케이크",
+    "slug": "라라스윗-치즈케이크",
+    "kind": "exact",
+    "dbName": "라라스윗치즈케이크",
+    "rows": 1,
+    "kcal": {
+     "min": 75,
+     "max": 75
+    },
+    "sugar": {
+     "min": 4,
+     "max": 4
+    },
+    "sodium": {
+     "min": 80,
+     "max": 80
+    },
+    "basis": "100ml",
+    "company": [
+     "서주푸드(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "매일두유 99.9",
+    "slug": "매일두유-99.9",
+    "kind": "exact",
+    "dbName": "매일두유 99.9",
+    "rows": 2,
+    "kcal": {
+     "min": 50,
+     "max": 50
+    },
+    "sugar": {
+     "min": 0.95,
+     "max": 0.95
+    },
+    "sodium": {
+     "min": 68,
+     "max": 68
+    },
+    "basis": "100ml",
+    "company": [
+     "매일유업(주)광주공장",
+     "매일유업(주)영동공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "몬스터 에너지 울트라",
+    "slug": "몬스터-에너지-울트라",
+    "kind": "exact",
+    "dbName": "몬스터에너지  울트라",
+    "rows": 1,
+    "kcal": {
+     "min": 4,
+     "max": 4
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 77,
+     "max": 77
+    },
+    "basis": "100ml",
+    "company": [
+     "해태에이치티비주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "몬스터 에너지 제로 슈거",
+    "slug": "몬스터-에너지-제로-슈거",
+    "kind": "exact",
+    "dbName": "몬스터 에너지 제로 슈거",
+    "rows": 1,
+    "kcal": {
+     "min": 5,
+     "max": 5
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 77,
+     "max": 77
+    },
+    "basis": "100ml",
+    "company": [
+     "해태에이치티비주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "밀키스 제로",
+    "slug": "밀키스-제로",
+    "kind": "exact",
+    "dbName": "밀키스제로",
+    "rows": 2,
+    "kcal": {
+     "min": 3,
+     "max": 3
+    },
+    "sugar": {
+     "min": 0.33,
+     "max": 0.33
+    },
+    "sodium": {
+     "min": 6,
+     "max": 6
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "뱅 에너지 피치 망고향",
+    "slug": "뱅-에너지-피치-망고향",
+    "kind": "exact",
+    "dbName": "뱅 에너지 피치 망고향",
+    "rows": 1,
+    "kcal": {
+     "min": 2,
+     "max": 2
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 3,
+     "max": 3
+    },
+    "basis": "100ml",
+    "company": [
+     "코카콜라음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "베지밀 고단백 두유 플레인",
+    "slug": "베지밀-고단백-두유-플레인",
+    "kind": "exact",
+    "dbName": "베지밀 고단백 두유 플레인",
+    "rows": 1,
+    "kcal": {
+     "min": 55,
+     "max": 55
+    },
+    "sugar": {
+     "min": 0.79,
+     "max": 0.79
+    },
+    "sodium": {
+     "min": 105,
+     "max": 105
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)정.식품"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "삼육두유 순수",
+    "slug": "삼육두유-순수",
+    "kind": "exact",
+    "dbName": "삼육두유 순수",
+    "rows": 1,
+    "kcal": {
+     "min": 50,
+     "max": 50
+    },
+    "sugar": {
+     "min": 0.79,
+     "max": 0.79
+    },
+    "sodium": {
+     "min": 68,
+     "max": 68
+    },
+    "basis": "100ml",
+    "company": [
+     "네이처세븐"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "소이너리 오리지널 콩물두유",
+    "slug": "소이너리-오리지널-콩물두유",
+    "kind": "exact",
+    "dbName": "소이너리 오리지널 콩물 두유",
+    "rows": 1,
+    "kcal": {
+     "min": 32,
+     "max": 32
+    },
+    "sugar": {
+     "min": 0.31,
+     "max": 0.31
+    },
+    "sodium": {
+     "min": 80,
+     "max": 80
+    },
+    "basis": "100ml",
+    "company": [
+     "농업회사법인 논산딸기랜드(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "쇼코아틀리에 비건 다크 초콜릿",
+    "slug": "쇼코아틀리에-비건-다크-초콜릿",
+    "kind": "exact",
+    "dbName": "쇼코아틀리에비건다크초콜릿",
+    "rows": 2,
+    "kcal": {
+     "min": 477,
+     "max": 619
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 4,
+     "max": 16
+    },
+    "basis": "100g",
+    "company": [
+     "(주)씨앤미",
+     "로얄제과(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "코코아가공품류 또는 초콜릿류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "슈가로로 스파클링 피치앤크랜베리",
+    "slug": "슈가로로-스파클링-피치앤크랜베리",
+    "kind": "exact",
+    "dbName": "슈가로로 스파클링 피치앤크랜베리",
+    "rows": 1,
+    "kcal": {
+     "min": 1,
+     "max": 1
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 9,
+     "max": 9
+    },
+    "basis": "100ml",
+    "company": [
+     "오케이에프음료 주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "스프라이트 제로",
+    "slug": "스프라이트-제로",
+    "kind": "exact",
+    "dbName": "스프라이트 제로",
+    "rows": 5,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 3,
+     "max": 3
+    },
+    "basis": "100ml",
+    "company": [
+     "주식회사 동천수 상주공장",
+     "튤립인터내셔널(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "연세두유 무가당 국산약콩",
+    "slug": "연세두유-무가당-국산약콩",
+    "kind": "exact",
+    "dbName": "연세두유 무가당 국산약콩",
+    "rows": 1,
+    "kcal": {
+     "min": 37,
+     "max": 37
+    },
+    "sugar": {
+     "min": 0.53,
+     "max": 0.53
+    },
+    "sodium": {
+     "min": 53,
+     "max": 53
+    },
+    "basis": "100ml",
+    "company": [
+     "연세대학교연세유업"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "올데이프룻 제로 청매실",
+    "slug": "올데이프룻-제로-청매실",
+    "kind": "exact",
+    "dbName": "올데이프룻 제로 청매실",
+    "rows": 1,
+    "kcal": {
+     "min": 3,
+     "max": 3
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 4,
+     "max": 4
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)서울에프엔비횡성지점"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "웰치스 제로 애플망고맛",
+    "slug": "웰치스-제로-애플망고맛",
+    "kind": "exact",
+    "dbName": "웰치스 제로 애플망고맛",
+    "rows": 1,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 0,
+     "max": 0
+    },
+    "basis": "100ml",
+    "company": [
+     "대경사과원예농협음료가공공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "이온더핏 제로 (웅진식품)",
+    "slug": "이온더핏-제로-웅진식품",
+    "kind": "exact",
+    "dbName": "이온더핏 제로",
+    "rows": 1,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 36,
+     "max": 36
+    },
+    "basis": "100ml",
+    "company": [
+     "동원시스템즈 횡성공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "이온플러스",
+    "slug": "이온플러스",
+    "kind": "exact",
+    "dbName": "이온 플러스",
+    "rows": 1,
+    "kcal": {
+     "min": 6,
+     "max": 6
+    },
+    "sugar": {
+     "min": 1,
+     "max": 1
+    },
+    "sodium": {
+     "min": 40,
+     "max": 40
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데웰푸드주식회사천안공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "이지프로틴 바나나 크런치",
+    "slug": "이지프로틴-바나나-크런치",
+    "kind": "exact",
+    "dbName": "이지프로틴 바나나크런치",
+    "rows": 1,
+    "kcal": {
+     "min": 116,
+     "max": 116
+    },
+    "sugar": {
+     "min": 10.59,
+     "max": 10.59
+    },
+    "sodium": {
+     "min": 100,
+     "max": 100
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데웰푸드 주식회사 천안공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "제로 미니바이트 밀크&초코",
+    "slug": "제로-미니바이트-밀크and초코",
+    "kind": "exact",
+    "dbName": "제로 미니바이트 밀크&초코",
+    "rows": 1,
+    "kcal": {
+     "min": 179,
+     "max": 179
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 53,
+     "max": 53
+    },
+    "basis": "100ml",
+    "company": [
+     "동그린주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "초록매실 스파클링 제로",
+    "slug": "초록매실-스파클링-제로",
+    "kind": "exact",
+    "dbName": "초록매실 스파클링 제로",
+    "rows": 1,
+    "kcal": {
+     "min": 2,
+     "max": 2
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 10,
+     "max": 10
+    },
+    "basis": "100ml",
+    "company": [
+     "웅진식품(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "칠성사이다 제로",
+    "slug": "칠성사이다-제로",
+    "kind": "exact",
+    "dbName": "칠성사이다제로",
+    "rows": 5,
+    "kcal": {
+     "min": 0,
+     "max": 2
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0.02
+    },
+    "sodium": {
+     "min": 3,
+     "max": 4
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "칠성사이다 제로 유자",
+    "slug": "칠성사이다-제로-유자",
+    "kind": "exact",
+    "dbName": "칠성사이다제로유자",
+    "rows": 4,
+    "kcal": {
+     "min": 0,
+     "max": 1
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0.03
+    },
+    "sodium": {
+     "min": 4,
+     "max": 4
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "카프리썬 제로 오렌지",
+    "slug": "카프리썬-제로-오렌지",
+    "kind": "exact",
+    "dbName": "카프리썬 제로 오렌지",
+    "rows": 1,
+    "kcal": {
+     "min": 2,
+     "max": 2
+    },
+    "sugar": {
+     "min": 0.5,
+     "max": 0.5
+    },
+    "sodium": {
+     "min": 0,
+     "max": 0
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "컵누들 열라면",
+    "slug": "컵누들-열라면",
+    "kind": "exact",
+    "dbName": "컵누들 열라면",
+    "rows": 1,
+    "kcal": {
+     "min": 343,
+     "max": 343
+    },
+    "sugar": {
+     "min": 5.71,
+     "max": 5.71
+    },
+    "sodium": {
+     "min": 2543,
+     "max": 2543
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기에스에프(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "키토랩 스테비아 초콜릿",
+    "slug": "키토랩-스테비아-초콜릿",
+    "kind": "exact",
+    "dbName": "키토랩 스테비아 초콜릿",
+    "rows": 1,
+    "kcal": {
+     "min": 483,
+     "max": 483
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 0,
+     "max": 0
+    },
+    "basis": "100g",
+    "company": [
+     "(주)씨앤지",
+     "㈜디케이에프비"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "코코아가공품류 또는 초콜릿류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "티코 다크초코",
+    "slug": "티코-다크초코",
+    "kind": "exact",
+    "dbName": "티코 다크초코",
+    "rows": 2,
+    "kcal": {
+     "min": 238,
+     "max": 238
+    },
+    "sugar": {
+     "min": 14.71,
+     "max": 14.71
+    },
+    "sodium": {
+     "min": 44,
+     "max": 44
+    },
+    "basis": "100ml",
+    "company": [
+     "동그린주식회사",
+     "롯데웰푸드(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "티코 말차",
+    "slug": "티코-말차",
+    "kind": "exact",
+    "dbName": "티코 말차",
+    "rows": 1,
+    "kcal": {
+     "min": 212,
+     "max": 212
+    },
+    "sugar": {
+     "min": 17.65,
+     "max": 17.65
+    },
+    "sodium": {
+     "min": 59,
+     "max": 59
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데웰푸드(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "펩시 제로슈거",
+    "slug": "펩시-제로슈거",
+    "kind": "exact",
+    "dbName": "펩시제로슈거",
+    "rows": 4,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 15,
+     "max": 19
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "펩시 제로슈거 라임향",
+    "slug": "펩시-제로슈거-라임향",
+    "kind": "exact",
+    "dbName": "펩시제로슈거라임향",
+    "rows": 3,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 17,
+     "max": 36
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "펩시 제로슈거 라임향 제로카페인",
+    "slug": "펩시-제로슈거-라임향-제로카페인",
+    "kind": "exact",
+    "dbName": "펩시제로슈거라임향제로카페인",
+    "rows": 2,
+    "kcal": {
+     "min": 0,
+     "max": 1
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0.01
+    },
+    "sodium": {
+     "min": 17,
+     "max": 25
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "펩시 제로슈거 피치향",
+    "slug": "펩시-제로슈거-피치향",
+    "kind": "exact",
+    "dbName": "펩시제로슈거피치향",
+    "rows": 1,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 19,
+     "max": 19
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "핫식스 더킹 제로",
+    "slug": "핫식스-더킹-제로",
+    "kind": "exact",
+    "dbName": "핫식스 더킹 제로",
+    "rows": 1,
+    "kcal": {
+     "min": 3,
+     "max": 3
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 34,
+     "max": 34
+    },
+    "basis": "100ml",
+    "company": [
+     "롯데칠성음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "히트워터 핑크레몬라임맛",
+    "slug": "히트워터-핑크레몬라임맛",
+    "kind": "exact",
+    "dbName": "히트워터 핑크레몬라임맛",
+    "rows": 1,
+    "kcal": {
+     "min": 443,
+     "max": 443
+    },
+    "sugar": {
+     "min": 0.2,
+     "max": 0.2
+    },
+    "sodium": {
+     "min": 16,
+     "max": 16
+    },
+    "basis": "100g",
+    "company": [
+     "주식회사모카씨엔티"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "기타식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "글래진 버터 코코넛 비스킷",
+    "slug": "글래진-버터-코코넛-비스킷",
+    "kind": "exact",
+    "dbName": "글래진 버터 코코넛 비스킷",
+    "rows": 1,
+    "kcal": {
+     "min": 490,
+     "max": 490
+    },
+    "sugar": {
+     "min": 19.05,
+     "max": 19.05
+    },
+    "sodium": {
+     "min": 286,
+     "max": 286
+    },
+    "basis": "100g",
+    "company": [
+     "PT UNIVERSAL INDOFOOD PRODUCT",
+     "이멕스무역(주)"
+    ],
+    "origin": "인도네시아",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "로투스 비스코프",
+    "slug": "로투스-비스코프",
+    "kind": "exact",
+    "dbName": "로투스비스코프",
+    "rows": 1,
+    "kcal": {
+     "min": 481,
+     "max": 481
+    },
+    "sugar": {
+     "min": 38.1,
+     "max": 38.1
+    },
+    "sodium": {
+     "min": 370,
+     "max": 370
+    },
+    "basis": "100g",
+    "company": [
+     "LOTUS BAKERIES BELGIE NV"
+    ],
+    "origin": "벨기에",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "칼치즈 웨이퍼",
+    "slug": "칼치즈-웨이퍼",
+    "kind": "exact",
+    "dbName": "칼치즈웨이퍼",
+    "rows": 1,
+    "kcal": {
+     "min": 500,
+     "max": 500
+    },
+    "sugar": {
+     "min": 29.63,
+     "max": 29.63
+    },
+    "sodium": {
+     "min": 407,
+     "max": 407
+    },
+    "basis": "100g",
+    "company": [
+     "PT MAYORA INDAH TBK"
+    ],
+    "origin": "인도네시아",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하리보 골드베렌",
+    "slug": "하리보-골드베렌",
+    "kind": "exact",
+    "dbName": "하리보골드베렌",
+    "rows": 10,
+    "kcal": {
+     "min": 136,
+     "max": 370
+    },
+    "sugar": {
+     "min": 19,
+     "max": 50
+    },
+    "sodium": {
+     "min": 0,
+     "max": 46
+    },
+    "basis": "100g",
+    "company": [
+     "PAMIR GIDA SAN. A.S.",
+     "(주)삼경프라자"
+    ],
+    "origin": "튀르키예",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "화이트캐슬 버터쿠키",
+    "slug": "화이트캐슬-버터쿠키",
+    "kind": "exact",
+    "dbName": "화이트캐슬 버터쿠키",
+    "rows": 4,
+    "kcal": {
+     "min": 494,
+     "max": 518
+    },
+    "sugar": {
+     "min": 13.16,
+     "max": 23.68
+    },
+    "sodium": {
+     "min": 212,
+     "max": 400
+    },
+    "basis": "100g",
+    "company": [
+     "TORTO FOOD INDUSTRIES (M) SDN BHD",
+     "미성패밀리주식회사"
+    ],
+    "origin": "말레이시아",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "훈와리메이진 콩가루모찌",
+    "slug": "훈와리메이진-콩가루모찌",
+    "kind": "exact",
+    "dbName": "훈와리메이진콩가루모찌",
+    "rows": 4,
+    "kcal": {
+     "min": 547,
+     "max": 551
+    },
+    "sugar": {
+     "min": 14.67,
+     "max": 28
+    },
+    "sodium": {
+     "min": 220,
+     "max": 220
+    },
+    "basis": "100g",
+    "company": [
+     "ECHIGOSEIKA CO.,LTD. KATAKAI FACTORY",
+     "(주) 바로"
+    ],
+    "origin": "일본",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "뉴욕웨이 라이트",
+    "slug": "뉴욕웨이-라이트",
+    "kind": "exact",
+    "dbName": "뉴욕웨이 라이트",
+    "rows": 1,
+    "kcal": {
+     "min": 400,
+     "max": 400
+    },
+    "sugar": {
+     "min": 3.33,
+     "max": 3.33
+    },
+    "sodium": {
+     "min": 507,
+     "max": 507
+    },
+    "basis": "100g",
+    "company": [
+     "니트로랩"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "기타식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "뉴욕웨이 올에이지",
+    "slug": "뉴욕웨이-올에이지",
+    "kind": "exact",
+    "dbName": "뉴욕웨이 올에이지",
+    "rows": 1,
+    "kcal": {
+     "min": 385,
+     "max": 385
+    },
+    "sugar": {
+     "min": 2.5,
+     "max": 2.5
+    },
+    "sodium": {
+     "min": 30,
+     "max": 30
+    },
+    "basis": "100g",
+    "company": [
+     "니트로랩"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "기타식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "뉴케어 올프로틴 고소한맛",
+    "slug": "뉴케어-올프로틴-고소한맛",
+    "kind": "exact",
+    "dbName": "뉴케어 올프로틴 고소한맛",
+    "rows": 1,
+    "kcal": {
+     "min": 55,
+     "max": 55
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 102,
+     "max": 102
+    },
+    "basis": "100ml",
+    "company": [
+     "대상웰라이프주식회사천안2공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "닥터유프로 단백질 드링크 초코",
+    "slug": "닥터유프로-단백질-드링크-초코",
+    "kind": "exact",
+    "dbName": "닥터유 프로 단백질 드링크 초코",
+    "rows": 1,
+    "kcal": {
+     "min": 69,
+     "max": 69
+    },
+    "sugar": {
+     "min": 0.4,
+     "max": 0.4
+    },
+    "sodium": {
+     "min": 52,
+     "max": 52
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)서울에프엔비"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "랩노쉬 슬림쉐이크 더블초코",
+    "slug": "랩노쉬-슬림쉐이크-더블초코",
+    "kind": "exact",
+    "dbName": "랩노쉬 슬림쉐이크 더블초코",
+    "rows": 1,
+    "kcal": {
+     "min": 400,
+     "max": 400
+    },
+    "sugar": {
+     "min": 3.82,
+     "max": 3.82
+    },
+    "sodium": {
+     "min": 444,
+     "max": 444
+    },
+    "basis": "100g",
+    "company": [
+     "(주)리빙라이프"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "특수영양식품",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "베지밀 고단백 두유 초코",
+    "slug": "베지밀-고단백-두유-초코",
+    "kind": "exact",
+    "dbName": "베지밀 고단백 두유 초코",
+    "rows": 1,
+    "kcal": {
+     "min": 68,
+     "max": 68
+    },
+    "sugar": {
+     "min": 2.26,
+     "max": 2.26
+    },
+    "sodium": {
+     "min": 108,
+     "max": 108
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)정.식품"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "서울우유 프로틴 에너지 초코",
+    "slug": "서울우유-프로틴-에너지-초코",
+    "kind": "exact",
+    "dbName": "서울우유 프로틴 에너지 초코",
+    "rows": 2,
+    "kcal": {
+     "min": 58,
+     "max": 71
+    },
+    "sugar": {
+     "min": 2,
+     "max": 2.08
+    },
+    "sodium": {
+     "min": 68,
+     "max": 125
+    },
+    "basis": "100ml",
+    "company": [
+     "주식회사 서울에프엔비",
+     "서울우유협동조합 양주신공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "유가공품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "아미노밸런스",
+    "slug": "아미노밸런스",
+    "kind": "exact",
+    "dbName": "아미노밸런스",
+    "rows": 1,
+    "kcal": {
+     "min": 338,
+     "max": 338
+    },
+    "sugar": {
+     "min": 1.3,
+     "max": 1.3
+    },
+    "sodium": {
+     "min": 20,
+     "max": 20
+    },
+    "basis": "100g",
+    "company": [
+     "(주)아람"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "여에스더 전해질 워터 데일리",
+    "slug": "여에스더-전해질-워터-데일리",
+    "kind": "exact",
+    "dbName": "여에스더 전해질 워터 데일리",
+    "rows": 1,
+    "kcal": {
+     "min": 371,
+     "max": 371
+    },
+    "sugar": {
+     "min": 53.29,
+     "max": 53.29
+    },
+    "sodium": {
+     "min": 1238,
+     "max": 1238
+    },
+    "basis": "100g",
+    "company": [
+     "(주)서흥"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "위트빅스 프로틴 바이트 카라멜 크런치",
+    "slug": "위트빅스-프로틴-바이트-카라멜-크런치",
+    "kind": "exact",
+    "dbName": "위트빅스 프로틴 바이트 카라멜 크런치",
+    "rows": 1,
+    "kcal": {
+     "min": 345,
+     "max": 345
+    },
+    "sugar": {
+     "min": 19.1,
+     "max": 19.1
+    },
+    "sodium": {
+     "min": 327,
+     "max": 327
+    },
+    "basis": "100g",
+    "company": [
+     "AUSTRALIAN HEALTH & NUTRITION ASSOCIATION LIMITED",
+     "주식회사 일신국제무역"
+    ],
+    "origin": "호주",
+    "imported": true,
+    "category": "농산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "테이크핏 맥스 바나나맛",
+    "slug": "테이크핏-맥스-바나나맛",
+    "kind": "exact",
+    "dbName": "테이크핏 맥스 바나나맛",
+    "rows": 2,
+    "kcal": {
+     "min": 42,
+     "max": 42
+    },
+    "sugar": {
+     "min": 0.28,
+     "max": 0.28
+    },
+    "sodium": {
+     "min": 80,
+     "max": 80
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)함소아제약 익산공장",
+     "(주)서울에프엔비"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하이뮨 프로틴 밸런스",
+    "slug": "하이뮨-프로틴-밸런스",
+    "kind": "exact",
+    "dbName": "하이뮨프로틴밸런스",
+    "rows": 2,
+    "kcal": {
+     "min": 87,
+     "max": 108
+    },
+    "sugar": {
+     "min": 5.79,
+     "max": 6
+    },
+    "sodium": {
+     "min": 68,
+     "max": 68
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)서울에프앤비",
+     "(주)연두"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하이뮨 프로틴 밸런스 액티브",
+    "slug": "하이뮨-프로틴-밸런스-액티브",
+    "kind": "exact",
+    "dbName": "하이뮨 프로틴 밸런스 액티브",
+    "rows": 4,
+    "kcal": {
+     "min": 52,
+     "max": 52
+    },
+    "sugar": {
+     "min": 1.6,
+     "max": 1.6
+    },
+    "sodium": {
+     "min": 66,
+     "max": 66
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)함소아제약 익산공장",
+     "일동후디스(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "헤이씨리 오리지널",
+    "slug": "헤이씨리-오리지널",
+    "kind": "exact",
+    "dbName": "헤이씨리 오리지널",
+    "rows": 1,
+    "kcal": {
+     "min": 293,
+     "max": 293
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 537,
+     "max": 537
+    },
+    "basis": "100g",
+    "company": [
+     "마음푸드"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "과테말라 안티구아",
+    "slug": "과테말라-안티구아",
+    "kind": "exact",
+    "dbName": "과테말라 안티구아",
+    "rows": 2,
+    "kcal": {
+     "min": 4,
+     "max": 30
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 0,
+     "max": 2
+    },
+    "basis": "100ml",
+    "company": [
+     "주식회사마켓컴퍼니",
+     "PEDRO(베드로)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "바리스타룰스 에스프레소라떼",
+    "slug": "바리스타룰스-에스프레소라떼",
+    "kind": "exact",
+    "dbName": "바리스타룰스 에스프레소 라떼",
+    "rows": 2,
+    "kcal": {
+     "min": 62,
+     "max": 65
+    },
+    "sugar": {
+     "min": 8,
+     "max": 8.4
+    },
+    "sodium": {
+     "min": 48,
+     "max": 52
+    },
+    "basis": "100ml",
+    "company": [
+     "매일유업㈜",
+     "매일유업(주) 평택공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "브라질 산토스",
+    "slug": "브라질-산토스",
+    "kind": "exact",
+    "dbName": "브라질 산토스",
+    "rows": 2,
+    "kcal": {
+     "min": 4,
+     "max": 26
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 1,
+     "max": 3
+    },
+    "basis": "100g",
+    "company": [
+     "금성인커피",
+     "박민규 커피"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "서울우유 강릉커피 아인슈페너",
+    "slug": "서울우유-강릉커피-아인슈페너",
+    "kind": "exact",
+    "dbName": "서울우유 강릉커피 아인슈페너",
+    "rows": 1,
+    "kcal": {
+     "min": 82,
+     "max": 82
+    },
+    "sugar": {
+     "min": 8.4,
+     "max": 8.4
+    },
+    "sodium": {
+     "min": 52,
+     "max": 52
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)서울에프엔비횡성지점"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "일리 카페라떼",
+    "slug": "일리-카페라떼",
+    "kind": "exact",
+    "dbName": "일리 카페 라떼",
+    "rows": 1,
+    "kcal": {
+     "min": 476,
+     "max": 476
+    },
+    "sugar": {
+     "min": 28,
+     "max": 28
+    },
+    "sodium": {
+     "min": 55,
+     "max": 55
+    },
+    "basis": "100g",
+    "company": [
+     "BICOM SPA",
+     "(주)큐로홀딩스"
+    ],
+    "origin": "이탈리아",
+    "imported": true,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "콜롬비아 디카페인",
+    "slug": "콜롬비아-디카페인",
+    "kind": "exact",
+    "dbName": "콜롬비아 디카페인",
+    "rows": 8,
+    "kcal": {
+     "min": 4,
+     "max": 431
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0.71
+    },
+    "sodium": {
+     "min": 0,
+     "max": 3
+    },
+    "basis": "100g",
+    "company": [
+     "펜더맨커피랩(fendermancoffeeLAB)",
+     "오픈커피로스터스(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "콜롬비아 수프리모",
+    "slug": "콜롬비아-수프리모",
+    "kind": "exact",
+    "dbName": "콜롬비아수프리모",
+    "rows": 1,
+    "kcal": {
+     "min": 4,
+     "max": 4
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 0,
+     "max": 0
+    },
+    "basis": "100ml",
+    "company": [
+     "주식회사 피에이치에스"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "99칼로리칩 오리지널",
+    "slug": "99칼로리칩-오리지널",
+    "kind": "exact",
+    "dbName": "99칼로리칩 오리지널",
+    "rows": 3,
+    "kcal": {
+     "min": 330,
+     "max": 330
+    },
+    "sugar": {
+     "min": 6.67,
+     "max": 6.67
+    },
+    "sodium": {
+     "min": 1433,
+     "max": 1433
+    },
+    "basis": "100g",
+    "company": [
+     "(주)에스디씨/(주)에스디씨2공장",
+     "(주)에스디씨2공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "계란과자",
+    "slug": "계란과자",
+    "kind": "exact",
+    "dbName": "계란과자",
+    "rows": 8,
+    "kcal": {
+     "min": 423,
+     "max": 495
+    },
+    "sugar": {
+     "min": 17.5,
+     "max": 34.29
+    },
+    "sodium": {
+     "min": 161,
+     "max": 350
+    },
+    "basis": "100g",
+    "company": [
+     "농업회사법인김태경우리밀베이커리(주)",
+     "훼미리식품(주)"
+    ],
+    "origin": "중국",
+    "imported": null,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "곰곰 소불고기볶음밥",
+    "slug": "곰곰-소불고기볶음밥",
+    "kind": "exact",
+    "dbName": "곰곰 소불고기 볶음밥",
+    "rows": 1,
+    "kcal": {
+     "min": 153,
+     "max": 153
+    },
+    "sugar": {
+     "min": 1.07,
+     "max": 1.07
+    },
+    "sodium": {
+     "min": 493,
+     "max": 493
+    },
+    "basis": "100g",
+    "company": [
+     "㈜시아스",
+     "씨피엘비㈜"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "교동 육개장",
+    "slug": "교동-육개장",
+    "kind": "exact",
+    "dbName": "교동 육개장",
+    "rows": 2,
+    "kcal": {
+     "min": 33,
+     "max": 33
+    },
+    "sugar": {
+     "min": 0.6,
+     "max": 0.6
+    },
+    "sodium": {
+     "min": 370,
+     "max": 370
+    },
+    "basis": "100g",
+    "company": [
+     "(주)교동식품",
+     "(주)교동식품 4공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "식육가공품 및 포장육",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "구운감자",
+    "slug": "구운감자",
+    "kind": "exact",
+    "dbName": "구운감자",
+    "rows": 2,
+    "kcal": {
+     "min": 481,
+     "max": 481
+    },
+    "sugar": {
+     "min": 7.41,
+     "max": 7.41
+    },
+    "sodium": {
+     "min": 778,
+     "max": 778
+    },
+    "basis": "100g",
+    "company": [
+     "해태제과식품(주)",
+     "해태제과식품(주)청주공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "그레이스 애플피넛버터",
+    "slug": "그레이스-애플피넛버터",
+    "kind": "exact",
+    "dbName": "그레이스 애플피넛버터",
+    "rows": 1,
+    "kcal": {
+     "min": 504,
+     "max": 504
+    },
+    "sugar": {
+     "min": 33,
+     "max": 33
+    },
+    "sodium": {
+     "min": 520,
+     "max": 520
+    },
+    "basis": "100g",
+    "company": [
+     "훼미리식품주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "꼬깔콘 쌈장 삼겹살 맛",
+    "slug": "꼬깔콘-쌈장-삼겹살-맛",
+    "kind": "exact",
+    "dbName": "꼬깔콘 쌈장삼겹살맛",
+    "rows": 1,
+    "kcal": {
+     "min": 567,
+     "max": 567
+    },
+    "sugar": {
+     "min": 6.67,
+     "max": 6.67
+    },
+    "sodium": {
+     "min": 833,
+     "max": 833
+    },
+    "basis": "100g",
+    "company": [
+     "롯데웰푸드 주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "꼬꼬스낵",
+    "slug": "꼬꼬스낵",
+    "kind": "exact",
+    "dbName": "꼬꼬스낵",
+    "rows": 1,
+    "kcal": {
+     "min": 489,
+     "max": 489
+    },
+    "sugar": {
+     "min": 11,
+     "max": 11
+    },
+    "sodium": {
+     "min": 470,
+     "max": 470
+    },
+    "basis": "100g",
+    "company": [
+     "(주)신흥물산 2공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "꼬북칩 초코츄러스맛",
+    "slug": "꼬북칩-초코츄러스맛",
+    "kind": "exact",
+    "dbName": "꼬북칩초코츄러스맛",
+    "rows": 3,
+    "kcal": {
+     "min": 520,
+     "max": 550
+    },
+    "sugar": {
+     "min": 30,
+     "max": 30
+    },
+    "sodium": {
+     "min": 217,
+     "max": 250
+    },
+    "basis": "100g",
+    "company": [
+     "(주)오리온",
+     "(주)오리온 제5청주공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "끌레도르 헤이즐넛 초코",
+    "slug": "끌레도르-헤이즐넛-초코",
+    "kind": "exact",
+    "dbName": "끌레도르 헤이즐넛 초코",
+    "rows": 1,
+    "kcal": {
+     "min": 257,
+     "max": 257
+    },
+    "sugar": {
+     "min": 21.11,
+     "max": 21.11
+    },
+    "sodium": {
+     "min": 78,
+     "max": 78
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)빙그레"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "너즈 구미 클러스터 레인보우",
+    "slug": "너즈-구미-클러스터-레인보우",
+    "kind": "exact",
+    "dbName": "너즈 구미 클러스터 레인보우",
+    "rows": 6,
+    "kcal": {
+     "min": 330,
+     "max": 335
+    },
+    "sugar": {
+     "min": 57.78,
+     "max": 59
+    },
+    "sodium": {
+     "min": 44,
+     "max": 47
+    },
+    "basis": "100g",
+    "company": [
+     "JELLY BELLY CANDY COMPANY (THAILAND) LTD.",
+     "매일유업(주)"
+    ],
+    "origin": "태국",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "다이제 미니",
+    "slug": "다이제-미니",
+    "kind": "exact",
+    "dbName": "다이제 미니",
+    "rows": 1,
+    "kcal": {
+     "min": 493,
+     "max": 493
+    },
+    "sugar": {
+     "min": 25,
+     "max": 25
+    },
+    "sodium": {
+     "min": 500,
+     "max": 500
+    },
+    "basis": "100g",
+    "company": [
+     "(주)오리온제2익산공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "코코아가공품류 또는 초콜릿류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "라라스윗 생우유",
+    "slug": "라라스윗-생우유",
+    "kind": "exact",
+    "dbName": "라라스윗 생우유",
+    "rows": 1,
+    "kcal": {
+     "min": 70,
+     "max": 70
+    },
+    "sugar": {
+     "min": 6,
+     "max": 6
+    },
+    "sodium": {
+     "min": 80,
+     "max": 80
+    },
+    "basis": "100ml",
+    "company": [
+     "홍영식품(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "라라스윗 저당 카라멜 팝콘",
+    "slug": "라라스윗-저당-카라멜-팝콘",
+    "kind": "exact",
+    "dbName": "라라스윗 저당 카라멜 팝콘",
+    "rows": 2,
+    "kcal": {
+     "min": 383,
+     "max": 393
+    },
+    "sugar": {
+     "min": 3.33,
+     "max": 4.76
+    },
+    "sodium": {
+     "min": 283,
+     "max": 294
+    },
+    "basis": "100g",
+    "company": [
+     "(주)제이앤이아산공장",
+     "(주)제이앤이 아산공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "마가렛트",
+    "slug": "마가렛트",
+    "kind": "exact",
+    "dbName": "마가렛트",
+    "rows": 3,
+    "kcal": {
+     "min": 500,
+     "max": 509
+    },
+    "sugar": {
+     "min": 27.27,
+     "max": 27.27
+    },
+    "sodium": {
+     "min": 364,
+     "max": 364
+    },
+    "basis": "100g",
+    "company": [
+     "롯데웰푸드(주)",
+     "롯데제과(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "마열라면",
+    "slug": "마열라면",
+    "kind": "exact",
+    "dbName": "마열라면",
+    "rows": 2,
+    "kcal": {
+     "min": 425,
+     "max": 425
+    },
+    "sugar": {
+     "min": 4.17,
+     "max": 4.17
+    },
+    "sodium": {
+     "min": 1458,
+     "max": 1458
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기라면(주)",
+     "대상㈜"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "매그넘 아몬드",
+    "slug": "매그넘-아몬드",
+    "kind": "exact",
+    "dbName": "매그넘 아몬드",
+    "rows": 4,
+    "kcal": {
+     "min": 235,
+     "max": 240
+    },
+    "sugar": {
+     "min": 19,
+     "max": 21
+    },
+    "sodium": {
+     "min": 35,
+     "max": 45
+    },
+    "basis": "100ml",
+    "company": [
+     "UNILEVER UK",
+     "유니레버코리아(주)"
+    ],
+    "origin": "영국",
+    "imported": true,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "매그넘 클래식",
+    "slug": "매그넘-클래식",
+    "kind": "exact",
+    "dbName": "매그넘클래식",
+    "rows": 2,
+    "kcal": {
+     "min": 214,
+     "max": 214
+    },
+    "sugar": {
+     "min": 19.09,
+     "max": 19.09
+    },
+    "sodium": {
+     "min": 36,
+     "max": 36
+    },
+    "basis": "100g",
+    "company": [
+     "Unilever UK",
+     "유니레버코리아(주)"
+    ],
+    "origin": "영국",
+    "imported": true,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "매운 새우깡",
+    "slug": "매운-새우깡",
+    "kind": "exact",
+    "dbName": "매운새우깡",
+    "rows": 5,
+    "kcal": {
+     "min": 500,
+     "max": 515
+    },
+    "sugar": {
+     "min": 6.67,
+     "max": 8
+    },
+    "sodium": {
+     "min": 720,
+     "max": 722
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "맥스봉",
+    "slug": "맥스봉",
+    "kind": "exact",
+    "dbName": "맥스봉",
+    "rows": 1,
+    "kcal": {
+     "min": 171,
+     "max": 171
+    },
+    "sugar": {
+     "min": 5.71,
+     "max": 5.71
+    },
+    "sodium": {
+     "min": 629,
+     "max": 629
+    },
+    "basis": "100g",
+    "company": [
+     "신라에스지(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "수산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "먹태깡 고추장마요맛",
+    "slug": "먹태깡-고추장마요맛",
+    "kind": "exact",
+    "dbName": "먹태깡 고추장마요맛",
+    "rows": 2,
+    "kcal": {
+     "min": 467,
+     "max": 467
+    },
+    "sugar": {
+     "min": 20,
+     "max": 20
+    },
+    "sodium": {
+     "min": 750,
+     "max": 750
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "미왕 쌀과자",
+    "slug": "미왕-쌀과자",
+    "kind": "exact",
+    "dbName": "미왕 쌀과자(갓구운맛)",
+    "rows": 3,
+    "kcal": {
+     "min": 468,
+     "max": 468
+    },
+    "sugar": {
+     "min": 12.32,
+     "max": 15
+    },
+    "sodium": {
+     "min": 420,
+     "max": 471
+    },
+    "basis": "100g",
+    "company": [
+     "REMALT CO.,LTD",
+     "NEW RICE JOINT STOCK COMPANY"
+    ],
+    "origin": "중국",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "바른피자",
+    "slug": "바른피자",
+    "kind": "exact",
+    "dbName": "바른 피자",
+    "rows": 1,
+    "kcal": {
+     "min": 246,
+     "max": 246
+    },
+    "sugar": {
+     "min": 5.1,
+     "max": 5.1
+    },
+    "sodium": {
+     "min": 386,
+     "max": 386
+    },
+    "basis": "100g",
+    "company": [
+     "(주)바른푸드"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "배홍동 비빔면",
+    "slug": "배홍동-비빔면",
+    "kind": "exact",
+    "dbName": "배홍동비빔면",
+    "rows": 3,
+    "kcal": {
+     "min": 426,
+     "max": 427
+    },
+    "sugar": {
+     "min": 11.68,
+     "max": 14.18
+    },
+    "sodium": {
+     "min": 957,
+     "max": 985
+    },
+    "basis": "100g",
+    "company": [
+     "㈜농심",
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "버터갈릭 팝콘",
+    "slug": "버터갈릭-팝콘",
+    "kind": "exact",
+    "dbName": "버터갈릭팝콘",
+    "rows": 1,
+    "kcal": {
+     "min": 583,
+     "max": 583
+    },
+    "sugar": {
+     "min": 8.33,
+     "max": 8.33
+    },
+    "sodium": {
+     "min": 775,
+     "max": 775
+    },
+    "basis": "100g",
+    "company": [
+     "(주)제이앤이"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "버터와플",
+    "slug": "버터와플",
+    "kind": "exact",
+    "dbName": "버터와플",
+    "rows": 7,
+    "kcal": {
+     "min": 433,
+     "max": 533
+    },
+    "sugar": {
+     "min": 26.67,
+     "max": 41.67
+    },
+    "sodium": {
+     "min": 108,
+     "max": 340
+    },
+    "basis": "100g",
+    "company": [
+     "BISCUITERIE JULES DESTROOPER NV",
+     "(주)천하코퍼레이션"
+    ],
+    "origin": "벨기에",
+    "imported": null,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "벌집핏자",
+    "slug": "벌집핏자",
+    "kind": "exact",
+    "dbName": "벌집핏자",
+    "rows": 1,
+    "kcal": {
+     "min": 517,
+     "max": 517
+    },
+    "sugar": {
+     "min": 6.67,
+     "max": 6.67
+    },
+    "sodium": {
+     "min": 622,
+     "max": 622
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "불닭볶음면",
+    "slug": "불닭볶음면",
+    "kind": "exact",
+    "dbName": "불닭볶음면",
+    "rows": 6,
+    "kcal": {
+     "min": 379,
+     "max": 379
+    },
+    "sugar": {
+     "min": 5,
+     "max": 5
+    },
+    "sodium": {
+     "min": 914,
+     "max": 914
+    },
+    "basis": "100g",
+    "company": [
+     "삼양식품(주)원주공장",
+     "삼양식품(주)익산공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "블랙트러플하몽 포테이토스틱",
+    "slug": "블랙트러플하몽-포테이토스틱",
+    "kind": "exact",
+    "dbName": "블랙트러플하몽 포테이토스틱",
+    "rows": 1,
+    "kcal": {
+     "min": 532,
+     "max": 532
+    },
+    "sugar": {
+     "min": 8.51,
+     "max": 8.51
+    },
+    "sodium": {
+     "min": 1043,
+     "max": 1043
+    },
+    "basis": "100g",
+    "company": [
+     "풍전나이스제과(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "비비고 김치찌개",
+    "slug": "비비고-김치찌개",
+    "kind": "exact",
+    "dbName": "비비고 김치찌개",
+    "rows": 1,
+    "kcal": {
+     "min": 60,
+     "max": 60
+    },
+    "sugar": {
+     "min": 1.74,
+     "max": 1.74
+    },
+    "sodium": {
+     "min": 400,
+     "max": 400
+    },
+    "basis": "100g",
+    "company": [
+     "씨제이제일제당(주) 진천 BLOSSOM CAMPUS 3동"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "비비고 사골곰탕",
+    "slug": "비비고-사골곰탕",
+    "kind": "exact",
+    "dbName": "비비고사골곰탕",
+    "rows": 4,
+    "kcal": {
+     "min": 6,
+     "max": 7
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 224,
+     "max": 264
+    },
+    "basis": "100g",
+    "company": [
+     "주식회사미정",
+     "씨제이푸드빌(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "비비고 새우볶음밥",
+    "slug": "비비고-새우볶음밥",
+    "kind": "exact",
+    "dbName": "비비고새우볶음밥",
+    "rows": 2,
+    "kcal": {
+     "min": 179,
+     "max": 212
+    },
+    "sugar": {
+     "min": 0.95,
+     "max": 1.43
+    },
+    "sodium": {
+     "min": 338,
+     "max": 376
+    },
+    "basis": "100g",
+    "company": [
+     "(주)시아스",
+     "씨제이제일제당(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "비비고 육개장",
+    "slug": "비비고-육개장",
+    "kind": "exact",
+    "dbName": "비비고육개장",
+    "rows": 2,
+    "kcal": {
+     "min": 30,
+     "max": 53
+    },
+    "sugar": {
+     "min": 1,
+     "max": 1.2
+    },
+    "sodium": {
+     "min": 390,
+     "max": 406
+    },
+    "basis": "100g",
+    "company": [
+     "씨제이제일제당㈜  ㈜ 교동식품",
+     "씨제이제일제당㈜"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "빼빼로",
+    "slug": "빼빼로",
+    "kind": "exact",
+    "dbName": "빼빼로",
+    "rows": 4,
+    "kcal": {
+     "min": 500,
+     "max": 509
+    },
+    "sugar": {
+     "min": 27.78,
+     "max": 27.78
+    },
+    "sodium": {
+     "min": 463,
+     "max": 463
+    },
+    "basis": "100g",
+    "company": [
+     "롯데제과(주)",
+     "롯데웰푸드(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "코코아가공품류 또는 초콜릿류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "사리곰탕면",
+    "slug": "사리곰탕면",
+    "kind": "exact",
+    "dbName": "사리곰탕면",
+    "rows": 3,
+    "kcal": {
+     "min": 432,
+     "max": 445
+    },
+    "sugar": {
+     "min": 2.73,
+     "max": 5.45
+    },
+    "sodium": {
+     "min": 1545,
+     "max": 1545
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "삼양라면",
+    "slug": "삼양라면",
+    "kind": "exact",
+    "dbName": "삼양라면",
+    "rows": 6,
+    "kcal": {
+     "min": 417,
+     "max": 429
+    },
+    "sugar": {
+     "min": 2.5,
+     "max": 3.33
+    },
+    "sodium": {
+     "min": 1483,
+     "max": 1517
+    },
+    "basis": "100g",
+    "company": [
+     "삼양식품(주)",
+     "삼양식품(주)원주공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "새우깡",
+    "slug": "새우깡",
+    "kind": "exact",
+    "dbName": "새우깡",
+    "rows": 3,
+    "kcal": {
+     "min": 515,
+     "max": 517
+    },
+    "sugar": {
+     "min": 5.56,
+     "max": 6
+    },
+    "sodium": {
+     "min": 678,
+     "max": 711
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "스키피 피넛버터바",
+    "slug": "스키피-피넛버터바",
+    "kind": "exact",
+    "dbName": "스키피 피넛버터바",
+    "rows": 1,
+    "kcal": {
+     "min": 376,
+     "max": 376
+    },
+    "sugar": {
+     "min": 21.11,
+     "max": 21.11
+    },
+    "sodium": {
+     "min": 59,
+     "max": 59
+    },
+    "basis": "100g",
+    "company": [
+     "주식회사에버스톤"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "신라면 골드",
+    "slug": "신라면-골드",
+    "kind": "exact",
+    "dbName": "신라면골드",
+    "rows": 1,
+    "kcal": {
+     "min": 432,
+     "max": 432
+    },
+    "sugar": {
+     "min": 4,
+     "max": 4
+    },
+    "sodium": {
+     "min": 1432,
+     "max": 1432
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "신라면 더 레드",
+    "slug": "신라면-더-레드",
+    "kind": "exact",
+    "dbName": "신라면더레드",
+    "rows": 3,
+    "kcal": {
+     "min": 428,
+     "max": 428
+    },
+    "sugar": {
+     "min": 4,
+     "max": 4
+    },
+    "sodium": {
+     "min": 1432,
+     "max": 1432
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "신라면 볶음면",
+    "slug": "신라면-볶음면",
+    "kind": "exact",
+    "dbName": "신라면볶음면",
+    "rows": 2,
+    "kcal": {
+     "min": 458,
+     "max": 458
+    },
+    "sugar": {
+     "min": 6.87,
+     "max": 6.87
+    },
+    "sodium": {
+     "min": 1061,
+     "max": 1061
+    },
+    "basis": "100g",
+    "company": [
+     "㈜농심",
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "신라면 툼바",
+    "slug": "신라면-툼바",
+    "kind": "exact",
+    "dbName": "신라면툼바",
+    "rows": 4,
+    "kcal": {
+     "min": 431,
+     "max": 431
+    },
+    "sugar": {
+     "min": 6.57,
+     "max": 6.57
+    },
+    "sodium": {
+     "min": 1015,
+     "max": 1015
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "양반 참기름 김",
+    "slug": "양반-참기름-김",
+    "kind": "exact",
+    "dbName": "양반 참기름김",
+    "rows": 1,
+    "kcal": {
+     "min": 750,
+     "max": 750
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 2125,
+     "max": 2125
+    },
+    "basis": "100g",
+    "company": [
+     "(주)동원F&B"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "수산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "엄마손파이",
+    "slug": "엄마손파이",
+    "kind": "exact",
+    "dbName": "엄마손파이",
+    "rows": 2,
+    "kcal": {
+     "min": 528,
+     "max": 531
+    },
+    "sugar": {
+     "min": 24.02,
+     "max": 24.41
+    },
+    "sodium": {
+     "min": 299,
+     "max": 299
+    },
+    "basis": "100g",
+    "company": [
+     "롯데웰푸드주식회사",
+     "롯데웰푸드(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "연양갱",
+    "slug": "연양갱",
+    "kind": "exact",
+    "dbName": "연양갱",
+    "rows": 2,
+    "kcal": {
+     "min": 291,
+     "max": 305
+    },
+    "sugar": {
+     "min": 50.91,
+     "max": 55
+    },
+    "sodium": {
+     "min": 0,
+     "max": 72
+    },
+    "basis": "100g",
+    "company": [
+     "산내마을",
+     "㈜우리밀"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "열라면",
+    "slug": "열라면",
+    "kind": "exact",
+    "dbName": "열라면",
+    "rows": 2,
+    "kcal": {
+     "min": 429,
+     "max": 429
+    },
+    "sugar": {
+     "min": 4.17,
+     "max": 4.17
+    },
+    "sodium": {
+     "min": 1525,
+     "max": 1525
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기라면(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오뎅식당 부대찌개",
+    "slug": "오뎅식당-부대찌개",
+    "kind": "exact",
+    "dbName": "오뎅식당부대찌개",
+    "rows": 1,
+    "kcal": {
+     "min": 51,
+     "max": 51
+    },
+    "sugar": {
+     "min": 1.51,
+     "max": 1.51
+    },
+    "sodium": {
+     "min": 449,
+     "max": 449
+    },
+    "basis": "100g",
+    "company": [
+     "(주)성보"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오뚜기 뿌셔뿌셔",
+    "slug": "오뚜기-뿌셔뿌셔",
+    "kind": "exact",
+    "dbName": "오뚜기뿌셔뿌셔(바베큐맛)",
+    "rows": 11,
+    "kcal": {
+     "min": 450,
+     "max": 489
+    },
+    "sugar": {
+     "min": 2.22,
+     "max": 5.56
+    },
+    "sodium": {
+     "min": 833,
+     "max": 1111
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기라면(주)",
+     "오뚜기라면 주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오뚜기 열라면",
+    "slug": "오뚜기-열라면",
+    "kind": "exact",
+    "dbName": "오뚜기열라면",
+    "rows": 1,
+    "kcal": {
+     "min": 438,
+     "max": 438
+    },
+    "sugar": {
+     "min": 2.86,
+     "max": 2.86
+    },
+    "sodium": {
+     "min": 1448,
+     "max": 1448
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기라면(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오예스",
+    "slug": "오예스",
+    "kind": "exact",
+    "dbName": "오예스",
+    "rows": 2,
+    "kcal": {
+     "min": 500,
+     "max": 500
+    },
+    "sugar": {
+     "min": 33.33,
+     "max": 33.33
+    },
+    "sodium": {
+     "min": 200,
+     "max": 200
+    },
+    "basis": "100g",
+    "company": [
+     "해태제과식품(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "코코아가공품류 또는 초콜릿류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오예스 미니",
+    "slug": "오예스-미니",
+    "kind": "exact",
+    "dbName": "오예스미니",
+    "rows": 1,
+    "kcal": {
+     "min": 483,
+     "max": 483
+    },
+    "sugar": {
+     "min": 33.33,
+     "max": 33.33
+    },
+    "sodium": {
+     "min": 317,
+     "max": 317
+    },
+    "basis": "100g",
+    "company": [
+     "해태제과식품(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "코코아가공품류 또는 초콜릿류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오징어땅콩",
+    "slug": "오징어땅콩",
+    "kind": "exact",
+    "dbName": "오징어땅콩",
+    "rows": 4,
+    "kcal": {
+     "min": 490,
+     "max": 496
+    },
+    "sugar": {
+     "min": 20,
+     "max": 20
+    },
+    "sodium": {
+     "min": 330,
+     "max": 333
+    },
+    "basis": "100g",
+    "company": [
+     "(주)오리온",
+     "(주)오리온 제5청주공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "용가리치킨",
+    "slug": "용가리치킨",
+    "kind": "exact",
+    "dbName": "용가리치킨",
+    "rows": 1,
+    "kcal": {
+     "min": 280,
+     "max": 280
+    },
+    "sugar": {
+     "min": 1,
+     "max": 1
+    },
+    "sodium": {
+     "min": 480,
+     "max": 480
+    },
+    "basis": "100g",
+    "company": [
+     "(주)하림"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "식육가공품 및 포장육",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "우와한 콩칩",
+    "slug": "우와한-콩칩",
+    "kind": "exact",
+    "dbName": "우와한 콩칩",
+    "rows": 1,
+    "kcal": {
+     "min": 452,
+     "max": 452
+    },
+    "sugar": {
+     "min": 21.43,
+     "max": 21.43
+    },
+    "sodium": {
+     "min": 1238,
+     "max": 1238
+    },
+    "basis": "100g",
+    "company": [
+     "㈜농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "웨이퍼 초코바",
+    "slug": "웨이퍼-초코바",
+    "kind": "exact",
+    "dbName": "웨이퍼초코바",
+    "rows": 2,
+    "kcal": {
+     "min": 490,
+     "max": 520
+    },
+    "sugar": {
+     "min": 49,
+     "max": 50
+    },
+    "sodium": {
+     "min": 149,
+     "max": 150
+    },
+    "basis": "100g",
+    "company": [
+     "NATRA ONATI S.A.",
+     "LUDWIG SCHOKOLADE GMBH & CO.KG"
+    ],
+    "origin": "스페인",
+    "imported": true,
+    "category": "코코아가공품류 또는 초콜릿류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "전주식 소고기 비빔밥",
+    "slug": "전주식-소고기-비빔밥",
+    "kind": "exact",
+    "dbName": "전주식소고기비빔밥",
+    "rows": 4,
+    "kcal": {
+     "min": 140,
+     "max": 166
+    },
+    "sugar": {
+     "min": 2.5,
+     "max": 3.75
+    },
+    "sodium": {
+     "min": 300,
+     "max": 360
+    },
+    "basis": "100g",
+    "company": [
+     "롯데용인CK 주식회사",
+     "롯데부산CK 주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "정성곳간 도가니탕",
+    "slug": "정성곳간-도가니탕",
+    "kind": "exact",
+    "dbName": "정성곳간 도가니탕",
+    "rows": 1,
+    "kcal": {
+     "min": 38,
+     "max": 38
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 51,
+     "max": 51
+    },
+    "basis": "100g",
+    "company": [
+     "(주)다담"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "식육가공품 및 포장육",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "제주 성이시돌 목장 우유스틱",
+    "slug": "제주-성이시돌-목장-우유스틱",
+    "kind": "exact",
+    "dbName": "제주성이시돌목장 우유스틱",
+    "rows": 1,
+    "kcal": {
+     "min": 472,
+     "max": 472
+    },
+    "sugar": {
+     "min": 18,
+     "max": 18
+    },
+    "sodium": {
+     "min": 470,
+     "max": 470
+    },
+    "basis": "100g",
+    "company": [
+     "(주) 청우식품"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "죠리퐁 흑당밀크",
+    "slug": "죠리퐁-흑당밀크",
+    "kind": "exact",
+    "dbName": "죠리퐁 흑당밀크",
+    "rows": 1,
+    "kcal": {
+     "min": 455,
+     "max": 455
+    },
+    "sugar": {
+     "min": 28.36,
+     "max": 28.36
+    },
+    "sodium": {
+     "min": 269,
+     "max": 269
+    },
+    "basis": "100g",
+    "company": [
+     "(주)크라운제과 아산공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "진라면 매운맛",
+    "slug": "진라면-매운맛",
+    "kind": "exact",
+    "dbName": "진라면매운맛(개별스프)",
+    "rows": 1,
+    "kcal": {
+     "min": 425,
+     "max": 425
+    },
+    "sugar": {
+     "min": 4.17,
+     "max": 4.17
+    },
+    "sodium": {
+     "min": 1467,
+     "max": 1467
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기라면(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "진짬뽕",
+    "slug": "진짬뽕",
+    "kind": "exact",
+    "dbName": "진짬뽕",
+    "rows": 2,
+    "kcal": {
+     "min": 385,
+     "max": 385
+    },
+    "sugar": {
+     "min": 5.38,
+     "max": 5.38
+    },
+    "sodium": {
+     "min": 1369,
+     "max": 1369
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기라면(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "참깨라면",
+    "slug": "참깨라면",
+    "kind": "exact",
+    "dbName": "참깨라면",
+    "rows": 1,
+    "kcal": {
+     "min": 435,
+     "max": 435
+    },
+    "sugar": {
+     "min": 3.48,
+     "max": 3.48
+    },
+    "sodium": {
+     "min": 1522,
+     "max": 1522
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기라면(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "참쌀선과",
+    "slug": "참쌀선과",
+    "kind": "exact",
+    "dbName": "참쌀선과",
+    "rows": 4,
+    "kcal": {
+     "min": 485,
+     "max": 485
+    },
+    "sugar": {
+     "min": 14,
+     "max": 14
+    },
+    "sodium": {
+     "min": 600,
+     "max": 600
+    },
+    "basis": "100g",
+    "company": [
+     "WANT WANT FOODS CO.,LTD",
+     "(주)크라운제과"
+    ],
+    "origin": "중국",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "참쌀설병",
+    "slug": "참쌀설병",
+    "kind": "exact",
+    "dbName": "참쌀설병",
+    "rows": 4,
+    "kcal": {
+     "min": 475,
+     "max": 475
+    },
+    "sugar": {
+     "min": 19,
+     "max": 19
+    },
+    "sodium": {
+     "min": 380,
+     "max": 380
+    },
+    "basis": "100g",
+    "company": [
+     "WANT WANT FOODS CO., LTD",
+     "WANT WANT FOODS CO.,LTD"
+    ],
+    "origin": "중국",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "참크래커",
+    "slug": "참크래커",
+    "kind": "exact",
+    "dbName": "참크래커",
+    "rows": 2,
+    "kcal": {
+     "min": 450,
+     "max": 459
+    },
+    "sugar": {
+     "min": 1.79,
+     "max": 2
+    },
+    "sodium": {
+     "min": 696,
+     "max": 700
+    },
+    "basis": "100g",
+    "company": [
+     "(주)크라운제과"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "천일냉동 새우 볶음밥",
+    "slug": "천일냉동-새우-볶음밥",
+    "kind": "exact",
+    "dbName": "천일냉동새우볶음밥",
+    "rows": 1,
+    "kcal": {
+     "min": 177,
+     "max": 177
+    },
+    "sugar": {
+     "min": 5,
+     "max": 5
+    },
+    "sodium": {
+     "min": 323,
+     "max": 323
+    },
+    "basis": "100g",
+    "company": [
+     "천일식품"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "초코송이",
+    "slug": "초코송이",
+    "kind": "exact",
+    "dbName": "초코송이",
+    "rows": 4,
+    "kcal": {
+     "min": 483,
+     "max": 528
+    },
+    "sugar": {
+     "min": 36.67,
+     "max": 41.67
+    },
+    "sodium": {
+     "min": 67,
+     "max": 222
+    },
+    "basis": "100g",
+    "company": [
+     "(주)오리온",
+     "ORION FOOD CO., LTD"
+    ],
+    "origin": "중국",
+    "imported": null,
+    "category": "코코아가공품류 또는 초콜릿류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "촉촉한초코칩",
+    "slug": "촉촉한초코칩",
+    "kind": "exact",
+    "dbName": "촉촉한초코칩",
+    "rows": 2,
+    "kcal": {
+     "min": 510,
+     "max": 510
+    },
+    "sugar": {
+     "min": 30,
+     "max": 30
+    },
+    "sodium": {
+     "min": 200,
+     "max": 200
+    },
+    "basis": "100g",
+    "company": [
+     "(주)오리온제2익산공장",
+     "(주)오리온 제2익산공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "카스타드",
+    "slug": "카스타드",
+    "kind": "exact",
+    "dbName": "카스타드",
+    "rows": 5,
+    "kcal": {
+     "min": 443,
+     "max": 457
+    },
+    "sugar": {
+     "min": 26.09,
+     "max": 34.78
+    },
+    "sodium": {
+     "min": 109,
+     "max": 174
+    },
+    "basis": "100g",
+    "company": [
+     "롯데제과(주)",
+     "(주)오리온"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "카페카라멜비스킷",
+    "slug": "카페카라멜비스킷",
+    "kind": "exact",
+    "dbName": "카페카라멜비스킷",
+    "rows": 2,
+    "kcal": {
+     "min": 487,
+     "max": 487
+    },
+    "sugar": {
+     "min": 31.3,
+     "max": 31.3
+    },
+    "sodium": {
+     "min": 116,
+     "max": 116
+    },
+    "basis": "100g",
+    "company": [
+     "SHIYAN GREEN  CHOPSTICKS FOOD CO., LTD.",
+     "주식회사 알에스"
+    ],
+    "origin": "중국",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "콘스프볼",
+    "slug": "콘스프볼",
+    "kind": "exact",
+    "dbName": "콘스프볼",
+    "rows": 2,
+    "kcal": {
+     "min": 449,
+     "max": 452
+    },
+    "sugar": {
+     "min": 5.53,
+     "max": 6
+    },
+    "sodium": {
+     "min": 350,
+     "max": 350
+    },
+    "basis": "100g",
+    "company": [
+     "지디앤와이(주)",
+     "지디앤와이 주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "트롤리 사우어 구미 캔디",
+    "slug": "트롤리-사우어-구미-캔디",
+    "kind": "exact",
+    "dbName": "트롤리사우어구미캔디",
+    "rows": 2,
+    "kcal": {
+     "min": 330,
+     "max": 350
+    },
+    "sugar": {
+     "min": 54,
+     "max": 59
+    },
+    "sodium": {
+     "min": 80,
+     "max": 100
+    },
+    "basis": "100g",
+    "company": [
+     "TROLLI GMBH",
+     "스위트스페이스(주)"
+    ],
+    "origin": "독일",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "트롤리 사워 게코",
+    "slug": "트롤리-사워-게코",
+    "kind": "exact",
+    "dbName": "트롤리 사워게코",
+    "rows": 1,
+    "kcal": {
+     "min": 328,
+     "max": 328
+    },
+    "sugar": {
+     "min": 60.1,
+     "max": 60.1
+    },
+    "sodium": {
+     "min": 50,
+     "max": 50
+    },
+    "basis": "100g",
+    "company": [
+     "TROLLI GUANGZHOU CONFECTIONERY CO.,LTD.",
+     "스위트스페이스(주)"
+    ],
+    "origin": "중국",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "팔도 짜장면",
+    "slug": "팔도-짜장면",
+    "kind": "exact",
+    "dbName": "팔도짜장면",
+    "rows": 3,
+    "kcal": {
+     "min": 293,
+     "max": 308
+    },
+    "sugar": {
+     "min": 4.43,
+     "max": 4.93
+    },
+    "sodium": {
+     "min": 576,
+     "max": 616
+    },
+    "basis": "100g",
+    "company": [
+     "(주)팔도",
+     "(주) 팔도"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "팔도 틈새라면 빨계떡",
+    "slug": "팔도-틈새라면-빨계떡",
+    "kind": "exact",
+    "dbName": "팔도 틈새라면 빨계떡",
+    "rows": 3,
+    "kcal": {
+     "min": 412,
+     "max": 425
+    },
+    "sugar": {
+     "min": 2.5,
+     "max": 3.33
+    },
+    "sodium": {
+     "min": 1375,
+     "max": 1408
+    },
+    "basis": "100g",
+    "company": [
+     "(주)팔도 이천공장",
+     "(주)팔도"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "포테토칩 교촌간장치킨맛",
+    "slug": "포테토칩-교촌간장치킨맛",
+    "kind": "exact",
+    "dbName": "포테토칩 교촌간장치킨맛",
+    "rows": 1,
+    "kcal": {
+     "min": 582,
+     "max": 582
+    },
+    "sugar": {
+     "min": 6.18,
+     "max": 6.18
+    },
+    "sodium": {
+     "min": 455,
+     "max": 455
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하루 견과",
+    "slug": "하루-견과",
+    "kind": "exact",
+    "dbName": "하루견과",
+    "rows": 2,
+    "kcal": {
+     "min": 500,
+     "max": 576
+    },
+    "sugar": {
+     "min": 8,
+     "max": 16
+    },
+    "sodium": {
+     "min": 50,
+     "max": 60
+    },
+    "basis": "100g",
+    "company": [
+     "㈜선명농수산 대소지점",
+     "동우농산(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "농산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하리보 사운드 큐브 사우어",
+    "slug": "하리보-사운드-큐브-사우어",
+    "kind": "exact",
+    "dbName": "하리보 사운드큐브 사우어(80g)",
+    "rows": 1,
+    "kcal": {
+     "min": 340,
+     "max": 340
+    },
+    "sugar": {
+     "min": 47.5,
+     "max": 47.5
+    },
+    "sodium": {
+     "min": 69,
+     "max": 69
+    },
+    "basis": "100g",
+    "company": [
+     "PAMIR GIDA SAN. A.S.",
+     "(주)삼경프라자"
+    ],
+    "origin": "튀르키예",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하리보 프루티부시",
+    "slug": "하리보-프루티부시",
+    "kind": "exact",
+    "dbName": "하리보 프루티부시(100G)",
+    "rows": 1,
+    "kcal": {
+     "min": 340,
+     "max": 340
+    },
+    "sugar": {
+     "min": 56,
+     "max": 56
+    },
+    "sodium": {
+     "min": 10,
+     "max": 10
+    },
+    "basis": "100g",
+    "company": [
+     "HARIBO AUSTRIA GMBH & CO KG",
+     "(주)삼경프라자"
+    ],
+    "origin": "오스트리아",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하리보 피치",
+    "slug": "하리보-피치",
+    "kind": "exact",
+    "dbName": "하리보피치",
+    "rows": 1,
+    "kcal": {
+     "min": 348,
+     "max": 348
+    },
+    "sugar": {
+     "min": 63,
+     "max": 63
+    },
+    "sodium": {
+     "min": 30,
+     "max": 30
+    },
+    "basis": "100g",
+    "company": [
+     "HARIBO PRODUKTIONS GMBH & CO. KG"
+    ],
+    "origin": "독일",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "하림 치킨너겟",
+    "slug": "하림-치킨너겟",
+    "kind": "exact",
+    "dbName": "하림 치킨너겟",
+    "rows": 1,
+    "kcal": {
+     "min": 210,
+     "max": 210
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 410,
+     "max": 410
+    },
+    "basis": "100g",
+    "company": [
+     "(주)하림"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "식육가공품 및 포장육",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "한우물 참치김치 구운주먹밥",
+    "slug": "한우물-참치김치-구운주먹밥",
+    "kind": "exact",
+    "dbName": "한우물참치김치구운주먹밥",
+    "rows": 1,
+    "kcal": {
+     "min": 195,
+     "max": 195
+    },
+    "sugar": {
+     "min": 2,
+     "max": 2
+    },
+    "sodium": {
+     "min": 360,
+     "max": 360
+    },
+    "basis": "100g",
+    "company": [
+     "농업회사법인주식회사한우물"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "한정선 요거트 찹쌀떡",
+    "slug": "한정선-요거트-찹쌀떡",
+    "kind": "exact",
+    "dbName": "한정선 요거트 찹쌀떡",
+    "rows": 2,
+    "kcal": {
+     "min": 213,
+     "max": 214
+    },
+    "sugar": {
+     "min": 30,
+     "max": 30.03
+    },
+    "sodium": {
+     "min": 131,
+     "max": 175
+    },
+    "basis": "100g",
+    "company": [
+     "(주)흥국에프엔비",
+     "로로에프엔비(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "빙과류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "허니버터칩",
+    "slug": "허니버터칩",
+    "kind": "exact",
+    "dbName": "허니버터칩",
+    "rows": 2,
+    "kcal": {
+     "min": 542,
+     "max": 550
+    },
+    "sugar": {
+     "min": 3.33,
+     "max": 5
+    },
+    "sodium": {
+     "min": 383,
+     "max": 433
+    },
+    "basis": "100g",
+    "company": [
+     "해태가루비(주)제2공장",
+     "해태가루비(주) 제 2공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "화이트하임",
+    "slug": "화이트하임",
+    "kind": "exact",
+    "dbName": "화이트하임",
+    "rows": 2,
+    "kcal": {
+     "min": 545,
+     "max": 545
+    },
+    "sugar": {
+     "min": 38.3,
+     "max": 38.3
+    },
+    "sodium": {
+     "min": 138,
+     "max": 138
+    },
+    "basis": "100g",
+    "company": [
+     "(주)크라운제과"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "황금누룽지",
+    "slug": "황금누룽지",
+    "kind": "exact",
+    "dbName": "황금누룽지",
+    "rows": 1,
+    "kcal": {
+     "min": 83,
+     "max": 83
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 0,
+     "max": 0
+    },
+    "basis": "100g",
+    "company": [
+     "효자식품"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "농산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "후레쉬베리",
+    "slug": "후레쉬베리",
+    "kind": "exact",
+    "dbName": "후레쉬베리",
+    "rows": 2,
+    "kcal": {
+     "min": 420,
+     "max": 454
+    },
+    "sugar": {
+     "min": 32.14,
+     "max": 36.67
+    },
+    "sodium": {
+     "min": 117,
+     "max": 179
+    },
+    "basis": "100g",
+    "company": [
+     "(주)오리온",
+     "(주)오리온 제2익산공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   }
+  ],
+  "contains": [
+   {
+    "name": "함소아 유기농 보라당근포도 주스",
+    "slug": "함소아-유기농-보라당근포도-주스",
+    "kind": "contains",
+    "dbName": "유기농 보라당근포도",
+    "rows": 1,
+    "kcal": {
+     "min": 20,
+     "max": 20
+    },
+    "sugar": {
+     "min": 4.8,
+     "max": 4.8
+    },
+    "sodium": {
+     "min": 4,
+     "max": 4
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)함소아제약 익산공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "농심 사천 백짬뽕",
+    "slug": "농심-사천-백짬뽕",
+    "kind": "contains",
+    "dbName": "사천백짬뽕",
+    "rows": 2,
+    "kcal": {
+     "min": 367,
+     "max": 367
+    },
+    "sugar": {
+     "min": 6.38,
+     "max": 6.38
+    },
+    "sodium": {
+     "min": 1830,
+     "max": 1830
+    },
+    "basis": "100g",
+    "company": [
+     "㈜농심",
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "농심 신라면 건면",
+    "slug": "농심-신라면-건면",
+    "kind": "contains",
+    "dbName": "신라면건면",
+    "rows": 4,
+    "kcal": {
+     "min": 361,
+     "max": 361
+    },
+    "sugar": {
+     "min": 4.12,
+     "max": 5.16
+    },
+    "sodium": {
+     "min": 1845,
+     "max": 1845
+    },
+    "basis": "100g",
+    "company": [
+     "㈜농심",
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "농심 야채라면",
+    "slug": "농심-야채라면",
+    "kind": "contains",
+    "dbName": "야채라면",
+    "rows": 1,
+    "kcal": {
+     "min": 350,
+     "max": 350
+    },
+    "sugar": {
+     "min": 7,
+     "max": 7
+    },
+    "sodium": {
+     "min": 1640,
+     "max": 1640
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "동원 양반 유자 제로",
+    "slug": "동원-양반-유자-제로",
+    "kind": "contains",
+    "dbName": "양반유자제로",
+    "rows": 1,
+    "kcal": {
+     "min": 2,
+     "max": 2
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 14,
+     "max": 14
+    },
+    "basis": "100ml",
+    "company": [
+     "동원시스템즈 횡성사업장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "매일바이오 ZERO 요구르트",
+    "slug": "매일바이오-zero-요구르트",
+    "kind": "contains",
+    "dbName": "매일 바이오 ZERO",
+    "rows": 1,
+    "kcal": {
+     "min": 3,
+     "max": 3
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 42,
+     "max": 42
+    },
+    "basis": "100ml",
+    "company": [
+     "매일유업(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "바디랩 순수두유 99.9",
+    "slug": "바디랩-순수두유-99.9",
+    "kind": "contains",
+    "dbName": "순수 두유 99.9",
+    "rows": 1,
+    "kcal": {
+     "min": 29,
+     "max": 29
+    },
+    "sugar": {
+     "min": 0.53,
+     "max": 0.53
+    },
+    "sodium": {
+     "min": 53,
+     "max": 53
+    },
+    "basis": "100ml",
+    "company": [
+     "한미헬스케어㈜",
+     "㈜바디랩"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "빙그레 제로 아이스티 (복숭아·샤인머스캣)",
+    "slug": "빙그레-제로-아이스티-복숭아-샤인머스캣",
+    "kind": "contains",
+    "dbName": "빙그레 제로 아이스티 복숭아",
+    "rows": 1,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 20,
+     "max": 20
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)빙그레"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "빙그레 제로 아이스티 복숭아맛",
+    "slug": "빙그레-제로-아이스티-복숭아맛",
+    "kind": "contains",
+    "dbName": "빙그레 제로 아이스티 복숭아",
+    "rows": 1,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 20,
+     "max": 20
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)빙그레"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "빙그레 제로 아이스티 샤인머스캣맛",
+    "slug": "빙그레-제로-아이스티-샤인머스캣맛",
+    "kind": "contains",
+    "dbName": "빙그레 제로 아이스티 샤인머스캣",
+    "rows": 1,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 25,
+     "max": 25
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)빙그레"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "씨알로 당제로 통곡물 시리얼",
+    "slug": "씨알로-당제로-통곡물-시리얼",
+    "kind": "contains",
+    "dbName": "당제로 통곡물 시리얼",
+    "rows": 1,
+    "kcal": {
+     "min": 368,
+     "max": 368
+    },
+    "sugar": {
+     "min": 0.4,
+     "max": 0.4
+    },
+    "sodium": {
+     "min": 16,
+     "max": 16
+    },
+    "basis": "100g",
+    "company": [
+     "(주)씨알푸드"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "농산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오뚜기 가뿐한끼 곤누들 비빔국수",
+    "slug": "오뚜기-가뿐한끼-곤누들-비빔국수",
+    "kind": "contains",
+    "dbName": "가뿐한끼 곤누들 비빔국수",
+    "rows": 1,
+    "kcal": {
+     "min": 51,
+     "max": 51
+    },
+    "sugar": {
+     "min": 7.29,
+     "max": 7.29
+    },
+    "sodium": {
+     "min": 458,
+     "max": 458
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기라면(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오뚜기 컵누들 매콤한맛",
+    "slug": "오뚜기-컵누들-매콤한맛",
+    "kind": "contains",
+    "dbName": "컵누들 매콤한맛",
+    "rows": 1,
+    "kcal": {
+     "min": 317,
+     "max": 317
+    },
+    "sugar": {
+     "min": 7.94,
+     "max": 7.94
+    },
+    "sodium": {
+     "min": 2354,
+     "max": 2354
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기에스에프(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오뚜기 LIGHT&JOY 저칼로리 발사믹 드레싱",
+    "slug": "오뚜기-lightandjoy-저칼로리-발사믹-드레싱",
+    "kind": "contains",
+    "dbName": "LIGHT&JOY 저칼로리발사믹드레싱",
+    "rows": 1,
+    "kcal": {
+     "min": 37,
+     "max": 37
+    },
+    "sugar": {
+     "min": 8,
+     "max": 8
+    },
+    "sodium": {
+     "min": 630,
+     "max": 630
+    },
+    "basis": "100g",
+    "company": [
+     "(주)오뚜기"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "조미식품",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "켈로그 저당 그래놀라",
+    "slug": "켈로그-저당-그래놀라",
+    "kind": "contains",
+    "dbName": "저당 그래놀라",
+    "rows": 1,
+    "kcal": {
+     "min": 391,
+     "max": 391
+    },
+    "sugar": {
+     "min": 4.6,
+     "max": 4.6
+    },
+    "sodium": {
+     "min": 280,
+     "max": 280
+    },
+    "basis": "100g",
+    "company": [
+     "농심켈로그주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "농산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "켈로그 프로틴 그래놀라 제로슈거",
+    "slug": "켈로그-프로틴-그래놀라-제로슈거",
+    "kind": "contains",
+    "dbName": "프로틴 그래놀라 제로슈거",
+    "rows": 1,
+    "kcal": {
+     "min": 412,
+     "max": 412
+    },
+    "sugar": {
+     "min": 0.48,
+     "max": 0.48
+    },
+    "sodium": {
+     "min": 360,
+     "max": 360
+    },
+    "basis": "100g",
+    "company": [
+     "농심켈로그주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "농산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "코카콜라 제로슈거",
+    "slug": "코카콜라-제로슈거",
+    "kind": "contains",
+    "dbName": "코카·콜라 제로",
+    "rows": 3,
+    "kcal": {
+     "min": 0,
+     "max": 0
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 6,
+     "max": 6
+    },
+    "basis": "100ml",
+    "company": [
+     "코카콜라음료주식회사",
+     "코카콜라음료(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "팔도 비락식혜 제로",
+    "slug": "팔도-비락식혜-제로",
+    "kind": "contains",
+    "dbName": "비락식혜 제로",
+    "rows": 1,
+    "kcal": {
+     "min": 2,
+     "max": 2
+    },
+    "sugar": {
+     "min": 0,
+     "max": 0
+    },
+    "sodium": {
+     "min": 2,
+     "max": 2
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)팔도"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "베노프 단백질쉐이크 미숫가루 시리얼 맛",
+    "slug": "베노프-단백질쉐이크-미숫가루-시리얼-맛",
+    "kind": "contains",
+    "dbName": "베노프 단백질쉐이크 미숫가루시리얼",
+    "rows": 1,
+    "kcal": {
+     "min": 340,
+     "max": 340
+    },
+    "sugar": {
+     "min": 4.25,
+     "max": 4.25
+    },
+    "sodium": {
+     "min": 423,
+     "max": 423
+    },
+    "basis": "100g",
+    "company": [
+     "주식회사베노프하우스"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "기타식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오리온 오!그래놀라 단백질",
+    "slug": "오리온-오-그래놀라-단백질",
+    "kind": "contains",
+    "dbName": "오그래놀라 단백질",
+    "rows": 1,
+    "kcal": {
+     "min": 458,
+     "max": 458
+    },
+    "sugar": {
+     "min": 21,
+     "max": 21
+    },
+    "sodium": {
+     "min": 420,
+     "max": 420
+    },
+    "basis": "100g",
+    "company": [
+     "농업회사법인 오리온농협 주식회사",
+     "㈜오리온"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "농산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "켈로그 프로틴 그래놀라",
+    "slug": "켈로그-프로틴-그래놀라",
+    "kind": "contains",
+    "dbName": "프로틴 그래놀라",
+    "rows": 2,
+    "kcal": {
+     "min": 426,
+     "max": 430
+    },
+    "sugar": {
+     "min": 14,
+     "max": 15
+    },
+    "sodium": {
+     "min": 120,
+     "max": 320
+    },
+    "basis": "100g",
+    "company": [
+     "MULDER NATURAL FOODS N.V.",
+     "농심켈로그(주)"
+    ],
+    "origin": "벨기에",
+    "imported": true,
+    "category": "농산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "매일유업 바리스타룰스 벨지엄 쇼콜라모카",
+    "slug": "매일유업-바리스타룰스-벨지엄-쇼콜라모카",
+    "kind": "contains",
+    "dbName": "바리스타룰스 벨지엄 쇼콜라 모카",
+    "rows": 1,
+    "kcal": {
+     "min": 74,
+     "max": 74
+    },
+    "sugar": {
+     "min": 8.92,
+     "max": 8.92
+    },
+    "sodium": {
+     "min": 58,
+     "max": 58
+    },
+    "basis": "100ml",
+    "company": [
+     "매일유업(주) 청양공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "맥심 모카골드 마일드",
+    "slug": "맥심-모카골드-마일드",
+    "kind": "contains",
+    "dbName": "모카골드마일드",
+    "rows": 1,
+    "kcal": {
+     "min": 458,
+     "max": 458
+    },
+    "sugar": {
+     "min": 47.7,
+     "max": 47.7
+    },
+    "sodium": {
+     "min": 67,
+     "max": 67
+    },
+    "basis": "100g",
+    "company": [
+     "주식회사모카씨엔티"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "빙그레 아카페라 잇츠라떼 리치연유",
+    "slug": "빙그레-아카페라-잇츠라떼-리치연유",
+    "kind": "contains",
+    "dbName": "아카페라 잇츠라떼 리치연유",
+    "rows": 1,
+    "kcal": {
+     "min": 69,
+     "max": 69
+    },
+    "sugar": {
+     "min": 9.38,
+     "max": 9.38
+    },
+    "sodium": {
+     "min": 56,
+     "max": 56
+    },
+    "basis": "100ml",
+    "company": [
+     "㈜서울에프엔비",
+     "㈜빙그레"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "빙그레 오늘의커피 바닐라라떼",
+    "slug": "빙그레-오늘의커피-바닐라라떼",
+    "kind": "contains",
+    "dbName": "오늘의커피 바닐라라떼",
+    "rows": 1,
+    "kcal": {
+     "min": 57,
+     "max": 57
+    },
+    "sugar": {
+     "min": 7.2,
+     "max": 7.2
+    },
+    "sodium": {
+     "min": 52,
+     "max": 52
+    },
+    "basis": "100ml",
+    "company": [
+     "(주)빙그레"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "음료류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "농심 누룽지팝",
+    "slug": "농심-누룽지팝",
+    "kind": "contains",
+    "dbName": "누룽지팝",
+    "rows": 1,
+    "kcal": {
+     "min": 521,
+     "max": 521
+    },
+    "sugar": {
+     "min": 3.94,
+     "max": 3.94
+    },
+    "sodium": {
+     "min": 394,
+     "max": 394
+    },
+    "basis": "100g",
+    "company": [
+     "ANHUI LIANGYUE DACHIXIONG FOOD TECHNOLOGY CO.,LTD",
+     "(주)농심"
+    ],
+    "origin": "중국",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "농심 안성탕면",
+    "slug": "농심-안성탕면",
+    "kind": "contains",
+    "dbName": "안성탕면",
+    "rows": 4,
+    "kcal": {
+     "min": 420,
+     "max": 420
+    },
+    "sugar": {
+     "min": 2.4,
+     "max": 2.4
+    },
+    "sodium": {
+     "min": 1432,
+     "max": 1432
+    },
+    "basis": "100g",
+    "company": [
+     "(주)농심"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "다인 루스크 갈릭버터",
+    "slug": "다인-루스크-갈릭버터",
+    "kind": "contains",
+    "dbName": "루스크 갈릭버터",
+    "rows": 1,
+    "kcal": {
+     "min": 417,
+     "max": 417
+    },
+    "sugar": {
+     "min": 4.86,
+     "max": 4.86
+    },
+    "sodium": {
+     "min": 780,
+     "max": 780
+    },
+    "basis": "100g",
+    "company": [
+     "(주)다인스토리"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "농산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "삼양식품 삼양라면 매운맛",
+    "slug": "삼양식품-삼양라면-매운맛",
+    "kind": "contains",
+    "dbName": "삼양라면 매운맛",
+    "rows": 3,
+    "kcal": {
+     "min": 429,
+     "max": 429
+    },
+    "sugar": {
+     "min": 1.67,
+     "max": 4.17
+    },
+    "sodium": {
+     "min": 1467,
+     "max": 1483
+    },
+    "basis": "100g",
+    "company": [
+     "삼양식품(주)원주공장",
+     "삼양식품(주)"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오뚜기 3분 카레 약간매운맛",
+    "slug": "오뚜기-3분-카레-약간매운맛",
+    "kind": "contains",
+    "dbName": "3분카레(약간매운맛)",
+    "rows": 1,
+    "kcal": {
+     "min": 85,
+     "max": 85
+    },
+    "sugar": {
+     "min": 5,
+     "max": 5
+    },
+    "sodium": {
+     "min": 450,
+     "max": 450
+    },
+    "basis": "100g",
+    "company": [
+     "주식회사 오뚜기"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "조미식품",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오뚜기 가벼운참치 야채",
+    "slug": "오뚜기-가벼운참치-야채",
+    "kind": "contains",
+    "dbName": "가벼운 참치 야채",
+    "rows": 1,
+    "kcal": {
+     "min": 96,
+     "max": 96
+    },
+    "sugar": {
+     "min": 4.44,
+     "max": 4.44
+    },
+    "sodium": {
+     "min": 444,
+     "max": 444
+    },
+    "basis": "100g",
+    "company": [
+     "오뚜기에스에프㈜",
+     "주식회사 오뚜기"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "수산가공식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오뚜기 맛있는컵밥 제육덮밥",
+    "slug": "오뚜기-맛있는컵밥-제육덮밥",
+    "kind": "contains",
+    "dbName": "맛있는컵밥제육덮밥",
+    "rows": 1,
+    "kcal": {
+     "min": 168,
+     "max": 168
+    },
+    "sugar": {
+     "min": 2.58,
+     "max": 2.58
+    },
+    "sodium": {
+     "min": 239,
+     "max": 239
+    },
+    "basis": "100g",
+    "company": [
+     "(주)오뚜기"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "즉석식품류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오리온 마라뿌린 치킨팝",
+    "slug": "오리온-마라뿌린-치킨팝",
+    "kind": "contains",
+    "dbName": "마라뿌린 치킨팝",
+    "rows": 1,
+    "kcal": {
+     "min": 495,
+     "max": 495
+    },
+    "sugar": {
+     "min": 25,
+     "max": 25
+    },
+    "sodium": {
+     "min": 1150,
+     "max": 1150
+    },
+    "basis": "100g",
+    "company": [
+     "농업회사법인 오리온농협 주식회사"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "오리온 미쯔 황치즈",
+    "slug": "오리온-미쯔-황치즈",
+    "kind": "contains",
+    "dbName": "미쯔 황치즈",
+    "rows": 1,
+    "kcal": {
+     "min": 484,
+     "max": 484
+    },
+    "sugar": {
+     "min": 29.73,
+     "max": 29.73
+    },
+    "sodium": {
+     "min": 595,
+     "max": 595
+    },
+    "basis": "100g",
+    "company": [
+     "(주)오리온 제2익산공장"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "청우 쫀득 초코칩 커피",
+    "slug": "청우-쫀득-초코칩-커피",
+    "kind": "contains",
+    "dbName": "쫀득초코칩 커피",
+    "rows": 1,
+    "kcal": {
+     "min": 407,
+     "max": 407
+    },
+    "sugar": {
+     "min": 32,
+     "max": 32
+    },
+    "sodium": {
+     "min": 190,
+     "max": 190
+    },
+    "basis": "100g",
+    "company": [
+     "(주)청우식품"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "팔도 팔도비빔면",
+    "slug": "팔도-팔도비빔면",
+    "kind": "contains",
+    "dbName": "팔도비빔면",
+    "rows": 4,
+    "kcal": {
+     "min": 404,
+     "max": 408
+    },
+    "sugar": {
+     "min": 9.23,
+     "max": 9.23
+    },
+    "sodium": {
+     "min": 838,
+     "max": 838
+    },
+    "basis": "100g",
+    "company": [
+     "(주)팔도",
+     "(주) 팔도"
+    ],
+    "origin": null,
+    "imported": false,
+    "category": "면류",
+    "sourceDate": "2026-12-23"
+   },
+   {
+    "name": "win2 포테이토 크리스프 사워크림향",
+    "slug": "win2-포테이토-크리스프-사워크림향",
+    "kind": "contains",
+    "dbName": "포테이토 크리스프 사워크림향",
+    "rows": 1,
+    "kcal": {
+     "min": 509,
+     "max": 509
+    },
+    "sugar": {
+     "min": 13.33,
+     "max": 13.33
+    },
+    "sodium": {
+     "min": 333,
+     "max": 333
+    },
+    "basis": "100g",
+    "company": [
+     "WIN WIN FOOD INDUSTRIES SDN BHD",
+     "이멕스무역(주)"
+    ],
+    "origin": "말레이시아",
+    "imported": true,
+    "category": "과자류·빵류 또는 떡류",
+    "sourceDate": "2026-12-23"
+   }
+  ],
+  "ambiguous": [
+   {
+    "name": "남양 임페리얼드림 XO",
+    "slug": "남양-임페리얼드림-xo",
+    "reason": "multiple:남양 임페리얼드림 XO 이른둥이 | 남양 임페리얼드림 XO 알레기-2"
+   },
+   {
+    "name": "서울우유 프로틴 에너지",
+    "slug": "서울우유-프로틴-에너지",
+    "reason": "multiple:서울우유 프로틴 에너지 초코 | 서울우유 프로틴 에너지 커피"
+   },
+   {
+    "name": "사세 버팔로 윙",
+    "slug": "사세-버팔로-윙",
+    "reason": "multiple:사세 버팔로 윙봉 | 사세 버팔로윙 골드 | 버팔로 윙"
+   }
+  ]
+ },
+ "notes": [
+  "모든 값은 공개 공식 데이터의 원문 행에서 그대로 가져온 값이다. 보간·추정·LLM 생성 값 없음.",
+  "같은 이름의 공식 행이 여러 개이고 값이 다르면 min~max 범위로 기록한다(valuesConflict=true).",
+  "이름이 브랜드뿐이거나(켈로그·라라스윗) 여러 공식 제품이 후보로 남으면 매칭하지 않는다(미매칭)."
+ ]
+}

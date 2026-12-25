@@ -1,0 +1,125 @@
+next start (port 3155) 준비 완료
+
+[1] 뷰포트별 가로 넘침 · 콘솔/페이지/요청 오류
+  ok   320x568 / — status 200 · overflow 0px
+  ok   320x568 /facts — status 200 · overflow 0px
+  ok   320x568 /basket — status 200 · overflow 0px
+  ok   320x568 /p — status 200 · overflow 0px
+  ok   320x568 /p/%EC%BC%88%EB%A1%9C%EA%B7%B8 — status 200 · overflow 0px
+  ok   320x568 /p/%EB%AA%AC%EC%8A%A4%ED%84%B0-%EC%97%90%EB%84%88%EC%A7%80-%EC%9A%B8%ED%8A%B8%EB%9D%BC — status 200 · overflow 0px
+  ok   320x568 /q/food-breakfast-best-general — status 200 · overflow 0px
+  ok   320x568 /q/food-chocolate-best-sugar-free — status 200 · overflow 0px
+  ok   390x844 / — status 200 · overflow 0px
+  ok   390x844 /facts — status 200 · overflow 0px
+  ok   390x844 /basket — status 200 · overflow 0px
+  ok   390x844 /p — status 200 · overflow 0px
+  ok   390x844 /p/%EC%BC%88%EB%A1%9C%EA%B7%B8 — status 200 · overflow 0px
+  ok   390x844 /p/%EB%AA%AC%EC%8A%A4%ED%84%B0-%EC%97%90%EB%84%88%EC%A7%80-%EC%9A%B8%ED%8A%B8%EB%9D%BC — status 200 · overflow 0px
+  ok   390x844 /q/food-breakfast-best-general — status 200 · overflow 0px
+  ok   390x844 /q/food-chocolate-best-sugar-free — status 200 · overflow 0px
+  ok   430x932 / — status 200 · overflow 0px
+  ok   430x932 /facts — status 200 · overflow 0px
+  ok   430x932 /basket — status 200 · overflow 0px
+  ok   430x932 /p — status 200 · overflow 0px
+  ok   430x932 /p/%EC%BC%88%EB%A1%9C%EA%B7%B8 — status 200 · overflow 0px
+  ok   430x932 /p/%EB%AA%AC%EC%8A%A4%ED%84%B0-%EC%97%90%EB%84%88%EC%A7%80-%EC%9A%B8%ED%8A%B8%EB%9D%BC — status 200 · overflow 0px
+  ok   430x932 /q/food-breakfast-best-general — status 200 · overflow 0px
+  ok   430x932 /q/food-chocolate-best-sugar-free — status 200 · overflow 0px
+  ok   1280x800 / — status 200 · overflow 0px
+  ok   1280x800 /facts — status 200 · overflow 0px
+  ok   1280x800 /basket — status 200 · overflow 0px
+  ok   1280x800 /p — status 200 · overflow 0px
+  ok   1280x800 /p/%EC%BC%88%EB%A1%9C%EA%B7%B8 — status 200 · overflow 0px
+  ok   1280x800 /p/%EB%AA%AC%EC%8A%A4%ED%84%B0-%EC%97%90%EB%84%88%EC%A7%80-%EC%9A%B8%ED%8A%B8%EB%9D%BC — status 200 · overflow 0px
+  ok   1280x800 /q/food-breakfast-best-general — status 200 · overflow 0px
+  ok   1280x800 /q/food-chocolate-best-sugar-free — status 200 · overflow 0px
+  ok   빈 결과 404 화면 — status 404 · overflow 0
+  ok   콘솔·페이지 오류 0건
+  ok   요청 오류 0건
+
+[2] 홈 카드 기능 — 뒤집기 · 탭 · 다음 제품 · 각설탕
+  ok   첫 화면 기본 카드 = 켈로그
+  ok   팩트 알약 바 — 숫자 강조(0 · 1 · 42(64%)) — 아이 먹거리 54답변 열량 0 · 원산지 0 · 감미료 이름 1｜제로·저당 66답변 감미료 이름 16 · 언급 없음 42(64
+  ok   앞면 누락 캡슐 = 누락 3 · 열량 · 원산지 · 감미료 — 누락 3 · 열량 · 원산지 · 감미료
+  ok   앞면 카테고리 태그 = 아이 먹거리 — 아이 먹거리
+  ok   앞면 인용에 당류 21g 원문
+  ok   뒤집기 전 뒷면은 aria-hidden
+  ok   뒤집기 버튼 → is-flipped
+  ok   뒷면 라벨이 보인다 (aria-hidden=false)
+  ok   당류 21g = 각설탕 7개 분량 + 블록 7개 — 당류 21g · 각설탕 7개 분량 1일 기준치 참고 · 50g의 42% · 1개=3g
+  ok   정직한 마크(누락·기재됨·DB 미확인) 표시
+  ok   뒷면 주의 고지 문구
+  ok   스와이프로 앞면 복귀
+  ok   제로·저당 탭 첫 카드 = 몬스터 에너지 울트라 — 몬스터-에너지-울트라
+  ok   카운터 표시 — 1 / 15
+  ok   다른 제품 넘기기 → 다음 카드 — 포스트-그래놀라-저당-렌틸-오트
+  ok   몬스터/포스트 카드 배지는 실제 누락 칸만 — 누락 2 · 열량 · 원산지
+  ok   URL ?p= 동기화 — http://127.0.0.1:3155/?p=%ED%8F%AC%EC%8A%A4%ED%8A%B8-%EA%B7%B8%EB%9E%98%EB%86%80%EB%9D%BC-%EC%A0%80%EB%8B%B9-%EB%A0%8C%ED%8B%B8-%EC%98%A4%ED%8A%B8
+  ok   수입 과자 탭 = 로아커 웨하스
+  ok   헤더 「뒤집기」 로 카드 뒤집힘
+
+[3] PNG 저장 · 장바구니 · ICS · 기울이기 센서 불가
+  ok   PNG 저장 버튼 → 실제 PNG 다운로드 — 켈로그-뒷면스티커.png · 184KB
+  ok   공유 PNG 크기 1080×1350 — {"width":1080,"height":1350}
+  ok   PNG 저장 완료 안내 — 뒷면 카드 PNG를 저장했어요. (앞면 vs 뒷면 3줄 대조 + 각설탕)
+  ok   ICS 저장 → 주간 리마인더 (KST 2026-12-27 · RRULE:FREQ=WEEKLY) — 뒷면스티커-다음측정-2026-12-27.ics
+  ok   장바구니 담기 → localStorage 저장 + 헤더 개수 — 1개
+  ok   기울이기 센서 불가 안내 (헤드리스) — 이 기기에서는 기울이기 센서를 쓸 수 없어요. 버튼으로 뒤집어 주세요.
+  ok   장바구니 페이지에 담긴 제품 표시
+  ok   장바구니 전체 ICS 저장
+  ok   장바구니 비우기 → 빈 결과 안내
+
+[4] 모바일 390×844 스크린샷
+  ok   모바일 뒤집기 동작
+
+[4b] v2 뒷면 영양정보 표 — 모든 행 1줄 정렬 · 세로 넘침
+  ok   320x568 뒷면 8행 모두 1줄 정렬 (해외직구 차단 포함) — 해외직구 차단 · 1줄
+  ok   320x568 뒷면 라벨 세로 넘침 없음 — 378/378
+  ok   390x844 뒷면 8행 모두 1줄 정렬 (해외직구 차단 포함) — 해외직구 차단 · 1줄
+  ok   390x844 뒷면 라벨 세로 넘침 없음 — 550/550
+  ok   430x932 뒷면 8행 모두 1줄 정렬 (해외직구 차단 포함) — 해외직구 차단 · 1줄
+  ok   430x932 뒷면 라벨 세로 넘침 없음 — 550/550
+  ok   1280x800 뒷면 8행 모두 1줄 정렬 (해외직구 차단 포함) — 해외직구 차단 · 1줄
+  ok   1280x800 뒷면 라벨 세로 넘침 없음 — 522/522
+  ok   390 모바일 최장 감미료 이름(알룰로스·에리스리톨) 행 1줄 — 알룰로스·에리스리톨
+
+[4c] before / after 비교 이미지
+  ok   00-before-after-front.png 생성 (v1 vs v2 나란히) — {"width":2644,"height":940}
+  ok   FACT A 수치 0/54 · 0/54 · 1/54 · 91%
+  ok   FACT B 초콜릿 6/6 · 네 질문 0/6
+  ok   FACT C 수입 과자 원산지 0/6
+  ok   식약처 대조 표 I0490/I0080/I2715
+  ok   매칭률 정직 표시 (0%)
+  ok   오류 5상태 안내 카드 5개
+  ok   읽기 실패+다시 시도 예시 동작
+  ok   느린 응답 문구 예시
+
+[5] SEO · 동적 OG · 사이트맵 · API 키 노출 점검
+  ok   동적 OG (제품 켈로그) 200 · 1200×630 PNG — {"width":1200,"height":630}
+  ok   동적 OG (질문) 200 PNG
+  ok   동적 OG (facts) 200 PNG
+  ok   홈 opengraph-image 200 · 1200×630
+  ok   홈 <title> · meta description
+  ok   홈 og:image 1200×630 메타
+  ok   제품 페이지 고유 title · og:image
+  ok   모든 인용 옆 측정 주 2026-12-20 표기
+  ok   sitemap.xml — 정적 4 + 질문 21 + 제품 502 포함 — 527 URLs
+  ok   robots.txt — sitemap 지정 · /api/ 차단
+  ok   API 키 이름/값 클라이언트 노출 0건
+
+[6] 질문·제품 페이지 내용
+  ok   질문 페이지 — 응답 원문 6개 — 6개
+  ok   질문 페이지 — 원문에서 다시 센 통계
+  ok   질문 페이지 — 원문 형광펜 표시 — 7개
+  ok   질문 페이지 — GenRank.com 원문 링크
+  ok   제품 페이지 — 이 제품을 말한 AI 답변 목록 — 2개
+  ok   제품 페이지 — 뒤집기
+  ok   제품 페이지 title — 켈로그 뒷면 스티커 · 뒷면 스티커
+
+================ 검증 요약 ================
+통과 100건 · 실패 0건 · 가로 넘침 발생 0건
+콘솔/페이지 오류 0건 · 요청 오류 0건
+스크린샷: docs/screenshots/
+
+(참고) 콘솔 로그 원문:
+ - 390x844 console: Failed to load resource: the server responded with a status of 404 (Not Found)

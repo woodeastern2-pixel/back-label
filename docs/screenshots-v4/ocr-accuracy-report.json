@@ -1,0 +1,399 @@
+{
+  "measuredAt": "2026-12-24T14:32:44.732Z",
+  "engine": "tesseract.js 6.0.1 · eng+kor · LSTM",
+  "groundTruth": {
+    "productName": "하루단백초코쉐이크",
+    "kcal": "125",
+    "sugar": "8",
+    "sodium": "180",
+    "origin": "미국산",
+    "sweeteners": [
+      "아스파탐",
+      "수크랄로스"
+    ],
+    "allergens": [
+      "우유",
+      "대두"
+    ]
+  },
+  "images": [
+    {
+      "file": "label-clean.png",
+      "seconds": 1.2,
+      "pageConfidence": "전체 인식 신뢰도 87%",
+      "missingChip": "모든 항목 인식됨",
+      "repairedChip": "OCR 보정 확인 필요: 당류 (숫자 뒤 g를 8로 읽은 경우 — 라벨 %와 맞을 때만 보정)",
+      "counts": {
+        "성공": 7,
+        "부분": 0,
+        "오인식": 0,
+        "미검출": 0
+      },
+      "fields": {
+        "productName": {
+          "expected": "하루단백초코쉐이크",
+          "got": "하루 단백 초코 쉐이크",
+          "status": "인식됨 · 신뢰도 95%",
+          "result": "성공"
+        },
+        "kcal": {
+          "expected": "125",
+          "got": "125",
+          "status": "인식됨 · 신뢰도 52%",
+          "result": "성공"
+        },
+        "sugar": {
+          "expected": "8",
+          "got": "8",
+          "status": "OCR 보정 · 확인 필요",
+          "result": "성공"
+        },
+        "sodium": {
+          "expected": "180",
+          "got": "180",
+          "status": "인식됨 · 신뢰도 90%",
+          "result": "성공"
+        },
+        "origin": {
+          "expected": "미국산",
+          "got": "미국산",
+          "status": "인식됨 · 신뢰도 95%",
+          "result": "성공"
+        },
+        "sweeteners": {
+          "expected": [
+            "아스파탐",
+            "수크랄로스"
+          ],
+          "got": "아스파탐, 수크랄로스",
+          "status": "인식됨 · 신뢰도 94%",
+          "result": "성공"
+        },
+        "allergens": {
+          "expected": [
+            "우유",
+            "대두"
+          ],
+          "got": "우유, 대두",
+          "status": "인식됨 · 신뢰도 94%",
+          "result": "성공"
+        }
+      }
+    },
+    {
+      "file": "label-tilt.png",
+      "seconds": 1.2,
+      "pageConfidence": "전체 인식 신뢰도 86%",
+      "missingChip": "직접 입력 필요 1항목: 나트륨",
+      "repairedChip": "OCR 보정 확인 필요: 당류 (숫자 뒤 g를 8로 읽은 경우 — 라벨 %와 맞을 때만 보정)",
+      "counts": {
+        "성공": 6,
+        "부분": 0,
+        "오인식": 0,
+        "미검출": 1
+      },
+      "fields": {
+        "productName": {
+          "expected": "하루단백초코쉐이크",
+          "got": "하루 단백 초코 쉐이크",
+          "status": "인식됨 · 신뢰도 92%",
+          "result": "성공"
+        },
+        "kcal": {
+          "expected": "125",
+          "got": "125",
+          "status": "인식됨 · 신뢰도 71%",
+          "result": "성공"
+        },
+        "sugar": {
+          "expected": "8",
+          "got": "8",
+          "status": "OCR 보정 · 확인 필요",
+          "result": "성공"
+        },
+        "sodium": {
+          "expected": "180",
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        },
+        "origin": {
+          "expected": "미국산",
+          "got": "미국산",
+          "status": "인식됨 · 신뢰도 94%",
+          "result": "성공"
+        },
+        "sweeteners": {
+          "expected": [
+            "아스파탐",
+            "수크랄로스"
+          ],
+          "got": "아스파탐, 수크랄로스",
+          "status": "인식됨 · 신뢰도 93%",
+          "result": "성공"
+        },
+        "allergens": {
+          "expected": [
+            "우유",
+            "대두"
+          ],
+          "got": "우유, 대두",
+          "status": "인식됨 · 신뢰도 94%",
+          "result": "성공"
+        }
+      }
+    },
+    {
+      "file": "label-lowcontrast.png",
+      "seconds": 1.1,
+      "pageConfidence": "전체 인식 신뢰도 88%",
+      "missingChip": "모든 항목 인식됨",
+      "repairedChip": "OCR 보정 확인 필요: 당류 (숫자 뒤 g를 8로 읽은 경우 — 라벨 %와 맞을 때만 보정)",
+      "counts": {
+        "성공": 7,
+        "부분": 0,
+        "오인식": 0,
+        "미검출": 0
+      },
+      "fields": {
+        "productName": {
+          "expected": "하루단백초코쉐이크",
+          "got": "하루 단백 초코 쉐이크",
+          "status": "인식됨 · 신뢰도 95%",
+          "result": "성공"
+        },
+        "kcal": {
+          "expected": "125",
+          "got": "125",
+          "status": "인식됨 · 신뢰도 62%",
+          "result": "성공"
+        },
+        "sugar": {
+          "expected": "8",
+          "got": "8",
+          "status": "OCR 보정 · 확인 필요",
+          "result": "성공"
+        },
+        "sodium": {
+          "expected": "180",
+          "got": "180",
+          "status": "인식됨 · 신뢰도 90%",
+          "result": "성공"
+        },
+        "origin": {
+          "expected": "미국산",
+          "got": "미국산",
+          "status": "인식됨 · 신뢰도 96%",
+          "result": "성공"
+        },
+        "sweeteners": {
+          "expected": [
+            "아스파탐",
+            "수크랄로스"
+          ],
+          "got": "아스파탐, 수크랄로스",
+          "status": "인식됨 · 신뢰도 94%",
+          "result": "성공"
+        },
+        "allergens": {
+          "expected": [
+            "우유",
+            "대두"
+          ],
+          "got": "우유, 대두",
+          "status": "인식됨 · 신뢰도 94%",
+          "result": "성공"
+        }
+      }
+    },
+    {
+      "file": "label-noise.png",
+      "seconds": 1.3,
+      "pageConfidence": "전체 인식 신뢰도 85%",
+      "missingChip": "직접 입력 필요 1항목: 당류",
+      "repairedChip": null,
+      "counts": {
+        "성공": 6,
+        "부분": 0,
+        "오인식": 0,
+        "미검출": 1
+      },
+      "fields": {
+        "productName": {
+          "expected": "하루단백초코쉐이크",
+          "got": "하루 단백 초코 쉐이크",
+          "status": "인식됨 · 신뢰도 90%",
+          "result": "성공"
+        },
+        "kcal": {
+          "expected": "125",
+          "got": "125",
+          "status": "인식됨 · 신뢰도 66%",
+          "result": "성공"
+        },
+        "sugar": {
+          "expected": "8",
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        },
+        "sodium": {
+          "expected": "180",
+          "got": "180",
+          "status": "인식됨 · 신뢰도 87%",
+          "result": "성공"
+        },
+        "origin": {
+          "expected": "미국산",
+          "got": "미국산",
+          "status": "인식됨 · 신뢰도 96%",
+          "result": "성공"
+        },
+        "sweeteners": {
+          "expected": [
+            "아스파탐",
+            "수크랄로스"
+          ],
+          "got": "아스파탐, 수크랄로스",
+          "status": "인식됨 · 신뢰도 93%",
+          "result": "성공"
+        },
+        "allergens": {
+          "expected": [
+            "우유",
+            "대두"
+          ],
+          "got": "우유, 대두",
+          "status": "인식됨 · 신뢰도 93%",
+          "result": "성공"
+        }
+      }
+    },
+    {
+      "file": "label-hard.png",
+      "seconds": 1.3,
+      "pageConfidence": "전체 인식 신뢰도 87%",
+      "missingChip": "직접 입력 필요 1항목: 열량",
+      "repairedChip": "OCR 보정 확인 필요: 당류 (숫자 뒤 g를 8로 읽은 경우 — 라벨 %와 맞을 때만 보정)",
+      "counts": {
+        "성공": 6,
+        "부분": 0,
+        "오인식": 0,
+        "미검출": 1
+      },
+      "fields": {
+        "productName": {
+          "expected": "하루단백초코쉐이크",
+          "got": "하루 단백 초코 쉐이크",
+          "status": "인식됨 · 신뢰도 92%",
+          "result": "성공"
+        },
+        "kcal": {
+          "expected": "125",
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        },
+        "sugar": {
+          "expected": "8",
+          "got": "8",
+          "status": "OCR 보정 · 확인 필요",
+          "result": "성공"
+        },
+        "sodium": {
+          "expected": "180",
+          "got": "180",
+          "status": "인식됨 · 신뢰도 84%",
+          "result": "성공"
+        },
+        "origin": {
+          "expected": "미국산",
+          "got": "미국산",
+          "status": "인식됨 · 신뢰도 93%",
+          "result": "성공"
+        },
+        "sweeteners": {
+          "expected": [
+            "아스파탐",
+            "수크랄로스"
+          ],
+          "got": "아스파탐, 수크랄로스",
+          "status": "인식됨 · 신뢰도 92%",
+          "result": "성공"
+        },
+        "allergens": {
+          "expected": [
+            "우유",
+            "대두"
+          ],
+          "got": "우유, 대두",
+          "status": "인식됨 · 신뢰도 93%",
+          "result": "성공"
+        }
+      }
+    },
+    {
+      "file": "label-blank.png",
+      "seconds": 11,
+      "pageConfidence": "전체 인식 신뢰도 16%",
+      "missingChip": "직접 입력 필요 7항목: 제품명 · 열량 · 당류 · 나트륨 · 원산지 · 감미료 · 주의 성분",
+      "repairedChip": null,
+      "counts": {
+        "성공": 0,
+        "부분": 0,
+        "오인식": 0,
+        "미검출": 7
+      },
+      "fields": {
+        "productName": {
+          "expected": "하루단백초코쉐이크",
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        },
+        "kcal": {
+          "expected": "125",
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        },
+        "sugar": {
+          "expected": "8",
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        },
+        "sodium": {
+          "expected": "180",
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        },
+        "origin": {
+          "expected": "미국산",
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        },
+        "sweeteners": {
+          "expected": [
+            "아스파탐",
+            "수크랄로스"
+          ],
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        },
+        "allergens": {
+          "expected": [
+            "우유",
+            "대두"
+          ],
+          "got": "",
+          "status": "직접 입력 필요",
+          "result": "미검출"
+        }
+      }
+    }
+  ]
+}
