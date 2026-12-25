@@ -10,8 +10,13 @@ import { GROUP_NAME } from '@/lib/aisle';
 
 export const dynamicParams = true;
 
+/**
+ * v5.3.1 — 질문 페이지도 주문형(서버리스) 렌더다.
+ * 57개를 정적으로 미리 그리면 Amplify Gen3 Edge 라우팅 규칙에 2,200~4,000자가 넘는 정규식 묶음이 생겨
+ * "Routing rules contain 4 rule(s) the edge would not serve" 로 배포가 거절된다(규칙 길이 한도).
+ */
 export function generateStaticParams() {
-  return snapshot.questions.map((q) => ({ slug: q.slug }));
+  return [];
 }
 
 const GROUP_LABEL: Record<string, string> = GROUP_NAME;
