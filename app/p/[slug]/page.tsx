@@ -6,7 +6,7 @@ import { XRayStage } from '@/components/XRayStage';
 import { getProduct, snapshot, toShelfProduct } from '@/lib/snapshot';
 import { decodeSlugParam, genrankQuestionUrl, productPath, questionPath } from '@/lib/slug';
 import { SAFETY_NOTICE } from '@/lib/site';
-import { dbNoteFrom, factLineFor, groupName, kindLabel } from '@/lib/aisle';
+import { dbNoteFrom, factLineFor, groupName, kindLabel, preRenderProductSlugs } from '@/lib/aisle';
 import { nutritionBaseLine, nutritionSummaryText, recallHitLine, certHitLine, blockedHitLine } from '@/lib/publicDb';
 import {
   PARENT_CHECK_SOURCES,
@@ -29,8 +29,16 @@ import type { Product } from '@/lib/types';
 
 export const dynamicParams = true;
 
+/**
+ * v5.3.1 — 빌드 때 미리 그리는 제품 페이지는 식약처 DB 확인 203 + 시그니처 10 + 히어로 = 합집합 208.
+ * 나머지 1,205개 제품 페이지는 첫 요청 때 서버리스에서 같은 내용으로 렌더된다(dynamicParams).
+ * (이유: AWS Amplify Gen3 배포 라우트 설정 한도 409,600바이트 — 1,413개 전부 정적으로 그리면 4,515라우트 ≈ 1.04MB 로 배포가 거절됨)
+ */
+const PRERENDER_HERO_SLUGS = ['빠삐코', '구구콘', '돼지바-저당', '라라스윗-저당-멜론바'];
+
 export function generateStaticParams() {
-  return snapshot.products.map((p) => ({ slug: p.slug }));
+  const slugs = new Set<string>([...preRenderProductSlugs(snapshot.products), ...PRERENDER_HERO_SLUGS]);
+  return [...slugs].map((slug) => ({ slug }));
 }
 
 function fmt(n: number | null): string {

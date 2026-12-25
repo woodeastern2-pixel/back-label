@@ -26,3 +26,7 @@ data/public-raw/
 # misc
 .DS_Store
 npm-debug.log*
+
+# 시연 영상 녹화 원본·미리보기 프레임 (최종 MP4 만 커밋)
+docs/demo/raw/
+docs/demo/preview/

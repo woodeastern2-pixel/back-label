@@ -1,9 +1,10 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  // 정적 스냅샷(data/*.json)과 OG 전용 한글 폰트(assets/fonts/*.ttf)를 서버리스 번들에 포함한다.
+  // OG 이미지용 한글 폰트만 서버리스 번들에 포함한다.
+  // (data/snapshot.json 은 `import` 로 이미 번들됨 · data/public-raw 218MB 같은 원본은 절대 번들에 넣지 않는다)
   outputFileTracingIncludes: {
-    '/**': ['./data/**/*', './assets/fonts/**/*'],
+    '/**': ['./assets/fonts/**/*'],
   },
 };
 

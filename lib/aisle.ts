@@ -57,6 +57,18 @@ export function tabLabel(tab: ShelfTabKey): string {
   return GROUP_NAME[tab] ?? tab;
 }
 
+/**
+ * v5.3.1 — 빌드 때 미리 그려 두는(정적 생성) 제품 페이지의 기본 목록.
+ * AWS Amplify Gen3 배포는 라우트 설정이 409,600바이트(약 1,780 라우트)를 넘으면 배포를 거절한다(1,413제품 × 3라우트 = 4,515라우트 ≈ 1.04MB).
+ * 그래서 식약처 DB 확인 제품(203) + 시그니처 10 만 정적으로 미리 그리고, 나머지 제품 페이지는 `dynamicParams` 로 첫 요청 때 서버리스에서 렌더한다(내용·URL 동일).
+ */
+export function preRenderProductSlugs<T extends ShelfLike>(products: T[]): string[] {
+  const out = new Set<string>();
+  for (const p of products) if (isDbVerified(p)) out.add(p.slug);
+  for (const s of SIGNATURES) out.add(s.slug);
+  return [...out];
+}
+
 /* ------------------------------------------------------------------ */
 /* 10종 시그니처 — concepts/03-aisle-shelf.html 과 같은 제품·비율·3단 배치 */
 /* ------------------------------------------------------------------ */
