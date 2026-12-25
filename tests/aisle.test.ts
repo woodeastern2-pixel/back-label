@@ -161,13 +161,13 @@ test('FACT A/B/C 한 줄 · 공개 DB 고지 — 스냅샷 집계에서만 만�
 
   const db = dbNoteFrom(snapshot.mfds);
   assert.equal(db.rows, 350238);
-  assert.equal(db.hit, 206);
+  assert.equal(db.hit, 256);
   assert.ok(db.note.includes('공개 공식 DB 4종 350,238행'));
-  assert.ok(db.note.includes('영양성분 203/1413'));
+  assert.ok(db.note.includes('영양성분 253/1413'));
   assert.ok(db.note.includes('어린이 품질인증 3/1413'));
   assert.ok(db.note.includes('안전 보증이 아닙니다'));
   assert.ok(db.note.includes('‘미확인’'));
-  assert.ok(db.short.includes('영양 203'));
+  assert.ok(db.short.includes('영양 253'));
   assert.ok(db.short.includes('/ 1413'));
 });
 

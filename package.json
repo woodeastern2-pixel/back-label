@@ -18,7 +18,9 @@
     "vendor:ocr": "node scripts/copy-vendor-ocr.mjs",
     "scan:fixtures": "node scripts/build-scan-fixtures.mjs",
     "scan:index": "node scripts/build-scan-index.mjs",
-    "shots:v4": "node scripts/capture-v4.mjs"
+    "shots:v4": "node scripts/capture-v4.mjs",
+    "ocr:stress:fixtures": "python3 scripts/build-ocr-stress-fixtures.py",
+    "ocr:stress:eval": "node --import tsx scripts/ocr-stress-eval.ts"
   },
   "engines": {
     "node": ">=20.9.0"

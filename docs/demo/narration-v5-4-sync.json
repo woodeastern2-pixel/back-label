@@ -1,0 +1,103 @@
+{
+  "video": "back-label-demo-v5-3.mp4",
+  "output": "back-label-demo-v5-4-sync.mp4",
+  "duration": 78.5667,
+  "voice": "ko-kr-assistant-3",
+  "note": "v5.4 정밀 재싱크 — raw/back-label-demo-v5-3-raw.webm(25fps)의 프레임 차이 실측 전환 시각에 seg_00..06을 재배치. 클립은 무손상·무절단, 오버랩 0. 전환 시작(onset) 프레임을 실측값으로 사용하고, 직전 클립이 아직 말하는 중이면 그 클립 끝(무겹침) 뒤로 밀었다.",
+  "measured_transitions_frames": {
+    "fps": 25,
+    "frame_time_formula": "t = frame_index / 25",
+    "items": [
+      {"key": "T0_hero", "label": "첫 화면 hero 빠삐코", "onset_frame": 15, "onset": 0.60, "settled_frame": 24, "settled": 0.96, "evidence": "f14(0.56) 백지 → f15(0.60) hero, 프레임 diff 113.3"},
+      {"key": "T1_shelf", "label": "전체 매대 진입(스크롤)", "onset_frame": 314, "onset": 12.56, "settled_frame": 328, "settled": 13.12, "evidence": "f313(12.52) hero → f314(12.56) 스크롤 시작, f328(13.12) 마지막 스크롤 프레임, f329(13.16) 정지"},
+      {"key": "T2_buldak", "label": "불닭볶음면 상세 진입", "onset_frame": 804, "onset": 32.16, "settled_frame": 804, "settled": 32.16, "evidence": "f803(32.12) 매대 → f804(32.16) /p/불닭볶음면, 프레임 diff 131.9"},
+      {"key": "T3_scan", "label": "/scan 첫 화면", "onset_frame": 1030, "onset": 41.20, "settled_frame": 1030, "settled": 41.20, "evidence": "f1029(41.16) 불닭 ④ → f1030(41.20) /scan, 프레임 diff 22.8"},
+      {"key": "T4_below", "label": "판정 아래 단계(원재료명→감미료→알레르기)", "onset_frame": 1417, "onset": 56.68, "settled_frame": 1446, "settled": 57.84, "evidence": "f1416(56.64) 판정 카드 → f1417(56.68) 스크롤 시작, f1446(57.84) 정착(f1447 57.88 정지)"},
+      {"key": "T5_db", "label": "식약처 공개 DB 4종 교차 조회", "onset_frame": 1550, "onset": 62.00, "settled_frame": 1579, "settled": 63.16, "evidence": "f1549(61.96) → f1550(62.00) 스크롤 시작, f1579(63.16) 정착(f1580 63.20 정지)"},
+      {"key": "T6_end", "label": "엔딩 카드", "onset_frame": 1773, "onset": 70.92, "settled_frame": 1773, "settled": 70.92, "evidence": "f1772(70.88) DB섹션 → f1773(70.92) 엔딩 카드, 프레임 diff 163.8"}
+    ],
+    "sub_events": [
+      {"label": "hero → 돼지바 저당", "frame": 152, "t": 6.08},
+      {"label": "hero → 빠삐코 복귀", "frame": 245, "t": 9.80},
+      {"label": "매대 아래 줄 스크롤 시작", "frame": 437, "t": 17.48, "settled": 18.48},
+      {"label": "매대 상단 복귀 스크롤 시작", "frame": 525, "t": 21.00, "settled": 21.96},
+      {"label": "몬스터 카드 클릭 → 렌즈·명세 패널 열림", "frame": 559, "t": 22.36, "settled": 22.76},
+      {"label": "명세 패널 닫힘", "frame": 696, "t": 27.84},
+      {"label": "불닭 영양성분 ④ 스크롤 시작", "frame": 831, "t": 33.24, "settled": 33.88},
+      {"label": "샘플 라벨 클릭 → OCR 진행 표시", "frame": 1115, "t": 44.60},
+      {"label": "OCR 판정 카드 등장 → 스크롤 정착", "frame": 1206, "t": 48.24, "settled": 48.68}
+    ]
+  },
+  "segments": [
+    {
+      "id": "00",
+      "breath": 0,
+      "transition": 0.60,
+      "start": 0.60,
+      "end": 17.00,
+      "scene": "구간 0 — 첫 화면 반반 대비 (0.60 – 12.56 매대 진입)",
+      "file": "narration-story/final/seg_00.mp3",
+      "text": "아이 간식 고를 때 AI한테 물으면 맛이나 먹기 편한 점만 알려줍니다. 정작 부모가 궁금한 당류, 열량, 원산지는 빠져 있죠. 뒷면 스티커는 AI 답변을 식약처 공식 데이터와 나란히 보여 주는 서비스예요."
+    },
+    {
+      "id": "01",
+      "breath": 1,
+      "transition": 12.56,
+      "start": 17.00,
+      "end": 32.16,
+      "scene": "구간 1 — 매대 · 몬스터 렌즈 (매대 12.56 / 패널 22.36–27.84)",
+      "file": "narration-story/final/seg_01.mp3",
+      "text": "1,400개가 넘는 제품 중 식약처 DB와 확인된 간식부터 모아 볼 수 있고요. 제품을 누르면 렌즈 안에서 AI가 한 말과 공식 영양 정보를 한눈에 비교해 줍니다."
+    },
+    {
+      "id": "02",
+      "breath": 2,
+      "transition": 32.16,
+      "start": 32.16,
+      "end": 42.53,
+      "scene": "구간 2 — 불닭볶음면 상세 기준 (32.16 – 41.20 /scan 진입)",
+      "file": "narration-story/final/seg_02.mp3",
+      "text": "기준이 달라서 헷갈리기 쉬운 부분도 분명하게 구분해 줘요. AI는 한 봉지 기준, 식약처는 100그램 기준이라는 걸 나란히 적어 둬서 오해를 줄입니다."
+    },
+    {
+      "id": "03",
+      "breath": 3,
+      "transition": 41.20,
+      "start": 42.53,
+      "end": 56.68,
+      "scene": "구간 3-A — /scan 뒷면 찍기 OCR (41.20 화면 / 44.60 OCR 시작 / 48.24 판정 카드)",
+      "file": "narration-story/final/seg_03.mp3",
+      "text": "목록에 없는 간식은 마트에서 뒷면을 사진으로 찍어 보세요. 사진은 서버로 보내지 않고 기기 안에서만 읽습니다."
+    },
+    {
+      "id": "04",
+      "breath": 3,
+      "transition": 56.68,
+      "start": 56.68,
+      "end": 62.00,
+      "scene": "구간 3-B — 판정 아래 단계 원재료명→감미료→알레르기 (56.68 스크롤 → 57.84 정착)",
+      "file": "narration-story/final/seg_04.mp3",
+      "text": "부모님이 먼저 보는 원재료명, 감미료, 알레르기 순서로 정리해 주고요."
+    },
+    {
+      "id": "05",
+      "breath": 3,
+      "transition": 62.00,
+      "start": 62.00,
+      "end": 70.92,
+      "scene": "구간 3-C — 식약처 공개 DB 4종 대조 (62.00 스크롤 → 63.16 정착)",
+      "file": "narration-story/final/seg_05.mp3",
+      "text": "식약처 회수·인증 목록 4종과도 바로 대조합니다."
+    },
+    {
+      "id": "06",
+      "breath": 4,
+      "transition": 70.92,
+      "start": 70.92,
+      "end": 78.5667,
+      "scene": "구간 4 — 엔딩 카드 (70.92 – 78.57)",
+      "file": "narration-story/final/seg_06.mp3",
+      "text": "없는 건 없다고 솔직하게 보여 주는 간식 확인 도구, 뒷면 스티커입니다. 지금 바로 확인해 보세요."
+    }
+  ]
+}

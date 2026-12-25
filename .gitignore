@@ -30,3 +30,14 @@ npm-debug.log*
 # 시연 영상 녹화 원본·미리보기 프레임 (최종 MP4 만 커밋)
 docs/demo/raw/
 docs/demo/preview/
+
+# 시연 영상 합성용 중간 자산 — 내레이션 오디오 조각·검수 프레임·렌더용 폰트·중간 MP4 (최종 MP4·SRT 만 커밋)
+docs/demo/narration/
+docs/demo/narration-story/
+docs/demo/narration-sync-v5-4/
+docs/demo/review-v5-3-final/
+docs/demo/review-v5-4-sync/
+docs/demo/fonts-final/
+docs/demo/back-label-demo-v5-3-audio.mp4
+docs/demo/back-label-demo-v5-3-final.mp4
+docs/demo/back-label-demo-v5-3-story.mp4

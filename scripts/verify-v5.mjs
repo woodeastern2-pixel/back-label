@@ -29,6 +29,12 @@ fs.mkdirSync(WIDTHS_DIR, { recursive: true });
 
 const PORT = Number(process.env.PORT ?? 3175);
 const BASE = process.env.BASE ?? `http://127.0.0.1:${PORT}`;
+// 공개 DB(영양성분) 이름 일치 제품 수 — 스냅샷에서 읽어 v5.4(253) 이후에도 자동 반영
+const SNAP = JSON.parse(fs.readFileSync(path.join(PROJECT, 'data', 'snapshot.json'), 'utf8'));
+const DB_VERIFIED = SNAP.products.filter((p) => p.mfds?.nutrition?.match).length;
+const DB_UNMATCHED = SNAP.products.length - DB_VERIFIED;
+const DB_TAB = `식약처 DB 확인됨 ${DB_VERIFIED}`;
+const DB_UNMATCHED_COMMA = DB_UNMATCHED.toLocaleString('en-US');
 const EXEC = process.env.CHROME ?? '/workspace/.cache/pw-browsers/chromium_headless_shell-1187/chrome-linux/headless_shell';
 
 const WIDTHS = [
@@ -650,12 +656,12 @@ try {
         log(`  (참고) 360×800 첫 화면: sugar ${m.heroCard.sugarBottom} · kcal ${m.heroCard.kcalBottom} · sodium ${m.heroCard.sodiumBottom} / fold 800`);
       }
 
-      // v5.3 — 홈 매대: 기본 탭 = 식약처 DB 확인됨(203) · 배지 · 정렬
+      // v5.3 — 홈 매대: 기본 탭 = 식약처 DB 확인됨(253) · 배지 · 정렬
       if (pg.key === 'home' && m.shelfInfo) {
         const si = m.shelfInfo;
         check(
-          `홈 매대 첫 탭 ‘식약처 DB 확인됨 203’ 기본 선택 (${vp.w}px)`,
-          si.activeTab === '식약처 DB 확인됨 203' && si.tabs[0] === '식약처 DB 확인됨 203' && si.tabs.includes('추천 10') && si.sceneTab === 'db',
+          `홈 매대 첫 탭 ‘${DB_TAB}’ 기본 선택 (${vp.w}px)`,
+          si.activeTab === DB_TAB && si.tabs[0] === DB_TAB && si.tabs.includes('추천 10') && si.sceneTab === 'db',
           `active=${si.activeTab} sceneTab=${si.sceneTab} tabs=${si.tabs.length}`,
         );
         check(`홈 매대 기본 노출 12개 전부 DB 확인 제품 (${vp.w}px)`, si.slotCount === 12 && si.dbFlags.every((f) => f === 'verified'), `slots=${si.slotCount} verified=${si.dbFlags.filter((f) => f === 'verified').length}`);
@@ -665,13 +671,13 @@ try {
           `badges=${si.badgeCount}`,
         );
         check(
-          `홈 매대 기본 노출 순서 — 몬스터·매일두유·키토랩·핫식스 (${vp.w}px)`,
-          JSON.stringify(si.slugs.slice(0, 4)) === JSON.stringify(['몬스터-에너지-울트라', '매일두유-99.9', '키토랩-스테비아-초콜릿', '핫식스-더킹-제로']),
+          `홈 매대 기본 노출 순서 — 함소아 푸룬사과·몬스터·매일두유·키토랩 (${vp.w}px)`,
+          JSON.stringify(si.slugs.slice(0, 4)) === JSON.stringify(['함소아-유기농-푸룬사과-주스', '몬스터-에너지-울트라', '매일두유-99.9', '키토랩-스테비아-초콜릿']),
           si.slugs.slice(0, 4).join(' · '),
         );
-        check(`홈 매대 힌트 — 식약처 DB 확인됨 203개 (${vp.w}px)`, si.hint.includes('식약처 DB 확인됨 203개'), si.hint);
-        check(`홈 매대 페이저 — 식약처 DB 확인됨 203개 · 1–12 (${vp.w}px)`, si.pagerNote.includes('식약처 DB 확인됨 203개 · 1–12'), si.pagerNote);
-        check(`홈 매대 부제 — DB 확인 203개 먼저 · 1,210개 미등록 그대로 (${vp.w}px)`, si.subDb === '203개' && si.shelfSub.includes('초록색 ✓ 배지') && si.shelfSub.includes('1,210개'), si.shelfSub.slice(0, 100));
+        check(`홈 매대 힌트 — 식약처 DB 확인됨 ${DB_VERIFIED}개 (${vp.w}px)`, si.hint.includes(`식약처 DB 확인됨 ${DB_VERIFIED}개`), si.hint);
+        check(`홈 매대 페이저 — 식약처 DB 확인됨 ${DB_VERIFIED}개 · 1–12 (${vp.w}px)`, si.pagerNote.includes(`식약처 DB 확인됨 ${DB_VERIFIED}개 · 1–12`), si.pagerNote);
+        check(`홈 매대 부제 — DB 확인 ${DB_VERIFIED}개 먼저 · ${DB_UNMATCHED_COMMA}개 미등록 그대로 (${vp.w}px)`, si.subDb === `${DB_VERIFIED}개` && si.shelfSub.includes('초록색 ✓ 배지') && si.shelfSub.includes(`${DB_UNMATCHED_COMMA}개`), si.shelfSub.slice(0, 100));
         if (vp.w <= 820) check(`매대 페이저 — 히어로 위에 고정(fixed)되지 않음 · sticky (${vp.w}px)`, si.pagerPos === 'sticky', `position=${si.pagerPos}`);
         else check(`매대 페이저 — 매대 안 absolute (${vp.w}px)`, si.pagerPos === 'absolute', `position=${si.pagerPos}`);
       }
@@ -831,10 +837,10 @@ try {
     const dbTab = await readShelf();
     check(
       '매대 DB 확인됨 탭 — 첫 페이지 12개 모두 verified · 배지 12개',
-      dbTab.active === '식약처 DB 확인됨 203' && dbTab.slugs.length === 12 && dbTab.flags.every((f) => f === 'verified') && dbTab.badgeCount === 12,
+      dbTab.active === DB_TAB && dbTab.slugs.length === 12 && dbTab.flags.every((f) => f === 'verified') && dbTab.badgeCount === 12,
       `slots=${dbTab.slugs.length} badges=${dbTab.badgeCount} hint=${dbTab.hint}`,
     );
-    check('매대 DB 확인됨 페이저 — 203개 · 1–12', /식약처 DB 확인됨 203개 · 1–12/.test(dbTab.pager), dbTab.pager);
+    check(`매대 DB 확인됨 페이저 — ${DB_VERIFIED}개 · 1–12`, dbTab.pager.includes(`식약처 DB 확인됨 ${DB_VERIFIED}개 · 1–12`), dbTab.pager);
 
     await p5.locator('[data-testid="tab-featured"]').click();
     await p5.waitForTimeout(450);
@@ -924,7 +930,7 @@ try {
         vh: window.innerHeight,
       };
     });
-    check('모바일 매대 — 기본 탭 DB 확인됨 203 · 2열 12개 모두 verified · 확인 배지 12개', mob.active === '식약처 DB 확인됨 203' && mob.n === 12 && mob.flags.every((f) => f === 'verified') && mob.badges.every((x) => x === '식약처 DB 확인됨'), `n=${mob.n} active=${mob.active}`);
+    check(`모바일 매대 — 기본 탭 ${DB_TAB} · 2열 12개 모두 verified · 확인 배지 12개`, mob.active === DB_TAB && mob.n === 12 && mob.flags.every((f) => f === 'verified') && mob.badges.every((x) => x === '식약처 DB 확인됨'), `n=${mob.n} active=${mob.active}`);
     check('모바일 매대 페이저 — 매대를 보고 있을 때만 화면 아래 sticky', mob.pagerTop != null && mob.pagerBottom <= mob.vh + 1 && mob.pagerTop > mob.vh - 120, `pager ${mob.pagerTop}→${mob.pagerBottom} / vh ${mob.vh}`);
     await c6.close();
     await b6.close();

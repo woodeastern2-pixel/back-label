@@ -1,0 +1,304 @@
+{
+ "generatedAt": "2026-12-25",
+ "canvas": [
+  900,
+  1200
+ ],
+ "font": "Noto Sans CJK KR Regular",
+ "fixtures": [
+  {
+   "slug": "perspective",
+   "file": "s01-perspective.png",
+   "title": "초코 프로틴바",
+   "condition": "원근 왜곡(사다리꼴 약 7°)",
+   "groundTruth": {
+    "productName": "초코 프로틴바",
+    "kcal": 210,
+    "sugar": 5,
+    "sodium": 120,
+    "origin": "미국산",
+    "sweeteners": [
+     "에리스리톨",
+     "수크랄로스",
+     "아스파탐"
+    ],
+    "allergens": [
+     "우유",
+     "대두",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "분리유청단백질",
+     "아몬드",
+     "코코아분말"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "curved",
+   "file": "s02-curved-bend.png",
+   "title": "제로 슈거 콜라",
+   "condition": "곡면(원통 굴곡)+가로 구김",
+   "groundTruth": {
+    "productName": "제로 슈거 콜라",
+    "kcal": 0,
+    "sugar": 0,
+    "sodium": 45,
+    "origin": "국내산",
+    "sweeteners": [
+     "수크랄로스",
+     "아세설팜"
+    ],
+    "allergens": [],
+    "ingredientKeywords": [
+     "정제수",
+     "이산화탄소",
+     "수크랄로스"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "hand-shadow",
+   "file": "s03-hand-shadow.png",
+   "title": "그릭 요거트 바",
+   "condition": "왼쪽 절반 손그림자",
+   "groundTruth": {
+    "productName": "그릭 요거트 바",
+    "kcal": 160,
+    "sugar": 6,
+    "sodium": 70,
+    "origin": "국내산",
+    "sweeteners": [
+     "스테비아",
+     "알룰로스"
+    ],
+    "allergens": [
+     "우유",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "그릭요거트",
+     "귀리",
+     "알룰로스"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "glare",
+   "file": "s04-glare-highlight.png",
+   "title": "저당 그래놀라",
+   "condition": "대각선 조명 반사 하이라이트",
+   "groundTruth": {
+    "productName": "저당 그래놀라",
+    "kcal": 180,
+    "sugar": 3,
+    "sodium": 25,
+    "origin": "국내산",
+    "sweeteners": [
+     "에리스리톨",
+     "수크랄로스"
+    ],
+    "allergens": [
+     "대두",
+     "밀",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "귀리",
+     "현미",
+     "에리스리톨"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "lowlight-noise",
+   "file": "s05-lowlight-noise.png",
+   "title": "비타민 워터 제로",
+   "condition": "저조도(약 42%) + 노이즈(σ20)",
+   "groundTruth": {
+    "productName": "비타민 워터 제로",
+    "kcal": 5,
+    "sugar": 1,
+    "sodium": 30,
+    "origin": "국내산",
+    "sweeteners": [
+     "수크랄로스",
+     "나한과"
+    ],
+    "allergens": [],
+    "ingredientKeywords": [
+     "정제수",
+     "구연산",
+     "수크랄로스"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "blur",
+   "file": "s06-motion-blur.png",
+   "title": "아몬드 초코 쿠키",
+   "condition": "약한 모션 블러(9px, 4°)+디포커스",
+   "groundTruth": {
+    "productName": "아몬드 초코 쿠키",
+    "kcal": 240,
+    "sugar": 9,
+    "sodium": 95,
+    "origin": "미국산",
+    "sweeteners": [],
+    "allergens": [
+     "밀",
+     "우유",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "밀가루",
+     "버터",
+     "아몬드"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "small-font",
+   "file": "s07-small-font.png",
+   "title": "카페 모카",
+   "condition": "작은 한글 영양표 폰트(15~18px, 2열 표)",
+   "groundTruth": {
+    "productName": "카페 모카",
+    "kcal": 55,
+    "sugar": 6,
+    "sodium": 5,
+    "origin": "베트남산",
+    "sweeteners": [],
+    "allergens": [],
+    "ingredientKeywords": [
+     "커피",
+     "설탕",
+     "식물성크림"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "bilingual",
+   "file": "s08-bilingual-mix.png",
+   "title": "프로틴바 초코",
+   "condition": "영문+한글 혼재 라벨",
+   "groundTruth": {
+    "productName": "프로틴바 초코",
+    "kcal": 190,
+    "sugar": 4,
+    "sodium": 110,
+    "origin": "미국산",
+    "sweeteners": [
+     "스테비아"
+    ],
+    "allergens": [
+     "우유",
+     "대두",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "아몬드",
+     "코코아분말",
+     "스테비아"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "complex",
+   "file": "s09-sweetener-allergen-complex.png",
+   "title": "슈가프리 초코볼",
+   "condition": "감미료 5종·알레르기 5종 복합 라벨",
+   "groundTruth": {
+    "productName": "슈가프리 초코볼",
+    "kcal": 150,
+    "sugar": 0.5,
+    "sodium": 65,
+    "origin": "벨기에산",
+    "sweeteners": [
+     "에리스리톨",
+     "수크랄로스",
+     "아스파탐",
+     "스테비아",
+     "아세설팜"
+    ],
+    "allergens": [
+     "우유",
+     "대두",
+     "밀",
+     "땅콩",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "다크초콜릿",
+     "에리스리톨",
+     "땅콩"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "blank",
+   "file": "s10-blank-noise.png",
+   "title": "(빈 배경)",
+   "condition": "글자 없는 빈 배경 + 노이즈 — 지어낸 값 0 검증",
+   "groundTruth": {
+    "productName": null,
+    "kcal": null,
+    "sugar": null,
+    "sodium": null,
+    "origin": null,
+    "sweeteners": [],
+    "allergens": []
+   },
+   "notes": ""
+  },
+  {
+   "slug": "combo",
+   "file": "s11-combo-perspective-shadow-blur.png",
+   "title": "허니버터 아몬드",
+   "condition": "복합 — 원근(약 6°)+오른쪽 손그림자+약블러+저조도 노이즈",
+   "groundTruth": {
+    "productName": "허니버터 아몬드",
+    "kcal": 320,
+    "sugar": 7,
+    "sodium": 210,
+    "origin": "미국산",
+    "sweeteners": [],
+    "allergens": [
+     "우유",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "아몬드",
+     "버터",
+     "꿀"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "slug": "nonfood",
+   "file": "s12-nonfood-noise.png",
+   "title": "(비식품 가격표)",
+   "condition": "비식품 노이즈 — 가격표·바코드 숫자만 (지어낸 값 0 검증)",
+   "groundTruth": {
+    "productName": null,
+    "kcal": null,
+    "sugar": null,
+    "sodium": null,
+    "origin": null,
+    "sweeteners": [],
+    "allergens": []
+   },
+   "notes": ""
+  }
+ ]
+}

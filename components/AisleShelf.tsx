@@ -125,7 +125,7 @@ function ShelfSlot({ product, ps, onPick, picked, mobile }: SlotProps) {
 }
 
 export function AisleShelf({ products, tabCounts, week, factsByGroup, totals, dbNote, embedded, safetyTotals }: AisleProps) {
-  // v5.3 — 기본 탭은 식약처 DB 확인됨(매칭 203개). 아무 제품이나 눌러도 ‘미등록’이 먼저 나오지 않게.
+  // v5.3 — 기본 탭은 식약처 DB 확인됨(매칭 253개). 아무 제품이나 눌러도 ‘미등록’이 먼저 나오지 않게.
   const [tab, setTab] = useState<ShelfTabKey>(DB_TAB);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);

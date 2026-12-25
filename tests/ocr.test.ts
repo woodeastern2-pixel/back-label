@@ -14,6 +14,8 @@ import {
   splitDraftList,
   collapseHangulSpaces,
   repairMergedGramUnits,
+  repairSodiumByPercent,
+  SODIUM_DAILY_REF,
   OCR_SWEETENER_NAMES,
   type OcrLine,
 } from '../lib/ocr';
@@ -228,4 +230,99 @@ test('즉시 교차 조회 — scan-index.json(스냅샷 1413 + I0490 398 + I008
   // 스냅샷 대표 제품은 스캔 이름으로 찾힌다
   const haribo = searchSnapshot(idx.products, '하리보 골드베렌', 6);
   assert.ok(haribo.some((h) => h.slug === '하리보-골드베렌'));
+});
+
+test('OCR 파서 — 실전 스트레스에서 나온 오인식 보정: 나트롬·아세설팍·kcal 숫자 오인식·g→용', () => {
+  // 글자 오인식 정규화
+  assert.ok(normalizeOcrText('나 트 롬 210 mg 11%').includes('나트륨 210 mg 11%'));
+  assert.ok(normalizeOcrText('아 세 설 팍 칼륨').includes('아세설팜'));
+  assert.ok(normalizeOcrText('열량 21013!').includes('열량 210 kcal'));
+  assert.ok(normalizeOcrText('열량 1501<3[').includes('열량 150 kcal'));
+  // 다른 줄의 숫자는 건드리지 않는다
+  assert.equal(normalizeOcrText('유통기한 13!').includes('kcal'), false);
+
+  // g → 용 (라벨 % 와 맞을 때만 보정)
+  const r1 = repairMergedGramUnits('당류 3 용 3%');
+  assert.ok(r1.text.includes('당류 3 g 3%'));
+  assert.deepEqual(r1.repairedKeys, ['sugar']);
+  const r2 = repairMergedGramUnits('당류 7 용 7%6');
+  assert.ok(r2.text.includes('당류 7 g 7%'));
+  // % 와 안 맞으면 보정하지 않는다
+  const r3 = repairMergedGramUnits('당류 3 용 90%');
+  assert.equal(r3.repairedKeys.length, 0);
+  assert.ok(r3.text.includes('당류 3 용 90%'));
+});
+
+test('OCR 파서 — 나트륨 % 열 검산: 붙어 두 번 읽힌 숫자만 보정하고 확인 필요로 표시', () => {
+  assert.equal(SODIUM_DAILY_REF, 2000);
+  const ok = repairSodiumByPercent('나트륨 120 mg 6%');
+  assert.equal(ok.repaired, false);
+  assert.equal(ok.text, '나트륨 120 mg 6%');
+  // 1220mg 은 61% 인데 라벨은 6% → 같은 숫자가 붙어 두 번 읽힌 것으로 보고 120 으로 보정(확인 필요)
+  const fixed = repairSodiumByPercent('나트륨 1220 mg 6%');
+  assert.equal(fixed.repaired, true);
+  assert.equal(fixed.text, '나트륨 120 mg 6%');
+  // 고칠 수 없으면 그대로 둔다 (지어내지 않음)
+  const keep = repairSodiumByPercent('나트륨 1220 mg 50%');
+  assert.equal(keep.repaired, false);
+  assert.equal(keep.text, '나트륨 1220 mg 50%');
+
+  const p = parseNutritionLabel('나트륨 1220 mg 6%\n열량 210 kcal', [], 80);
+  assert.equal(p.sodium, 120);
+  assert.equal(p.fields.find((f) => f.key === 'sodium')?.repaired, true);
+  const states = fieldStates(p, draftFromParsed(p), {});
+  assert.equal(states.find((s) => s.key === 'sodium')?.status, 'repaired');
+});
+
+test('OCR 파서 — 영문+한글 혼재 라벨: Sodium / Sugars 영문 표기도 읽는다', () => {
+  const p = parseNutritionLabel('LIER 110 mg 6% / Sodium 110 mg\n당류 4 g 4% / Sugars 4 g', [], 88);
+  assert.equal(p.sodium, 110);
+  assert.equal(p.sugar, 4);
+  // 영문만 있어도 읽는다
+  const p2 = parseNutritionLabel('Calories 190 kcal\nSodium 95 mg\nSugars 6 g', [], 80);
+  assert.equal(p2.kcal, 190);
+  assert.equal(p2.sodium, 95);
+  assert.equal(p2.sugar, 6);
+  // 단위 없는 숫자는 여전히 세지 않는다
+  const p3 = parseNutritionLabel('Sodium free\nSugars 0', [], 80);
+  assert.equal(p3.sodium, null);
+  assert.equal(p3.sugar, null);
+});
+
+test('OCR 파서 — 제품명 후보 규칙: 영양표 줄·원재료 나열 조각은 제품명이 아니다', () => {
+  // 제품명 자체에 '비타민'이 들어가도 숫자·단위가 없는 제목 줄이면 제품명으로 채택
+  const p = parseNutritionLabel('비타민 워터 제로\n\nAHS - 500 mL\n\n영 양 정보\n\n열량 kcal\n\n나트륨 30 mg 2%\n\n당류 1819%', [], 85);
+  assert.equal(p.productName, '비타민 워터 제로');
+  // 원재료 나열 조각(쉼표 포함)은 제품명으로 쓰지 않는다
+  const p2 = parseNutritionLabel('개\n|\n귀리, 아몬드, 스 테 비아,\nEo', [], 40);
+  assert.equal(p2.productName, null);
+  // 영양표 줄(숫자+단위)은 제품명 후보에서 뺀다
+  const p3 = parseNutritionLabel('영양정보\n나트륨 180 mg 9%\n하루단백 초코 쉐이크', [], 85);
+  assert.equal(p3.productName, '하루단백 초코 쉐이크');
+});
+
+test('OCR 파서 — 원산지 값의 OCR 잡음 문자를 걷어 낸다', () => {
+  const p = parseNutritionLabel('원산지: 미국산 _ ㅡ\n열량 320 kcal', [], 70);
+  assert.equal(p.origin, '미국산');
+  const p2 = parseNutritionLabel('원산지: 베 트 남 산\n', [], 70);
+  assert.equal(p2.origin?.replace(/\s+/g, ''), '베트남산');
+});
+
+test('OCR 스트레스 실측 결과 — 지어낸 값 0 · 빈 배경/비식품은 전부 비움', () => {
+  const p = path.resolve(process.cwd(), 'docs', 'screenshots-ocr-stress', 'results.json');
+  if (!fs.existsSync(p)) return; // 스트레스 실측 파일이 없으면 건너뜀
+  const r = JSON.parse(fs.readFileSync(p, 'utf8'));
+  assert.equal(r.summary.images, 12);
+  assert.equal(r.summary.fabricatedValues, 0);
+  for (const im of r.images) {
+    if (im.slug === 'blank' || im.slug === 'nonfood') {
+      assert.equal(im.parsed.productName, null, im.slug);
+      assert.equal(im.parsed.kcal, null, im.slug);
+      assert.equal(im.parsed.sugar, null, im.slug);
+      assert.equal(im.parsed.sodium, null, im.slug);
+      assert.equal(im.parsed.origin, null, im.slug);
+      assert.deepEqual(im.parsed.sweeteners, [], im.slug);
+      assert.deepEqual(im.parsed.allergens, [], im.slug);
+    }
+  }
 });

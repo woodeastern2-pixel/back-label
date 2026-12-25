@@ -90,6 +90,14 @@ export function normalizeOcrText(raw: string): string {
   // kcal OCR 오인식 (kca1·keal → kcal)
   t = t.replace(/kca[l1I|]/gi, 'kcal');
   t = t.replace(/\bkeal\b/gi, 'kcal');
+  // '나트륨' 글자 오인식 (률→롬) · 감미료 이름 오인식 (팜→팍)
+  t = t.replace(/나\s*트\s*롬/g, '나트륨');
+  t = t.replace(/아\s*세\s*설\s*팍/g, '아세설팜');
+  // kcal 글자가 숫자로 오인식된 경우 — 열량 줄에서만 보정한다 (예: '열량 21013!' → '열량 210 kcal', '열량 1501<3[' → '열량 150 kcal')
+  t = t.split('\n').map((line) => {
+    if (!/열량|에너지|칼로리|calories/i.test(line)) return line;
+    return line.replace(/(\d)\s*13!/g, '$1 kcal').replace(/(\d)\s*1<3[\[\]1I|]?/g, '$1 kcal');
+  }).join('\n');
   // 전각·비슷한 기호 정리
   t = t.replace(/[：]/g, ':').replace(/[（]/g, '(').replace(/[）]/g, ')');
   t = t.replace(/[ \t]+/g, ' ');
@@ -141,6 +149,8 @@ function findOriginLine(text: string): string | null {
     const m = line.match(/원산지\s*[:]?\s*(.+)$/);
     let value = (m ? m[1] : line.replace('원산지', '')).trim();
     value = value.replace(/^[:·\-–—\s]+/, '').split(/[|/,(]/)[0].trim();
+    // OCR 잡음 문자(밑줄·기호·조각 글자)를 걷어 낸다: '미국산 _ ㅡ' → '미국산'
+    value = value.replace(/[^가-힣a-zA-Z0-9·\s]/g, '').replace(/\s+/g, ' ').trim();
     if (value.length >= 1 && value.length <= 24) return value;
   }
   return null;
@@ -224,22 +234,73 @@ export const NUTRIENT_DAILY_REF: Record<string, number> = {
 };
 
 const REPAIR_LINE = /^(\s*(당류|탄수화물|지방|포화지방|단백질|식이섬유)\s+)(\d+(?:\.\d+)?)(8)(\s+\d+\s*%)/;
+// g 글자가 '용'으로 읽힌 경우(예: '당류 3 용 3%' → '당류 3 g 3%') — 라벨의 % 열과 맞을 때만 보정
+const REPAIR_LINE_KOREAN_G = /^(\s*(당류|탄수화물|지방|포화지방|단백질|식이섬유)\s+)(\d+(?:\.\d+)?)\s*(용)\s+(\d+)\s*%/;
+
+/** 나트륨 1일 영양성분 기준치 2,000mg (식약처 표시기준) */
+export const SODIUM_DAILY_REF = 2000;
+
+/**
+ * 나트륨 줄의 % 열 검산 — 라벨 자체의 % 와 값이 안 맞으면(예: '나트륨 1220 mg 6%' — 1220mg은 61%)
+ * 한 글자 삭제로 % 와 맞는 값이 딱 하나 있을 때만 보정하고(예: 120mg = 6%) '확인 필요'로 표시한다.
+ * 고칠 수 없으면 원문 값을 그대로 둔다(지어내지 않음).
+ */
+export function repairSodiumByPercent(text: string): { text: string; repaired: boolean } {
+  let repaired = false;
+  const lines = text.split('\n').map((line) => {
+    const m = line.match(/나트륨\s*([\d,]+(?:\.\d+)?)\s*mg\s*(\d+)\s*%/);
+    if (!m) return line;
+    const raw = m[1].replace(/,/g, '');
+    const pct = Number(m[2]);
+    const ok = (v: number) => Math.abs(Math.round((v / SODIUM_DAILY_REF) * 100) - pct) <= 2;
+    const v = Number(raw);
+    if (Number.isFinite(v) && ok(v)) return line;
+    // 같은 숫자가 붙어 두 번 읽힌 경우만 후보로 본다(예: '1220' → '120'). 지워도 되는 자리가 여럿이면 보정하지 않는다.
+    const cands = new Set<string>();
+    for (let i = 1; i < raw.length; i += 1) {
+      if (raw[i] !== raw[i - 1]) continue;
+      const c = raw.slice(0, i) + raw.slice(i + 1);
+      if (c && Number.isFinite(Number(c)) && ok(Number(c))) cands.add(c);
+    }
+    if (cands.size === 1) {
+      repaired = true;
+      return line.replace(m[1], [...cands][0]);
+    }
+    return line;
+  });
+  return { text: lines.join('\n'), repaired };
+}
 
 export function repairMergedGramUnits(text: string): { text: string; repairedKeys: Array<'sugar' | 'protein'> } {
   const repairedKeys: Array<'sugar' | 'protein'> = [];
   const lines = text.split('\n').map((line) => {
     const m = line.match(REPAIR_LINE);
-    if (!m) return line;
-    const nutrient = m[2];
-    const candidate = Number(m[3]);
-    const pct = Number(m[5].replace(/[^0-9]/g, ''));
-    const ref = NUTRIENT_DAILY_REF[nutrient];
-    if (!Number.isFinite(candidate) || !ref || !Number.isFinite(pct)) return line;
-    const expected = Math.round((candidate / ref) * 100);
-    if (Math.abs(expected - pct) > 2) return line; // %와 안 맞으면 보정하지 않는다
-    if (nutrient === '당류') repairedKeys.push('sugar');
-    if (nutrient === '단백질') repairedKeys.push('protein');
-    return `${m[1]}${m[3]} g${m[5]}`;
+    if (m) {
+      const nutrient = m[2];
+      const candidate = Number(m[3]);
+      const pct = Number(m[5].replace(/[^0-9]/g, ''));
+      const ref = NUTRIENT_DAILY_REF[nutrient];
+      if (!Number.isFinite(candidate) || !ref || !Number.isFinite(pct)) return line;
+      const expected = Math.round((candidate / ref) * 100);
+      if (Math.abs(expected - pct) > 2) return line; // %와 안 맞으면 보정하지 않는다
+      if (nutrient === '당류') repairedKeys.push('sugar');
+      if (nutrient === '단백질') repairedKeys.push('protein');
+      return `${m[1]}${m[3]} g${m[5]}`;
+    }
+    const m2 = line.match(REPAIR_LINE_KOREAN_G);
+    if (m2) {
+      const nutrient = m2[2];
+      const candidate = Number(m2[3]);
+      const pct = Number(m2[5]);
+      const ref = NUTRIENT_DAILY_REF[nutrient];
+      if (!Number.isFinite(candidate) || !ref || !Number.isFinite(pct)) return line;
+      const expected = Math.round((candidate / ref) * 100);
+      if (Math.abs(expected - pct) > 2) return line;
+      if (nutrient === '당류') repairedKeys.push('sugar');
+      if (nutrient === '단백질') repairedKeys.push('protein');
+      return `${m2[1]}${m2[3]} g ${m2[5]}%${line.slice(m2[0].length)}`;
+    }
+    return line;
   });
   return { text: lines.join('\n'), repairedKeys };
 }
@@ -265,11 +326,24 @@ export function collapseHangulSpaces(s: string): string {
 }
 
 function findProductName(text: string, lines: OcrLine[]): { name: string | null; confidence: number | null } {
-  const bad = /영양\s*정보|영양\s*성분|원재료|원산지|주의|유통|소비기한|내용량|제공량|kcal|mg|%|총\s*내용량|당류|나트륨|탄수화물|지방|단백질|열량|에너지|칼로리|콜레스테롤|비타민|칼슘|기준치|비율/;
+  // 제품명 후보에서 뺄 ‘영양표·원재료·주의 문구’ 줄 — 단, '비타민 워터'처럼 제품명 자체에 들어간
+  // 단어는 숫자·단위가 붙은 영양표 줄일 때만 막는다.
+  const badTitle = /영양\s*정보|영양\s*성분|원재료|원산지|주의|유통|소비기한|내용량|제공량|기준치|비율|총\s*내용량/;
+  const nutrientLine = /\d\s*(?:kcal|keal|mg|g(?![a-zA-Z])|%|㎎|㎉)/i;
+  const unitWord = /(?:kcal|keal|mg|%|㎎|㎉)/i;
   const candidates = text
     .split('\n')
     .map((s) => collapseHangulSpaces(s.trim()))
-    .filter((s) => s.replace(/\s+/g, '').length >= 3 && s.length <= 40 && /[가-힣]{2}/.test(s) && !bad.test(s));
+    .filter(
+      (s) =>
+        s.replace(/\s+/g, '').length >= 3 &&
+        s.length <= 40 &&
+        /[가-힣]{2}/.test(s) &&
+        !badTitle.test(s) &&
+        !nutrientLine.test(s) &&
+        !unitWord.test(s) &&
+        !/[,，]/.test(s), // 원재료 나열 조각(예: '귀리, 아몬드, 스테비아,')은 제품명이 아니다
+    );
   if (candidates.length === 0) return { name: null, confidence: null };
   // 첫 줄 우선. 첫 줄이 부제(음료·250 mL 등) 같으면 다음 후보
   const pick = candidates.find((c) => !/^[0-9A-Za-z\s·.,()-]+$/.test(c) && !/·|mL|ml|g\b/.test(c)) ?? candidates[0];
@@ -288,7 +362,8 @@ function includesSpaced(text: string, word: string): boolean {
 export function parseNutritionLabel(rawText: string, lines: OcrLine[] = [], pageConfidence: number | null = null): ParsedLabel {
   const normalized = normalizeOcrText(rawText);
   const repaired = repairMergedGramUnits(normalized);
-  const text = repaired.text;
+  const sodiumRepair = repairSodiumByPercent(repaired.text);
+  const text = sodiumRepair.text;
 
   // 1) 열량 — kcal 단위가 붙은 수치만. '열량/에너지' 줄에 있는 값을 우선.
   const kcalLines = text.split('\n').filter((l) => /열량|에너지|칼로리/i.test(l));
@@ -296,17 +371,19 @@ export function parseNutritionLabel(rawText: string, lines: OcrLine[] = [], page
   const kcalAll = extractKcal(text);
   const kcal = kcalFromLine.length > 0 ? kcalFromLine[0] : kcalAll.length > 0 ? kcalAll[0] : null;
 
-  // 2) 당류 — '당류' 뒤 가까운 g 수치 (detect.ts 규칙 재사용)
+  // 2) 당류 — '당류' 뒤 가까운 g 수치 (detect.ts 규칙 재사용). 영문 라벨은 'Sugars 4 g'.
   const sugarLines = text.split('\n').filter((l) => l.includes('당류'));
   const sugarFromLine = sugarLines.flatMap((l) => extractSugar(l));
   const sugarAll = extractSugar(text);
-  const sugar = sugarFromLine.length > 0 ? sugarFromLine[0] : sugarAll.length > 0 ? sugarAll[0] : null;
+  const sugarEn = [...text.matchAll(/sugars?([^0-9\n]{0,16}?)(\d+(?:\.\d+)?)\s*g(?![a-zA-Z%])/gi)].map((m) => Number(m[2].replace(/,/g, ''))).filter(Number.isFinite);
+  const sugar = sugarFromLine.length > 0 ? sugarFromLine[0] : sugarAll.length > 0 ? sugarAll[0] : sugarEn.length > 0 ? sugarEn[0] : null;
 
-  // 3) 나트륨 — '나트륨' 뒤 mg 수치
+  // 3) 나트륨 — '나트륨' 뒤 mg 수치. 영문 라벨은 'Sodium 110 mg'.
   const sodiumLines = text.split('\n').filter((l) => l.includes('나트륨'));
   const sodiumFromLine = sodiumLines.flatMap((l) => extractSodium(l));
   const sodiumAll = extractSodium(text);
-  const sodium = sodiumFromLine.length > 0 ? sodiumFromLine[0] : sodiumAll.length > 0 ? sodiumAll[0] : null;
+  const sodiumEn = [...text.matchAll(/sodium([^0-9\n]{0,16}?)(\d[\d,]*(?:\.\d+)?)\s*mg/gi)].map((m) => Number(m[2].replace(/,/g, ''))).filter(Number.isFinite);
+  const sodium = sodiumFromLine.length > 0 ? sodiumFromLine[0] : sodiumAll.length > 0 ? sodiumAll[0] : sodiumEn.length > 0 ? sodiumEn[0] : null;
 
   // 4) 원산지 — '원산지' 줄의 값만
   const origin = findOriginLine(text);
@@ -362,6 +439,7 @@ export function parseNutritionLabel(rawText: string, lines: OcrLine[] = [], page
       value: sodium !== null ? String(sodium) : '',
       found: sodium !== null,
       confidence: sodium !== null ? bestConfidence(lines, '나트륨', text, String(sodium)) : null,
+      repaired: sodiumRepair.repaired,
       unit: 'mg',
     },
     {

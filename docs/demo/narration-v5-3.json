@@ -1,0 +1,119 @@
+{
+  "video": "back-label-demo-v5-3.mp4",
+  "duration": 78.5667,
+  "voice": "ko-kr-assistant-3",
+  "segments": [
+    {
+      "id": "00",
+      "start": 0.0,
+      "end": 6.05,
+      "scene": "오프닝 — 히어로(빠삐코 카드)",
+      "file": "narration/final/seg_00.mp3",
+      "text": "AI가 추천한 간식, 뒷면 먼저 보세요. 뒷면 스티커입니다."
+    },
+    {
+      "id": "01",
+      "start": 6.05,
+      "end": 9.83,
+      "scene": "① 첫 화면 — 빠삐코 반반 대비",
+      "file": "narration/final/seg_01.mp3",
+      "text": "빠삐코, 실제 당류 17.69그램."
+    },
+    {
+      "id": "02",
+      "start": 9.83,
+      "end": 11.77,
+      "scene": "② 돼지바 저당 전환",
+      "file": "narration/final/seg_02.mp3",
+      "text": "돼지바 2.43."
+    },
+    {
+      "id": "03",
+      "start": 11.77,
+      "end": 17.4,
+      "scene": "다시 빠삐코 — 앞면(AI)·뒷면(식약처) 나란히",
+      "file": "narration/final/seg_03.mp3",
+      "text": "다시 빠삐코. AI 답과 식약처 DB를 나란히 놓았습니다."
+    },
+    {
+      "id": "04",
+      "start": 17.4,
+      "end": 20.72,
+      "scene": "③ 전체 매대 — 식약처 DB 확인됨 203",
+      "file": "narration/final/seg_04.mp3",
+      "text": "식약처 DB 확인됨 203개."
+    },
+    {
+      "id": "05",
+      "start": 20.72,
+      "end": 22.75,
+      "scene": "매대 아래 줄 — 12개/페이지 17페이지",
+      "file": "narration/final/seg_05.mp3",
+      "text": "17페이지."
+    },
+    {
+      "id": "06",
+      "start": 22.75,
+      "end": 30.93,
+      "scene": "명세 패널 — 몬스터 에너지 울트라 렌즈·배지",
+      "file": "narration/final/seg_06.mp3",
+      "text": "몬스터, DB 확인됨. 100밀리리터에 당류 0그램, 4킬로칼로리, 나트륨 77밀리그램."
+    },
+    {
+      "id": "07",
+      "start": 30.93,
+      "end": 33.57,
+      "scene": "④ /p/불닭볶음면 상세 진입",
+      "file": "narration/final/seg_07.mp3",
+      "text": "불닭볶음면, 빠뜨린 정보부터."
+    },
+    {
+      "id": "08",
+      "start": 33.57,
+      "end": 43.03,
+      "scene": "⑤ 영양성분 — AI 1봉지 530kcal vs 식약처 100g 379kcal",
+      "file": "narration/final/seg_08.mp3",
+      "text": "AI 1봉지 530칼로리, 식약처 100그램 379. 당류 5그램, 나트륨 914밀리그램."
+    },
+    {
+      "id": "09",
+      "start": 43.03,
+      "end": 48.32,
+      "scene": "⑥ /scan 첫 화면 — 브라우저 안 OCR",
+      "file": "narration/final/seg_09.mp3",
+      "text": "찍은 사진은 기기 안에서만 읽습니다. 서버 업로드 0건."
+    },
+    {
+      "id": "10",
+      "start": 48.32,
+      "end": 59.64,
+      "scene": "OCR 판정 카드 — 감미료 2종·주의 성분 2종",
+      "file": "narration/final/seg_10.mp3",
+      "text": "감미료 2종, 주의 성분 2종을 찾았어요. 열량 125킬로칼로리, 당류 8그램은 보정 필요, 나트륨 180밀리그램, 원산지 미국산."
+    },
+    {
+      "id": "11",
+      "start": 59.64,
+      "end": 64.75,
+      "scene": "판정 아래 단계 — 원재료명 → 감미료 → 알레르기",
+      "file": "narration/final/seg_11.mp3",
+      "text": "부모가 먼저 보는 순서대로, 원재료명, 감미료, 알레르기."
+    },
+    {
+      "id": "12",
+      "start": 64.75,
+      "end": 68.86,
+      "scene": "식약처 공개 DB 4종 대조",
+      "file": "narration/final/seg_12.mp3",
+      "text": "DB 4종 대조. 없음은 안전 보증 아닙니다."
+    },
+    {
+      "id": "13",
+      "start": 68.86,
+      "end": 78.5667,
+      "scene": "엔딩 — 버전·주소·매칭률 14.4%",
+      "file": "narration/final/seg_13.mp3",
+      "text": "뒷면 스티커 5.3. AI 추천 간식, 뒷면 먼저 보세요. 솔직한 매칭률, 14.4퍼센트입니다."
+    }
+  ]
+}

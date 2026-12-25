@@ -38,7 +38,7 @@ export interface ShelfLike {
   mfds?: { nutrition?: PublicNutrition | null } | null;
 }
 
-/** v5.3 — 전체 매대 첫 탭은 ‘식약처 DB 확인됨’(매칭 완료 203개), 그다음 추천 10 · 카테고리 */
+/** v5.3 — 전체 매대 첫 탭은 ‘식약처 DB 확인됨’(매칭 완료 253개), 그다음 추천 10 · 카테고리 */
 export type ShelfTabKey = 'db' | 'featured' | GroupKey;
 
 /** v5.3 — 매칭 완료 필터·배지 문구 (식약처 공개 DB 영양성분 이름 일치 제품만) */
@@ -365,7 +365,7 @@ export function searchProducts<T extends ShelfLike>(products: T[], rawQuery: str
 
 export function sortShelf<T extends ShelfLike>(list: T[]): T[] {
   return [...list].sort((a, b) => {
-    // v5.3 — 식약처 공개 DB와 이름이 일치한 제품(203개)이 먼저 보이게. 나머지 정렬은 그대로.
+    // v5.3 — 식약처 공개 DB와 이름이 일치한 제품(253개)이 먼저 보이게. 나머지 정렬은 그대로.
     const da = isDbVerified(a) ? 0 : 1;
     const db = isDbVerified(b) ? 0 : 1;
     if (da !== db) return da - db;

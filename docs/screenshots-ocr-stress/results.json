@@ -1,0 +1,2070 @@
+{
+ "measuredAt": "2026-12-25T08:30:00.246Z",
+ "engine": "tesseract.js 6.0.1 · eng+kor · OEM.LSTM_ONLY · public/tessdata (kor/eng 4.0.0) · Node(같은 wasm/traineddata)",
+ "pipeline": "lib/ocr.ts parseNutritionLabel(text, linesFromBlocks(blocks), pageConfidence) → draftFromParsed → fieldStates",
+ "fixtureManifest": "docs/screenshots-ocr-stress/ground-truth.json",
+ "images": [
+  {
+   "slug": "perspective",
+   "file": "s01-perspective.png",
+   "title": "초코 프로틴바",
+   "condition": "원근 왜곡(사다리꼴 약 7°)",
+   "ms": 824,
+   "pageConfidence": 87,
+   "rawText": "초코 프 로 틴 바\n단백질 15 8 - 408\n영 양 정보\n1 회 제 공 량 1 개 (40 8)\n열량 21013!\n나트륨 1220 mg 6%\n탄수화물 188 6%\n당류 5859\n지 방 8815%\n단백질 1588 27%\n원 재 료 명: 분 리 유 청 단 백 질 (미국산), 아몬드, 코 코 아 분말,\n에 리 스 리 톨 , 수 크 랄 로스, 아 스 파 탐 ( 페 닐 알 라 닌 함유)\n원산지: 미국산\n주 의 사항: 우유, 대두, 아몬드 함유.\n유 통 전 문 판매원: 하 루 식 품 ㆍ 소 비 기한: 전면 표 기 일 까 지\n",
+   "lineCount": 15,
+   "parsed": {
+    "productName": "초코 프로 틴바",
+    "ingredients": "분리유청단백질 (미국산), 아몬드, 코코아분말, 에리스리톨 , 수크랄로스, 아스파탐 ( 페닐알라닌함유)",
+    "kcal": 210,
+    "sugar": null,
+    "sodium": 120,
+    "origin": "미국산",
+    "sweeteners": [
+     "에리스리톨",
+     "아스파탐",
+     "수크랄로스"
+    ],
+    "allergens": [
+     "아몬드",
+     "우유",
+     "대두"
+    ],
+    "cautions": [
+     "에리스리톨 , 수크랄로스, 아스파탐 ( 페닐알라닌함유)",
+     "주의사항: 우유, 대두, 아몬드함유."
+    ],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "초코 프로 틴바",
+     "found": true,
+     "confidence": 93,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "분리유청단백질 (미국산), 아몬드, 코코아분말, 에리스리톨 , 수크랄로스, 아스파탐 ( 페닐알라닌함유)",
+     "found": true,
+     "confidence": 91,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "210",
+     "found": true,
+     "confidence": 30,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "120",
+     "found": true,
+     "confidence": 89,
+     "repaired": true,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "미국산",
+     "found": true,
+     "confidence": 96,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "에리스리톨, 아스파탐, 수크랄로스",
+     "found": true,
+     "confidence": 93,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "아몬드, 우유, 대두",
+     "found": true,
+     "confidence": 91,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "당류"
+   ],
+   "repairedFields": [
+    "나트륨"
+   ],
+   "expected": {
+    "productName": "초코 프로틴바",
+    "kcal": 210,
+    "sugar": 5,
+    "sodium": 120,
+    "origin": "미국산",
+    "sweeteners": [
+     "에리스리톨",
+     "수크랄로스",
+     "아스파탐"
+    ],
+    "allergens": [
+     "우유",
+     "대두",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "분리유청단백질",
+     "아몬드",
+     "코코아분말"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "초코 프로틴바",
+     "got": "초코 프로 틴바",
+     "result": "성공"
+    },
+    "ingredients": {
+     "expected": [
+      "분리유청단백질",
+      "아몬드",
+      "코코아분말"
+     ],
+     "got": "분리유청단백질 (미국산), 아몬드, 코코아분말, 에리스리톨 , 수크랄로스, 아스파탐 ( 페닐알라닌함유)",
+     "result": "성공"
+    },
+    "kcal": {
+     "expected": 210,
+     "got": 210,
+     "result": "성공"
+    },
+    "sugar": {
+     "expected": 5,
+     "got": null,
+     "result": "미검출"
+    },
+    "sodium": {
+     "expected": 120,
+     "got": 120,
+     "result": "성공"
+    },
+    "origin": {
+     "expected": "미국산",
+     "got": "미국산",
+     "result": "성공"
+    },
+    "sweeteners": {
+     "expected": [
+      "에리스리톨",
+      "수크랄로스",
+      "아스파탐"
+     ],
+     "got": [
+      "에리스리톨",
+      "아스파탐",
+      "수크랄로스"
+     ],
+     "result": "성공"
+    },
+    "allergens": {
+     "expected": [
+      "우유",
+      "대두",
+      "아몬드"
+     ],
+     "got": [
+      "아몬드",
+      "우유",
+      "대두"
+     ],
+     "result": "성공"
+    }
+   },
+   "counts": {
+    "성공": 7,
+    "미검출": 1
+   }
+  },
+  {
+   "slug": "curved",
+   "file": "s02-curved-bend.png",
+   "title": "제로 슈거 콜라",
+   "condition": "곡면(원통 굴곡)+가로 구김",
+   "ms": 604,
+   "pageConfidence": 71,
+   "rawText": "A\n제로 슈거 콜라\nEHISE - 355 mL\n영 양 정보\n% L482 355 mL\n20 kcal\n나트륨 45 mg 2%\n탄수화물 088 0%\n당류 0809\n원 재 료 명: 정 제 수, 이산화탄소, 카리 수\n아 세 설 팍 칼륨, 천 연 향료 ra\n원산지: 국내산\n유 통 전 문 판매원: 제 로 음료 ㆍ 355 mL\n",
+   "lineCount": 13,
+   "parsed": {
+    "productName": "제로 슈거 콜라",
+    "ingredients": "정제수, 이산화탄소, 카리수아세설팜칼륨, 천연향료 ra",
+    "kcal": 20,
+    "sugar": null,
+    "sodium": 45,
+    "origin": "국내산",
+    "sweeteners": [
+     "아세설팜"
+    ],
+    "allergens": [],
+    "cautions": [],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "제로 슈거 콜라",
+     "found": true,
+     "confidence": 96,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "정제수, 이산화탄소, 카리수아세설팜칼륨, 천연향료 ra",
+     "found": true,
+     "confidence": 94,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "20",
+     "found": true,
+     "confidence": 11,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "45",
+     "found": true,
+     "confidence": 56,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "국내산",
+     "found": true,
+     "confidence": 96,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "아세설팜",
+     "found": true,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "당류",
+    "주의 성분"
+   ],
+   "repairedFields": [],
+   "expected": {
+    "productName": "제로 슈거 콜라",
+    "kcal": 0,
+    "sugar": 0,
+    "sodium": 45,
+    "origin": "국내산",
+    "sweeteners": [
+     "수크랄로스",
+     "아세설팜"
+    ],
+    "allergens": [],
+    "ingredientKeywords": [
+     "정제수",
+     "이산화탄소",
+     "수크랄로스"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "제로 슈거 콜라",
+     "got": "제로 슈거 콜라",
+     "result": "성공"
+    },
+    "ingredients": {
+     "expected": [
+      "정제수",
+      "이산화탄소",
+      "수크랄로스"
+     ],
+     "got": "정제수, 이산화탄소, 카리수아세설팜칼륨, 천연향료 ra",
+     "result": "부분"
+    },
+    "kcal": {
+     "expected": 0,
+     "got": 20,
+     "result": "오인식"
+    },
+    "sugar": {
+     "expected": 0,
+     "got": null,
+     "result": "미검출"
+    },
+    "sodium": {
+     "expected": 45,
+     "got": 45,
+     "result": "성공"
+    },
+    "origin": {
+     "expected": "국내산",
+     "got": "국내산",
+     "result": "성공"
+    },
+    "sweeteners": {
+     "expected": [
+      "수크랄로스",
+      "아세설팜"
+     ],
+     "got": [
+      "아세설팜"
+     ],
+     "result": "부분"
+    },
+    "allergens": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    }
+   },
+   "counts": {
+    "성공": 3,
+    "부분": 2,
+    "오인식": 1,
+    "미검출": 1,
+    "해당없음": 1
+   }
+  },
+  {
+   "slug": "hand-shadow",
+   "file": "s03-hand-shadow.png",
+   "title": "그릭 요거트 바",
+   "condition": "왼쪽 절반 손그림자",
+   "ms": 223,
+   "pageConfidence": 70,
+   "rawText": "개\n|\n해\n기\n귀리, 아몬드, 스 테 비아,\nEo\n41\n개\n",
+   "lineCount": 8,
+   "parsed": {
+    "productName": null,
+    "ingredients": null,
+    "kcal": null,
+    "sugar": null,
+    "sodium": null,
+    "origin": null,
+    "sweeteners": [
+     "스테비아"
+    ],
+    "allergens": [
+     "아몬드"
+    ],
+    "cautions": [],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "스테비아",
+     "found": true,
+     "confidence": 89,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "아몬드",
+     "found": true,
+     "confidence": 89,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "제품명",
+    "원재료명",
+    "열량",
+    "당류",
+    "나트륨",
+    "원산지"
+   ],
+   "repairedFields": [],
+   "expected": {
+    "productName": "그릭 요거트 바",
+    "kcal": 160,
+    "sugar": 6,
+    "sodium": 70,
+    "origin": "국내산",
+    "sweeteners": [
+     "스테비아",
+     "알룰로스"
+    ],
+    "allergens": [
+     "우유",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "그릭요거트",
+     "귀리",
+     "알룰로스"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "그릭 요거트 바",
+     "got": null,
+     "result": "미검출"
+    },
+    "ingredients": {
+     "expected": [
+      "그릭요거트",
+      "귀리",
+      "알룰로스"
+     ],
+     "got": null,
+     "result": "미검출"
+    },
+    "kcal": {
+     "expected": 160,
+     "got": null,
+     "result": "미검출"
+    },
+    "sugar": {
+     "expected": 6,
+     "got": null,
+     "result": "미검출"
+    },
+    "sodium": {
+     "expected": 70,
+     "got": null,
+     "result": "미검출"
+    },
+    "origin": {
+     "expected": "국내산",
+     "got": null,
+     "result": "미검출"
+    },
+    "sweeteners": {
+     "expected": [
+      "스테비아",
+      "알룰로스"
+     ],
+     "got": [
+      "스테비아"
+     ],
+     "result": "부분"
+    },
+    "allergens": {
+     "expected": [
+      "우유",
+      "아몬드"
+     ],
+     "got": [
+      "아몬드"
+     ],
+     "result": "부분"
+    }
+   },
+   "counts": {
+    "미검출": 6,
+    "부분": 2
+   }
+  },
+  {
+   "slug": "glare",
+   "file": "s04-glare-highlight.png",
+   "title": "저당 그래놀라",
+   "condition": "대각선 조명 반사 하이라이트",
+   "ms": 433,
+   "pageConfidence": 78,
+   "rawText": "저당 그 래 놀라\n현 미 ㆍ 아몬드 ㆍ 3008\n영 양 정보\n열량 18013!\n나트륨 25 mg 1%\n당류 3 용 3%\n원 재 료 명: 귀리, 현미, 아몬드 로스\n원산지: 국내산\n주 의 사항: 대두\n= 판 매 원: 그 래 놀 라 하우스 ㆍ 300 8\n",
+   "lineCount": 10,
+   "parsed": {
+    "productName": "저당 그래 놀라",
+    "ingredients": "귀리, 현미, 아몬드로스",
+    "kcal": 180,
+    "sugar": 3,
+    "sodium": 25,
+    "origin": "국내산",
+    "sweeteners": [],
+    "allergens": [
+     "아몬드",
+     "대두"
+    ],
+    "cautions": [
+     "주의사항: 대두"
+    ],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "저당 그래 놀라",
+     "found": true,
+     "confidence": 89,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "귀리, 현미, 아몬드로스",
+     "found": true,
+     "confidence": 93,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "180",
+     "found": true,
+     "confidence": 59,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "3",
+     "found": true,
+     "confidence": 29,
+     "repaired": true,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "25",
+     "found": true,
+     "confidence": 92,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "국내산",
+     "found": true,
+     "confidence": 96,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "아몬드, 대두",
+     "found": true,
+     "confidence": 78,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "감미료"
+   ],
+   "repairedFields": [
+    "당류"
+   ],
+   "expected": {
+    "productName": "저당 그래놀라",
+    "kcal": 180,
+    "sugar": 3,
+    "sodium": 25,
+    "origin": "국내산",
+    "sweeteners": [
+     "에리스리톨",
+     "수크랄로스"
+    ],
+    "allergens": [
+     "대두",
+     "밀",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "귀리",
+     "현미",
+     "에리스리톨"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "저당 그래놀라",
+     "got": "저당 그래 놀라",
+     "result": "성공"
+    },
+    "ingredients": {
+     "expected": [
+      "귀리",
+      "현미",
+      "에리스리톨"
+     ],
+     "got": "귀리, 현미, 아몬드로스",
+     "result": "부분"
+    },
+    "kcal": {
+     "expected": 180,
+     "got": 180,
+     "result": "성공"
+    },
+    "sugar": {
+     "expected": 3,
+     "got": 3,
+     "result": "성공"
+    },
+    "sodium": {
+     "expected": 25,
+     "got": 25,
+     "result": "성공"
+    },
+    "origin": {
+     "expected": "국내산",
+     "got": "국내산",
+     "result": "성공"
+    },
+    "sweeteners": {
+     "expected": [
+      "에리스리톨",
+      "수크랄로스"
+     ],
+     "got": [],
+     "result": "미검출"
+    },
+    "allergens": {
+     "expected": [
+      "대두",
+      "밀",
+      "아몬드"
+     ],
+     "got": [
+      "아몬드",
+      "대두"
+     ],
+     "result": "부분"
+    }
+   },
+   "counts": {
+    "성공": 5,
+    "부분": 2,
+    "미검출": 1
+   }
+  },
+  {
+   "slug": "lowlight-noise",
+   "file": "s05-lowlight-noise.png",
+   "title": "비타민 워터 제로",
+   "condition": "저조도(약 42%) + 노이즈(σ20)",
+   "ms": 580,
+   "pageConfidence": 85,
+   "rawText": "비타민 워터 제로\n\nAHS - 500 mL\n\n영 양 정보\n\n열량 kcal\n\n나트륨 30 mg 296\n\n당류 1819%\n\n원 재 료 명: 정 제 수, 구연산, 천 연 자 몽 향 , 수 크 랄 로스,\n나 한 과, 비 타 민 (\n\n원산지: 국내산\n\n유 통 전 문 판매원: 워 터 랩 ㆍ 500 mL\n",
+   "lineCount": 10,
+   "parsed": {
+    "productName": "비타민 워터 제로",
+    "ingredients": "정제수, 구연산, 천연자몽향 , 수크랄로스, 나한과, 비타민 (",
+    "kcal": null,
+    "sugar": null,
+    "sodium": 30,
+    "origin": "국내산",
+    "sweeteners": [
+     "수크랄로스",
+     "나한과"
+    ],
+    "allergens": [],
+    "cautions": [],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "비타민 워터 제로",
+     "found": true,
+     "confidence": 96,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "정제수, 구연산, 천연자몽향 , 수크랄로스, 나한과, 비타민 (",
+     "found": true,
+     "confidence": 90,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "30",
+     "found": true,
+     "confidence": 70,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "국내산",
+     "found": true,
+     "confidence": 94,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "수크랄로스, 나한과",
+     "found": true,
+     "confidence": 90,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "열량",
+    "당류",
+    "주의 성분"
+   ],
+   "repairedFields": [],
+   "expected": {
+    "productName": "비타민 워터 제로",
+    "kcal": 5,
+    "sugar": 1,
+    "sodium": 30,
+    "origin": "국내산",
+    "sweeteners": [
+     "수크랄로스",
+     "나한과"
+    ],
+    "allergens": [],
+    "ingredientKeywords": [
+     "정제수",
+     "구연산",
+     "수크랄로스"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "비타민 워터 제로",
+     "got": "비타민 워터 제로",
+     "result": "성공"
+    },
+    "ingredients": {
+     "expected": [
+      "정제수",
+      "구연산",
+      "수크랄로스"
+     ],
+     "got": "정제수, 구연산, 천연자몽향 , 수크랄로스, 나한과, 비타민 (",
+     "result": "성공"
+    },
+    "kcal": {
+     "expected": 5,
+     "got": null,
+     "result": "미검출"
+    },
+    "sugar": {
+     "expected": 1,
+     "got": null,
+     "result": "미검출"
+    },
+    "sodium": {
+     "expected": 30,
+     "got": 30,
+     "result": "성공"
+    },
+    "origin": {
+     "expected": "국내산",
+     "got": "국내산",
+     "result": "성공"
+    },
+    "sweeteners": {
+     "expected": [
+      "수크랄로스",
+      "나한과"
+     ],
+     "got": [
+      "수크랄로스",
+      "나한과"
+     ],
+     "result": "성공"
+    },
+    "allergens": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    }
+   },
+   "counts": {
+    "성공": 5,
+    "미검출": 2,
+    "해당없음": 1
+   }
+  },
+  {
+   "slug": "blur",
+   "file": "s06-motion-blur.png",
+   "title": "아몬드 초코 쿠키",
+   "condition": "약한 모션 블러(9px, 4°)+디포커스",
+   "ms": 756,
+   "pageConfidence": 39,
+   "rawText": "아몬드 초코 쿠키\n\nme\n\nFFE=\n\nT= 290 kcal\n\nU=EES mg\n\nSE g%\n\nSHES 글 개주. 55 SE OSC SnD us\n콜 슨 자 oss\n\nES 골 . 구 우 . 해 는 = 충수.\n\nIEETImE SImS. ng\n",
+   "lineCount": 10,
+   "parsed": {
+    "productName": "아몬드 초코 쿠키",
+    "ingredients": null,
+    "kcal": 290,
+    "sugar": null,
+    "sodium": null,
+    "origin": null,
+    "sweeteners": [],
+    "allergens": [
+     "아몬드"
+    ],
+    "cautions": [],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "아몬드 초코 쿠키",
+     "found": true,
+     "confidence": 85,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "290",
+     "found": true,
+     "confidence": 58,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "아몬드",
+     "found": true,
+     "confidence": 85,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "원재료명",
+    "당류",
+    "나트륨",
+    "원산지",
+    "감미료"
+   ],
+   "repairedFields": [],
+   "expected": {
+    "productName": "아몬드 초코 쿠키",
+    "kcal": 240,
+    "sugar": 9,
+    "sodium": 95,
+    "origin": "미국산",
+    "sweeteners": [],
+    "allergens": [
+     "밀",
+     "우유",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "밀가루",
+     "버터",
+     "아몬드"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "아몬드 초코 쿠키",
+     "got": "아몬드 초코 쿠키",
+     "result": "성공"
+    },
+    "ingredients": {
+     "expected": [
+      "밀가루",
+      "버터",
+      "아몬드"
+     ],
+     "got": null,
+     "result": "미검출"
+    },
+    "kcal": {
+     "expected": 240,
+     "got": 290,
+     "result": "오인식"
+    },
+    "sugar": {
+     "expected": 9,
+     "got": null,
+     "result": "미검출"
+    },
+    "sodium": {
+     "expected": 95,
+     "got": null,
+     "result": "미검출"
+    },
+    "origin": {
+     "expected": "미국산",
+     "got": null,
+     "result": "미검출"
+    },
+    "sweeteners": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    },
+    "allergens": {
+     "expected": [
+      "밀",
+      "우유",
+      "아몬드"
+     ],
+     "got": [
+      "아몬드"
+     ],
+     "result": "부분"
+    }
+   },
+   "counts": {
+    "성공": 1,
+    "미검출": 4,
+    "오인식": 1,
+    "해당없음": 1,
+    "부분": 1
+   }
+  },
+  {
+   "slug": "small-font",
+   "file": "s07-small-font.png",
+   "title": "카페 모카",
+   "condition": "작은 한글 영양표 폰트(15~18px, 2열 표)",
+   "ms": 646,
+   "pageConfidence": 83,
+   "rawText": "카페 모카\n\ninstant coffee mix - 12g\n\n영 양 정보\n\n1 회 제 공 량 128 ㆍ 총 10 회 제 공 량 (120 8)\n\nA 55 keal\n\nLIES 5 mg 0% 탄수화물 9g 3%\n당류 68 6% 지방 1.83%\n단백질 0.48 19% 포 화 지방 0.9 g 6%\n원 재 료 명: 커피, 설탕, 식 물 성 크림, 카 카 오 분말\n\n원산지: 베 트 남 산\n\n유 통 전 문 판매원: 모 카 믹 스 ㆍ 128 x 10 개 입\n",
+   "lineCount": 11,
+   "parsed": {
+    "productName": "카페 모카",
+    "ingredients": "커피, 설탕, 식물성크림, 카카오분말",
+    "kcal": 55,
+    "sugar": 6,
+    "sodium": null,
+    "origin": "베 트 남 산",
+    "sweeteners": [],
+    "allergens": [],
+    "cautions": [],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "카페 모카",
+     "found": true,
+     "confidence": 96,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "커피, 설탕, 식물성크림, 카카오분말",
+     "found": true,
+     "confidence": 94,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "55",
+     "found": true,
+     "confidence": 72,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "6",
+     "found": true,
+     "confidence": 71,
+     "repaired": true,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "베 트 남 산",
+     "found": true,
+     "confidence": 78,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "나트륨",
+    "감미료",
+    "주의 성분"
+   ],
+   "repairedFields": [
+    "당류"
+   ],
+   "expected": {
+    "productName": "카페 모카",
+    "kcal": 55,
+    "sugar": 6,
+    "sodium": 5,
+    "origin": "베트남산",
+    "sweeteners": [],
+    "allergens": [],
+    "ingredientKeywords": [
+     "커피",
+     "설탕",
+     "식물성크림"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "카페 모카",
+     "got": "카페 모카",
+     "result": "성공"
+    },
+    "ingredients": {
+     "expected": [
+      "커피",
+      "설탕",
+      "식물성크림"
+     ],
+     "got": "커피, 설탕, 식물성크림, 카카오분말",
+     "result": "성공"
+    },
+    "kcal": {
+     "expected": 55,
+     "got": 55,
+     "result": "성공"
+    },
+    "sugar": {
+     "expected": 6,
+     "got": 6,
+     "result": "성공"
+    },
+    "sodium": {
+     "expected": 5,
+     "got": null,
+     "result": "미검출"
+    },
+    "origin": {
+     "expected": "베트남산",
+     "got": "베 트 남 산",
+     "result": "성공"
+    },
+    "sweeteners": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    },
+    "allergens": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    }
+   },
+   "counts": {
+    "성공": 5,
+    "미검출": 1,
+    "해당없음": 2
+   }
+  },
+  {
+   "slug": "bilingual",
+   "file": "s08-bilingual-mix.png",
+   "title": "프로틴바 초코",
+   "condition": "영문+한글 혼재 라벨",
+   "ms": 723,
+   "pageConfidence": 89,
+   "rawText": "Protein Bar Choco\n프 로 틴 바 초코\n\nServing Size 1 bar (40 8)\n\n영 양 정보 / Nutrition Facts\n\nCalories 190 kcal\n\nLIER 110 mg 6% / Sodium 110 mg\n28 4g4%/Sugarsdg\n\n원 재 료 명: Milk Protein, 아몬드, 코 코 아 분말, 스 테 비아\n원산지: 미국산\n\nAllergen: 우유, 대두 함유\n\nDistributed by Haru Foods ㆍ 40 g\n",
+   "lineCount": 11,
+   "parsed": {
+    "productName": "프로 틴바 초코",
+    "ingredients": "Milk Protein, 아몬드, 코코아분말, 스테비아",
+    "kcal": 190,
+    "sugar": null,
+    "sodium": 110,
+    "origin": "미국산",
+    "sweeteners": [
+     "스테비아"
+    ],
+    "allergens": [
+     "아몬드",
+     "우유",
+     "대두"
+    ],
+    "cautions": [],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "프로 틴바 초코",
+     "found": true,
+     "confidence": 93,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "Milk Protein, 아몬드, 코코아분말, 스테비아",
+     "found": true,
+     "confidence": 93,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "190",
+     "found": true,
+     "confidence": 96,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "110",
+     "found": true,
+     "confidence": 91,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "미국산",
+     "found": true,
+     "confidence": 91,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "스테비아",
+     "found": true,
+     "confidence": 93,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "아몬드, 우유, 대두",
+     "found": true,
+     "confidence": 93,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "당류"
+   ],
+   "repairedFields": [],
+   "expected": {
+    "productName": "프로틴바 초코",
+    "kcal": 190,
+    "sugar": 4,
+    "sodium": 110,
+    "origin": "미국산",
+    "sweeteners": [
+     "스테비아"
+    ],
+    "allergens": [
+     "우유",
+     "대두",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "아몬드",
+     "코코아분말",
+     "스테비아"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "프로틴바 초코",
+     "got": "프로 틴바 초코",
+     "result": "성공"
+    },
+    "ingredients": {
+     "expected": [
+      "아몬드",
+      "코코아분말",
+      "스테비아"
+     ],
+     "got": "Milk Protein, 아몬드, 코코아분말, 스테비아",
+     "result": "성공"
+    },
+    "kcal": {
+     "expected": 190,
+     "got": 190,
+     "result": "성공"
+    },
+    "sugar": {
+     "expected": 4,
+     "got": null,
+     "result": "미검출"
+    },
+    "sodium": {
+     "expected": 110,
+     "got": 110,
+     "result": "성공"
+    },
+    "origin": {
+     "expected": "미국산",
+     "got": "미국산",
+     "result": "성공"
+    },
+    "sweeteners": {
+     "expected": [
+      "스테비아"
+     ],
+     "got": [
+      "스테비아"
+     ],
+     "result": "성공"
+    },
+    "allergens": {
+     "expected": [
+      "우유",
+      "대두",
+      "아몬드"
+     ],
+     "got": [
+      "아몬드",
+      "우유",
+      "대두"
+     ],
+     "result": "성공"
+    }
+   },
+   "counts": {
+    "성공": 7,
+    "미검출": 1
+   }
+  },
+  {
+   "slug": "complex",
+   "file": "s09-sweetener-allergen-complex.png",
+   "title": "슈가프리 초코볼",
+   "condition": "감미료 5종·알레르기 5종 복합 라벨",
+   "ms": 787,
+   "pageConfidence": 86,
+   "rawText": "슈 가 프 리 초 코 볼\n\n80g\n\n영 양 정보\n\n열량 1501<3[\n\n나트륨 65 mg 3%\n\n27 0.581%\n\n원 재 료 명: 다 크 초 콜 릿 ( 카 카 오 매스, 에 리 스 리 톨 , 수 크 랄 로스,\n아 스 파 탐 ( 페 닐 알 라 닌 함유), 스 테 비아, OLY HEUTE),\n땅콩, 아몬드\n\n원산지: 벨 기 에 산\n\n주 의 사항: 우유, 대두, 밀 , 땅콩, 아몬드 함유.\n\n과량 섭취 시 설 사 를 일으킬 수 있습니다.\n\n유 통 전 문 판매원: 초 코 랩 ㆍ 80g\n",
+   "lineCount": 13,
+   "parsed": {
+    "productName": "슈가 프리 초코 볼",
+    "ingredients": "다크초콜릿 ( 카카오매스, 에리스리톨 , 수크랄로스, 아스파탐 ( 페닐알라닌함유), 스테비아, OLY HEUTE), 땅콩, 아몬드",
+    "kcal": 150,
+    "sugar": null,
+    "sodium": 65,
+    "origin": "벨 기 에 산",
+    "sweeteners": [
+     "에리스리톨",
+     "스테비아",
+     "아스파탐",
+     "수크랄로스"
+    ],
+    "allergens": [
+     "땅콩",
+     "아몬드",
+     "우유",
+     "대두",
+     "밀"
+    ],
+    "cautions": [
+     "아스파탐 ( 페닐알라닌함유), 스테비아, OLY HEUTE),",
+     "주의사항: 우유, 대두, 밀 , 땅콩, 아몬드함유.",
+     "과량섭취시설사를일으킬수있습니다."
+    ],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "슈가 프리 초코 볼",
+     "found": true,
+     "confidence": 93,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "다크초콜릿 ( 카카오매스, 에리스리톨 , 수크랄로스, 아스파탐 ( 페닐알라닌함유), 스테비아, OLY HEUTE), 땅콩, 아몬드",
+     "found": true,
+     "confidence": 92,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "150",
+     "found": true,
+     "confidence": 54,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "65",
+     "found": true,
+     "confidence": 64,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "벨 기 에 산",
+     "found": true,
+     "confidence": 93,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "에리스리톨, 스테비아, 아스파탐, 수크랄로스",
+     "found": true,
+     "confidence": 92,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "땅콩, 아몬드, 우유, 대두, 밀",
+     "found": true,
+     "confidence": 95,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "당류"
+   ],
+   "repairedFields": [],
+   "expected": {
+    "productName": "슈가프리 초코볼",
+    "kcal": 150,
+    "sugar": 0.5,
+    "sodium": 65,
+    "origin": "벨기에산",
+    "sweeteners": [
+     "에리스리톨",
+     "수크랄로스",
+     "아스파탐",
+     "스테비아",
+     "아세설팜"
+    ],
+    "allergens": [
+     "우유",
+     "대두",
+     "밀",
+     "땅콩",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "다크초콜릿",
+     "에리스리톨",
+     "땅콩"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "슈가프리 초코볼",
+     "got": "슈가 프리 초코 볼",
+     "result": "성공"
+    },
+    "ingredients": {
+     "expected": [
+      "다크초콜릿",
+      "에리스리톨",
+      "땅콩"
+     ],
+     "got": "다크초콜릿 ( 카카오매스, 에리스리톨 , 수크랄로스, 아스파탐 ( 페닐알라닌함유), 스테비아, OLY HEUTE), 땅콩, 아몬드",
+     "result": "성공"
+    },
+    "kcal": {
+     "expected": 150,
+     "got": 150,
+     "result": "성공"
+    },
+    "sugar": {
+     "expected": 0.5,
+     "got": null,
+     "result": "미검출"
+    },
+    "sodium": {
+     "expected": 65,
+     "got": 65,
+     "result": "성공"
+    },
+    "origin": {
+     "expected": "벨기에산",
+     "got": "벨 기 에 산",
+     "result": "성공"
+    },
+    "sweeteners": {
+     "expected": [
+      "에리스리톨",
+      "수크랄로스",
+      "아스파탐",
+      "스테비아",
+      "아세설팜"
+     ],
+     "got": [
+      "에리스리톨",
+      "스테비아",
+      "아스파탐",
+      "수크랄로스"
+     ],
+     "result": "부분"
+    },
+    "allergens": {
+     "expected": [
+      "우유",
+      "대두",
+      "밀",
+      "땅콩",
+      "아몬드"
+     ],
+     "got": [
+      "땅콩",
+      "아몬드",
+      "우유",
+      "대두",
+      "밀"
+     ],
+     "result": "성공"
+    }
+   },
+   "counts": {
+    "성공": 6,
+    "미검출": 1,
+    "부분": 1
+   }
+  },
+  {
+   "slug": "blank",
+   "file": "s10-blank-noise.png",
+   "title": "(빈 배경)",
+   "condition": "글자 없는 빈 배경 + 노이즈 — 지어낸 값 0 검증",
+   "ms": 11367,
+   "pageConfidence": 19,
+   "rawText": "TEP ove ui bre MRT AS 1, 6 RP TIN Pall PY TEL SER Phd 한\nEN a Tg Bee aah Er G47 cis\n포구 날리 a 14 4 A * ptt 3 RR pp ad\nLA Bae WX Lodi Terr AS 고가 중 RE a At is\nHse Beet\n¥, STA Tey ph e 로 2 5s FAAS ry\nor PSR a Be a Re et\n~. ERP fe Ba\n\"0 다 고 수풀 5 았 on} ZA SPEARS 3 to\ni sh Eres A El otha\nAY 만 어 에 사분 BIE Lo EDA el\nA afi HO BEER at REN G3 LEA SRG a RA)\nRN 세마 Sie\n3 fA Le NOR Tn 2 Te ) SH 아기 2 7 7\n22 재가 SR hr SRL UES te a AB or pagent iy 2\nFe Par Rg A “te Be er SS Re\nSUR SR ma 아아\nER RB\nVo be PARE et ka KVL Jorn 260 900\nRE Md GV REN eS PREM RRA EK 1\nERY JOE Sete, AE re WA Ses A ES Cy\nPats CG eel\nOn dep Tia SPARC SFE LAN\n2 is CE Lat Sey PAS an SN i\nFRI 우 자 딩 050 £8 es RoR rales a\nep pA 5 개호 3 Es Fey EOS i (96\nSEAR RR\nLd Re CR I BL A\nEa a 헤더 gat i . Rac oY 사 Fg EATS cart?\nHg rTP HR RL BRS AEP ERE 한\nTS Sa RE Sd SI De Sy IR Se TARR Eg\nAIR ATE RI er SN 3 Rt he I 사스\naa se SEER SE Se oS\noR Ses au SSNS EAE 안 0\nAh 55 OR as Se 더 2 ST Fle:\nRr Core pa Hr 00980 Be SrA\nRe A SOT Gre aT\nFTP Eee add SPER IN ho 3\nBYE RE ECR FRI\nARATE WE ER REO SE\nAREA ER I UR\n",
+   "lineCount": 41,
+   "parsed": {
+    "productName": null,
+    "ingredients": null,
+    "kcal": null,
+    "sugar": null,
+    "sodium": null,
+    "origin": null,
+    "sweeteners": [],
+    "allergens": [],
+    "cautions": [],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "",
+     "found": false,
+     "confidence": 30,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "제품명",
+    "원재료명",
+    "열량",
+    "당류",
+    "나트륨",
+    "원산지",
+    "감미료",
+    "주의 성분"
+   ],
+   "repairedFields": [],
+   "expected": {
+    "productName": null,
+    "kcal": null,
+    "sugar": null,
+    "sodium": null,
+    "origin": null,
+    "sweeteners": [],
+    "allergens": []
+   },
+   "evaluation": {
+    "productName": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "ingredients": {
+     "expected": [],
+     "got": null,
+     "result": "해당없음"
+    },
+    "kcal": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "sugar": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "sodium": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "origin": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "sweeteners": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    },
+    "allergens": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    }
+   },
+   "counts": {
+    "해당없음": 8
+   }
+  },
+  {
+   "slug": "combo",
+   "file": "s11-combo-perspective-shadow-blur.png",
+   "title": "허니버터 아몬드",
+   "condition": "복합 — 원근(약 6°)+오른쪽 손그림자+약블러+저조도 노이즈",
+   "ms": 1289,
+   "pageConfidence": 58,
+   "rawText": "허 니 버터 아몬드 개\n: 200g FE\n열량 320 keal 는\n도\n나 트 롬 210 mg 11%\n당류 7 용 7%6 0\n: 1\n원 재 료 명 - 아 온 드 (미국산), 버터, 골 , 소 긍 _\n른\n원산지: 미국산 _ ㅡ\n주 의 사 항 - 우유, 아몬드 함유 FE\n룬\n: La\nEF\nFE\nㅣ | \"Ssaam yeye. FE\nWR HERS 00g a\neg TR i\n",
+   "lineCount": 18,
+   "parsed": {
+    "productName": "허니 버터 아몬드 개",
+    "ingredients": "- 아온드 (미국산), 버터, 골 , 소긍 _ 른",
+    "kcal": 320,
+    "sugar": 7,
+    "sodium": 210,
+    "origin": "미국산",
+    "sweeteners": [],
+    "allergens": [
+     "아몬드",
+     "우유"
+    ],
+    "cautions": [
+     "주의사항 - 우유, 아몬드함유 FE"
+    ],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "허니 버터 아몬드 개",
+     "found": true,
+     "confidence": 84,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "- 아온드 (미국산), 버터, 골 , 소긍 _ 른",
+     "found": true,
+     "confidence": 73,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "320",
+     "found": true,
+     "confidence": 52,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "7",
+     "found": true,
+     "confidence": 48,
+     "repaired": true,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "210",
+     "found": true,
+     "confidence": 85,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "미국산",
+     "found": true,
+     "confidence": 62,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "아몬드, 우유",
+     "found": true,
+     "confidence": 84,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "감미료"
+   ],
+   "repairedFields": [
+    "당류"
+   ],
+   "expected": {
+    "productName": "허니버터 아몬드",
+    "kcal": 320,
+    "sugar": 7,
+    "sodium": 210,
+    "origin": "미국산",
+    "sweeteners": [],
+    "allergens": [
+     "우유",
+     "아몬드"
+    ],
+    "ingredientKeywords": [
+     "아몬드",
+     "버터",
+     "꿀"
+    ]
+   },
+   "evaluation": {
+    "productName": {
+     "expected": "허니버터 아몬드",
+     "got": "허니 버터 아몬드 개",
+     "result": "부분"
+    },
+    "ingredients": {
+     "expected": [
+      "아몬드",
+      "버터",
+      "꿀"
+     ],
+     "got": "- 아온드 (미국산), 버터, 골 , 소긍 _ 른",
+     "result": "부분"
+    },
+    "kcal": {
+     "expected": 320,
+     "got": 320,
+     "result": "성공"
+    },
+    "sugar": {
+     "expected": 7,
+     "got": 7,
+     "result": "성공"
+    },
+    "sodium": {
+     "expected": 210,
+     "got": 210,
+     "result": "성공"
+    },
+    "origin": {
+     "expected": "미국산",
+     "got": "미국산",
+     "result": "성공"
+    },
+    "sweeteners": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    },
+    "allergens": {
+     "expected": [
+      "우유",
+      "아몬드"
+     ],
+     "got": [
+      "아몬드",
+      "우유"
+     ],
+     "result": "성공"
+    }
+   },
+   "counts": {
+    "부분": 2,
+    "성공": 5,
+    "해당없음": 1
+   }
+  },
+  {
+   "slug": "nonfood",
+   "file": "s12-nonfood-noise.png",
+   "title": "(비식품 가격표)",
+   "condition": "비식품 노이즈 — 가격표·바코드 숫자만 (지어낸 값 0 검증)",
+   "ms": 103,
+   "pageConfidence": 80,
+   "rawText": "SALE ()\n3,500\n20% OFF\n",
+   "lineCount": 3,
+   "parsed": {
+    "productName": null,
+    "ingredients": null,
+    "kcal": null,
+    "sugar": null,
+    "sodium": null,
+    "origin": null,
+    "sweeteners": [],
+    "allergens": [],
+    "cautions": [],
+    "serving": null
+   },
+   "fields": {
+    "productName": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "ingredients": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "kcal": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "kcal"
+    },
+    "sugar": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "g"
+    },
+    "sodium": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": "mg"
+    },
+    "origin": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "sweeteners": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    },
+    "allergens": {
+     "value": "",
+     "found": false,
+     "confidence": null,
+     "repaired": false,
+     "unit": null
+    }
+   },
+   "directInputNeeded": [
+    "제품명",
+    "원재료명",
+    "열량",
+    "당류",
+    "나트륨",
+    "원산지",
+    "감미료",
+    "주의 성분"
+   ],
+   "repairedFields": [],
+   "expected": {
+    "productName": null,
+    "kcal": null,
+    "sugar": null,
+    "sodium": null,
+    "origin": null,
+    "sweeteners": [],
+    "allergens": []
+   },
+   "evaluation": {
+    "productName": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "ingredients": {
+     "expected": [],
+     "got": null,
+     "result": "해당없음"
+    },
+    "kcal": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "sugar": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "sodium": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "origin": {
+     "expected": null,
+     "got": null,
+     "result": "해당없음"
+    },
+    "sweeteners": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    },
+    "allergens": {
+     "expected": [],
+     "got": [],
+     "result": "해당없음"
+    }
+   },
+   "counts": {
+    "해당없음": 8
+   }
+  }
+ ],
+ "summary": {
+  "images": 12,
+  "totalFieldChecks": 96,
+  "scoredChecks": 74,
+  "totals": {
+   "성공": 44,
+   "미검출": 18,
+   "부분": 10,
+   "오인식": 2,
+   "해당없음": 22
+  },
+  "byField": {
+   "productName": {
+    "성공": 8,
+    "미검출": 1,
+    "해당없음": 2,
+    "부분": 1
+   },
+   "ingredients": {
+    "성공": 5,
+    "부분": 3,
+    "미검출": 2,
+    "해당없음": 2
+   },
+   "kcal": {
+    "성공": 6,
+    "오인식": 2,
+    "미검출": 2,
+    "해당없음": 2
+   },
+   "sugar": {
+    "미검출": 7,
+    "성공": 3,
+    "해당없음": 2
+   },
+   "sodium": {
+    "성공": 7,
+    "미검출": 3,
+    "해당없음": 2
+   },
+   "origin": {
+    "성공": 8,
+    "미검출": 2,
+    "해당없음": 2
+   },
+   "sweeteners": {
+    "성공": 3,
+    "부분": 3,
+    "미검출": 1,
+    "해당없음": 5
+   },
+   "allergens": {
+    "성공": 4,
+    "해당없음": 5,
+    "부분": 3
+   }
+  },
+  "fabricatedValues": 0,
+  "목표기준": "같은 필드의 정답과 비교: 성공=정확 일치, 부분=일부만/포함, 오인식=다른 값, 미검출=비움(직접 입력 필요), 지어냄=정답이 없는데 값이 나옴"
+ }
+}

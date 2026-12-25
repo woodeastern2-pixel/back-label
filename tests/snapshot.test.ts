@@ -207,8 +207,8 @@ test('공개 공식 DB — 키리스 4종 전수 대조의 정직한 기록', ()
   assert.equal(snapshot.mfds.keyMode, 'keyless');
   assert.equal(snapshot.mfds.status, 'ok');
   assert.equal(snapshot.mfds.products, 1413);
-  assert.equal(snapshot.mfds.matched.nutrition, 203);
-  assert.equal(snapshot.mfds.matched.origin, 27);
+  assert.equal(snapshot.mfds.matched.nutrition, 253);
+  assert.equal(snapshot.mfds.matched.origin, 38);
   assert.equal(snapshot.mfds.matched.cert, 3);
   assert.equal(snapshot.mfds.matched.recall, 0);
   assert.equal(snapshot.mfds.matched.blocked, 0);
@@ -221,8 +221,8 @@ test('공개 공식 DB — 키리스 4종 전수 대조의 정직한 기록', ()
   assert.equal(snapshot.mfds.coverageNote.includes('제품 1413개'), true);
   const exact = snapshot.products.filter((p) => p.mfds.nutrition?.match === 'exact').length;
   const contains = snapshot.products.filter((p) => p.mfds.nutrition?.match === 'contains').length;
-  assert.equal(exact, 166);
-  assert.equal(contains, 37);
+  assert.equal(exact, 207);
+  assert.equal(contains, 46);
   assert.equal(exact + contains, snapshot.mfds.matched.nutrition);
   for (const p of snapshot.products) {
     assert.ok(Array.isArray(p.mfds.recall) && Array.isArray(p.mfds.cert) && Array.isArray(p.mfds.blocked), p.slug);
