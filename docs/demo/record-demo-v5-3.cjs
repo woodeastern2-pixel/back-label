@@ -119,8 +119,7 @@ async function ensureServer() {
     /* 5) 매대 제품 클릭 → 명세 패널 ‘✓ 식약처 DB 확인됨’ + 식약처 DB 영양성분 */
     await page.locator('[data-testid="shelf-item-몬스터-에너지-울트라"]').click();
     await page.waitForSelector('[data-testid="spec-panel"]', { timeout: 10000 });
-    await smooth((await page.evaluate(() => window.scrollY)) + 240, 600);
-    await wait(800);
+    await wait(900); // 패널이 열린 자리(매대 상단 76px)에서 렌즈+명세 패널이 한 화면에 보임 — 추가 스크롤 없음
     mark('05_명세 패널 식약처 DB 확인됨');
     await wait(3900);
     await page.locator('[data-testid="panel-close"]').click();

@@ -1,7 +1,8 @@
 # 뒷면 스티커 — AI 추천 간식, 뒷면 먼저 보세요
 
 > **GenRank.com 개발·영상 공모전 2027 · 개발 트랙 신작 MVP** (한정환)
-> Next.js 16 (App Router · SSG) · TypeScript · React 19 · 외부 UI 라이브러리 0 · 로그인 없음
+> Next.js 16 (App Router · Amplify Gen3 서버리스 렌더) · TypeScript · React 19 · 외부 UI 라이브러리 0 · 로그인 없음
+> **라이브 <https://back-label.amplify.app>** · **GitHub <https://github.com/woodeastern2-pixel/back-label>**
 > 실데이터: GenRank.com API v2 **2026-12-20 측정** 응답 342개(질문 57 · 제품 엔티티 1,413 · AI 6곳) + 식약처 공개 공식 DB 350,238행 전수 대조 + 브라우저 안 무료 OCR(`/scan`)
 
 AI 6곳(Claude Haiku 5.5 · Gemini 3.5 Flash-Lite · GPT-6 Luna · Google AI Overviews · Naver AI Tab · Naver AI Briefing)에
@@ -83,6 +84,20 @@ v5.2에서는 `02-v5-2-hero-mobile.png`처럼 390×844에서 `실제 뒷면 (식
 - 폭별 스크린샷 24장: [`docs/screenshots-v5-3/widths/`](docs/screenshots-v5-3/widths/) (`home-360.png` … `scan-1440.png`).
 
 ---
+
+### 3. GitHub 푸시 · AWS Amplify(Gen3) 라이브 배포 — https://back-label.amplify.app
+
+- **GitHub**: <https://github.com/woodeastern2-pixel/back-label> (public · branch `main`). `data/public-raw/`(218MB)·`node_modules`·`.next`·`.env*`·시연 영상 원본(webm)은 커밋에서 제외(`.gitignore`). `/scan` OCR 필수 정적 자산 `public/tessdata`·`public/tesseract-core`·`public/tesseract` 은 포함.
+- **AWS Amplify Gen3**(us-east-1 · `easternwood-studio` 042070369452): `aws amplifygen3 create --yes` → `aws amplifygen3 deploy -e production`. 최종 **DeploymentID `t0xwq9d77k` — `✓ Deployment succeeded!` (26s) · `✓ https://back-label.amplify.app answers 200`**.
+- **Amplify 플랫폼 한도 때문에 바꾼 것 (v5.3.1)** — 처음 3번은 배포가 거절됐고, 원인은 모두 Amplify Gen3 Edge 규칙 한도였습니다(코드·내용·URL 은 그대로).
+  1. 1,413 제품 + 57 질문을 정적으로 미리 그리면 라우트 설정이 **4,515라우트 ≈ 1,039,410바이트** — 한도 **409,600바이트** 초과 → `Deployment failed` (`OUTPUT_DIRECTORY_NOT_FOUND`).
+  2. 정적 사전 렌더를 208제품로 줄여 305,881바이트로 통과했으나, **Edge 가 한글 URI 라우팅 규칙 220개를 거절** (`Routing rules contain 220 rule(s) the edge would not serve` — 한글 slug `targetUri`).
+  3. 제품 페이지 1,413개를 전부 **주문형(서버리스) 렌더**로 바꾸자(218라우트 · 77,916바이트 · 비ASCII 0) 정적 질문 57개가 만든 **2,262~4,004자짜리 정규식 묶음 4개**가 거절 → 질문 페이지 57개도 주문형 렌더로.
+  4. 최종: **정적 11/11** (`/`, `/scan`, `/facts`, `/p`, `/basket`, `robots`, `sitemap`, `opengraph-image`, `icon`, 404/500) + 제품 1,413·질문 57은 **첫 요청 때 서버리스에서 렌더**(`dynamicParams = true`). 빌드 스냅샷(`data/snapshot.json` import)에서 그리므로 **같은 URL·같은 HTML·같은 수치**입니다. 매니페스트 **12,903바이트 · 44라우트 · 최장 규칙 613자 · compute 번들 75MB(<250MB)**.
+  - `next.config.ts` `outputFileTracingIncludes` 도 `./assets/fonts/**/*` 만 남겨 `data/public-raw` 218MB 가 서버리스 번들에 들어가지 않게 했습니다(compute 504MB → 75MB).
+- **라이브 실측** — `BASE=https://back-label.amplify.app node scripts/verify-v5.mjs` → **통과 540 · 실패 0** (로컬 `next start` 와 같은 검사 전수). 그래서 [`docs/screenshots-v5-3/`](docs/screenshots-v5-3/) 의 `01~10`·`widths/` 24장은 **라이브 화면 캡처**입니다(로그 머리말 `BASE https://back-label.amplify.app`).
+  - 라이브 `HTTP 200`: `/` · `/scan` · `/facts` · `/p` · `/basket` · `/p/불닭볶음면` · `/p/빠삐코` · `/p/켈로그` · `/q/food-frozen-best-general` · `/api/og?type=product&slug=빠삐코` · `/tessdata/kor.traineddata.gz` · `/tesseract-core/tesseract-core-simd-lstm.wasm.js` · `/scan-samples/label-clean.png` · `/scan-index.json` · `/sitemap.xml` · `/robots.txt` · `/p/없는제품xyz` → 404. 응답 0.15~2.2초(첫 요청 콜드 스타트 포함).
+- **시연 영상 (라이브 화면 녹화)** — [`docs/demo/back-label-demo-v5-3.mp4`](docs/demo/back-label-demo-v5-3.mp4) · **78.57초** · 1280×720 · H.264 30fps · **4.26MB** · 자막 14장(ASS 번인). 흐름: 첫 화면 3초 반반 대비 → 돼지바 저당 전환 → 매대 `식약처 DB 확인됨 203` → 몬스터 클릭(명세 패널 ✓ 배지) → `/p/불닭볶음면` ④ 영양성분(AI 1봉지 530kcal vs 식약처 100g 379kcal) → `/scan` 샘플 라벨 OCR 판정 → 엔딩. 스크립트 `docs/demo/record-demo-v5-3.cjs` · `make-ass-v5-3.py` · `marks-v5-3.json` · `captions-v5-3.ass`.
 
 ## v5.2 — 3초 직관 히어로 + ‘AI가 한 말 vs 실제 뒷면’ 반반 대비 카드 (2026-12-25)
 
@@ -389,9 +404,9 @@ python3 scripts/compose-v5-2-compare.py  # 00-v5-1-vs-v5-2-hero.png (이력: com
 |---|---|
 | `/` | **포스터 히어로 + ‘AI가 한 말 vs 실제 뒷면’ 반반 대비 카드 1장(v5.2) + 매대** — 딥 포레스트 그린 색면, `AI 추천 간식, 뒷면 먼저 보세요.`, 일상 언어 부제목 2줄 + `① AI 추천 확인 → ② 식약처 DB 대조 → ③ 뒷면 찍어 체크` 한 줄 흐름, 유채 CTA `간식 뒷면 찍어 확인하기`, 4제품 전환 카드(빠삐코 · 구구콘 · 돼지바 저당 · 라라스윗 저당 멜론바 — 실제 질문·GenRank 원문·측정일·모델명·인용구·빠진 항목 로즈 태그/말한 항목 에메랄드 태그 ↔ 식약처 100ml 기준 당류·열량·나트륨 큰 숫자·`수입 아님(국내 제조) · 회수 0건`, 카드 하단 `내 간식도 뒷면 찍어 보기 →` / `전체 뒷면 상세 →`). 아래 `1,413개 제품 검색 & 묶음 필터`: **첫 탭 `식약처 DB 확인됨 203`(v5.3 기본 — 매칭 완료 203개 · ✓ 씰)** + 7개 탭(`추천 10`/`아이 먹거리 173`/`제로·저당 294`/`수입 과자 39`/`단백질·건강 261`/`커피·차 252`/`편의점 간식 422`) · 즉시 검색(확인 제품 먼저 정렬) · 3단 오크 선반(12개/페이지) · 제품 클릭 → 포커스 X-Ray 렌즈 + 명세 패널(모바일 바텀시트, `식약처 DB 확인됨`/`식약처 DB 미등록` 배지) · `?p=제품slug` 딥링크 |
 | `/scan` | **뒷면 라벨 촬영 → 판정 먼저** — 카메라(`capture="environment"`)·파일·샘플 2종 → 브라우저 안 Tesseract.js(kor+eng) OCR → **한눈에 보는 판정 카드**(요약 제목, 열량·당류·나트륨·원산지, ① 원재료명 ② 첨가물·감미료 ③ 알레르기·주의 ⑤ 식약처 공개 DB 대조) → `인식 결과 고치기`(접힌 8칸 폼, 수정 즉시 재계산) → 스냅샷 1,413제품 유사 검색·장바구니 → I0490·I0080·I2715 즉시 교차 조회. 서버 업로드 0건 · 외부 요청 0건 · API 키 0개 |
-| `/p/[slug]` | **부모 확인 순서 5단 + 렌즈 대조** — 제품명·AI 인용 히어로 → **실제 질문 + GenRank 원문 링크 + 측정일 + `AI 답변에 없는 정보` 요약** → ① 원재료명·주원료 → ② 식품첨가물·감미료 → ③ 알레르기 유발물질 19종·혼입 주의 → ④ 영양성분(식약처 DB 큰 숫자 `379kcal`·`5g`·`914mg` + AI 원문 + **`기준 안내 — AI: 1봉지 기준 / 식약처: 100g 기준`**) → ⑤ 원산지·회수(I0490)·해외직구 차단(I2715)·어린이 품질인증(I0080) → 밝은 민트 무대의 **X-Ray 렌즈**(AI 답변 vs 식약처 DB) → 이 제품을 말한 AI 답변 전체·GenRank 원문 링크. 1,413개 정적 생성 |
+| `/p/[slug]` | **부모 확인 순서 5단 + 렌즈 대조** — 제품명·AI 인용 히어로 → **실제 질문 + GenRank 원문 링크 + 측정일 + `AI 답변에 없는 정보` 요약** → ① 원재료명·주원료 → ② 식품첨가물·감미료 → ③ 알레르기 유발물질 19종·혼입 주의 → ④ 영양성분(식약처 DB 큰 숫자 `379kcal`·`5g`·`914mg` + AI 원문 + **`기준 안내 — AI: 1봉지 기준 / 식약처: 100g 기준`**) → ⑤ 원산지·회수(I0490)·해외직구 차단(I2715)·어린이 품질인증(I0080) → 밝은 민트 무대의 **X-Ray 렌즈**(AI 답변 vs 식약처 DB) → 이 제품을 말한 AI 답변 전체·GenRank 원문 링크. 1,413개 페이지(Amplify Gen3 제약으로 첫 요청 때 서버리스 렌더 — v5.3.1) |
 | `/facts` | 학부모 조사 출처 5단 + GenRank 실측 근거 → FACT A~G, 질문별 표, 감미료 언급 막대(6칸), ‘어떻게 셌나’ 규칙, 식약처 대조 표·매칭률, 한계·면책, 오류 5상태 안내, 질문 57개 목록 |
-| `/q/[slug]` | 질문별 원문·대조: AI 6곳 응답 전문(열량 노랑·당류 빨강·감미료 주황·원산지 초록 형광펜), 질문 통계, 이 질문에 나온 제품. 57개 정적 생성 |
+| `/q/[slug]` | 질문별 원문·대조: AI 6곳 응답 전문(열량 노랑·당류 빨강·감미료 주황·원산지 초록 형광펜), 질문 통계, 이 질문에 나온 제품. 57개 페이지(첫 요청 때 서버리스 렌더 — v5.3.1) |
 | `/p` | 전체 제품 1,413개 표 (묶음별 · AI 언급 · AI 답변에 없는 항목 · AI 답변 원문 수치 · 식약처 DB 일치) |
 | `/basket` | 내 장바구니(localStorage) 목록 · 빼기 · 비우기 · 전체 `.ics` 저장 |
 | `/api/og?type=product|question|facts` | 동적 og:image 1200×630 (한글 서브셋 폰트 `assets/fonts/NotoSansKR-og.ttf`) |
@@ -425,8 +440,8 @@ python3 scripts/compose-v5-2-compare.py  # 00-v5-1-vs-v5-2-hero.png (이력: com
 |---|---|
 | `npm run typecheck` | 통과 (`tsc --noEmit`, strict) |
 | `npm test` | **56/56 통과** — v5.2 52 + v5.3 4개 추가(확인 제품 203개 · DB 탭 203개 정렬 · 묶음·검색 확인 제품 먼저 · 추천 10 확인 5/미등록 5) |
-| `npm run build` | 통과 — 정적 페이지 **1,481/1,481** (제품 1,413 + 질문 57 + 정적 11) |
-| `node scripts/verify-v5.mjs` | **540검사 통과 · 실패 0** · 6개 폭 × 4페이지: 가로 넘침 0 · 13px 미만 0 · 잘림 0 · 겹침 0 · 콘솔/요청 오류 0 · 외부 요청 0 · 각설탕 0 · 말하지 않음 0 · 실험실 영문 0 · 히어로 최대 활자 1280=66.6px / 390=36px · 히어로 유채 50.9~73.7% · 부제목 2줄 · 3단계 한 줄 · **1280×800 카드 한 화면(458px)** · **390×844 첫 화면 숫자 3개(당류 663·열량 693·나트륨 723·하단 841)** · 반반 대비 · 대표 4제품 전환 · **매대 `식약처 DB 확인됨 203` 기본 탭·✓ 씰 12개·정렬·검색·명세 패널 배지·sticky 페이저** + `/p/[slug]` 문구 + 상태 안내 점검 |
+| `npm run build` | 통과 — 정적 페이지 **11/11** + 제품 1,413·질문 57 페이지는 주문형(서버리스) 렌더. v5.3.0 에서는 정적 1,481/1,481 이었으나 Amplify Gen3 Edge 라우팅 규칙 한도(409,600바이트·한글 URI 거절·규칙 길이) 때문에 v5.3.1 에서 사전 렌더를 해제(같은 URL·같은 내용) |
+| `node scripts/verify-v5.mjs` | **540검사 통과 · 실패 0** (로컬 · **라이브 `BASE=https://back-label.amplify.app` 동일 통과** · 라이브 로그 `docs/screenshots-v5-3/v5-3-verify-log.txt` 머리말 `BASE https://back-label.amplify.app`) · 6개 폭 × 4페이지: 가로 넘침 0 · 13px 미만 0 · 잘림 0 · 겹침 0 · 콘솔/요청 오류 0 · 외부 요청 0 · 각설탕 0 · 말하지 않음 0 · 실험실 영문 0 · 히어로 최대 활자 1280=66.6px / 390=36px · 히어로 유채 50.9~73.7% · 부제목 2줄 · 3단계 한 줄 · **1280×800 카드 한 화면(458px)** · **390×844 첫 화면 숫자 3개(당류 663·열량 693·나트륨 723·하단 841)** · 반반 대비 · 대표 4제품 전환 · **매대 `식약처 DB 확인됨 203` 기본 탭·✓ 씰 12개·정렬·검색·명세 패널 배지·sticky 페이저** + `/p/[slug]` 문구 + 상태 안내 점검 |
 | 이력 (v5.1) | `npm test` 46/46 · `verify-v5.mjs` 349검사 · 카드 한 화면 572px · [`docs/screenshots-v5-1/v5-1-verify-log.txt`](docs/screenshots-v5-1/v5-1-verify-log.txt) |
 | `/scan` OCR | `label-clean.png` — 제품명 하루 단백 초코 쉐이크 · 열량 125 · 당류 8(g→8 보정 확인 필요) · 나트륨 180 · 원산지 미국산 · 감미료 아스파탐·수크랄로스 · 주의 우유·대두 · 원재료명 줄 추출 · **③ 근거 줄 `식물성크림, 수크랄로스, 아스파탐` 복원**. 판정 카드가 먼저·폼은 접힘·수정 즉시 재계산(8→12g) 검증 |
 | 히어로 카드 전환 | 빠삐코 123~125kcal·17.69~20g·19mg / 구구콘 188~191kcal·11.88~12.12g·31~36mg / 돼지바 저당 214kcal·2.43g·100mg / 라라스윗 저당 멜론바 143kcal·4.29g·79mg — 카드 밖 넘침 0 · 1280×800 한 화면 유지 |
@@ -495,7 +510,10 @@ back-label/
 ### AWS Amplify 호환
 
 `amplify.jsonc`는 기존 `ai-chwijae-note`와 같은 Next.js Amplify 어댑터 설정입니다. `next.config.ts`의 `outputFileTracingIncludes`로 `data/**`, `assets/fonts/**`를 번들에 포함합니다.
-**v5.3에서 GitHub 공개 저장소(`woodeastern2-pixel/back-label`) 푸시 + AWS Amplify(Gen3 · `aws amplifygen3 create --yes` → `aws amplifygen3 deploy -e production`) 라이브 배포를 마쳤습니다 → <https://back-label.amplify.app>.** v5.1·v5.2 작업은 로컬 구현·검증까지만 했습니다.
+**v5.3에서 GitHub 공개 저장소(`woodeastern2-pixel/back-label`) 푸시 + AWS Amplify(Gen3 · `aws amplifygen3 create --yes` → `aws amplifygen3 deploy -e production`) 라이브 배포를 마쳤습니다 → <https://back-label.amplify.app>** (DeploymentID `t0xwq9d77k` · `✓ Deployment succeeded!`). v5.1·v5.2 작업은 로컬 구현·검증까지만 했습니다.
+
+- **Amplify Gen3 한도와 렌더 방식(v5.3.1)**: ① 라우트 설정 409,600바이트(1,481 정적 페이지 → 4,515라우트 ≈ 1.04MB 거절) ② Edge 가 한글 URI 라우팅 규칙 거절 ③ 라우팅 규칙 정규식 길이 한도(2,262~4,004자 묶음 4개 거절). → 제품 `/p/[slug]`·질문 `/q/[slug]` 는 `dynamicParams = true` 주문형(서버리스) 렌더, 정적은 11개 페이지. 매니페스트 12,903바이트·44라우트·최장 규칙 613자·compute 번들 75MB.
+- `next.config.ts` `outputFileTracingIncludes`) 는 `./assets/fonts/**/*` 만 — 예전 `./data/**/*` 는 `data/public-raw` 218MB 를 번들에 넣어 compute 번들 한도(250MB)를 넘겼습니다(`data/snapshot.json` 은 `import` 로 이미 번들).
 
 ---
 
@@ -511,4 +529,5 @@ back-label/
 8. **엔티티 표기.** 제품 엔티티에는 브랜드명과 제품명이 섞여 있으며, 인용은 제품 이름이 원문에 실제로 나온 문장만 사용했습니다.
 9. **사이트 주소.** `NEXT_PUBLIC_SITE_URL` 기본값은 `https://back-label.amplify.app`(v5.3 라이브)입니다. 환경변수를 바꾸면 canonical·OG·sitemap·ICS URL이 모두 바뀝니다.
 10. **OCR은 완벽하지 않다.** Tesseract.js는 숫자 뒤 소문자 `g`를 `8`로 읽는 경우가 있습니다(`당류 8 g` → `당류 88`). 라벨 % 기준치와 맞을 때만 보정하고 **`OCR 보정 · 확인 필요`**로 표시하며, 맞지 않으면 **`직접 입력 필요`**로 둡니다. 인식값은 실제 포장 뒷면과 다를 수 있으니 직접 확인해야 합니다. 정확도 실측은 [`docs/screenshots-v3-5/ocr-accuracy-report.json`](docs/screenshots-v3-5/ocr-accuracy-report.json)(v3.5 시점)에 있습니다.
-11. **AI 단위 기준은 인용문에 적힌 표현에서만 읽는다.** `AI: 1봉지 기준 / 식약처: 100g 기준`의 AI 기준은 응답 문장에 실제로 적힌 `한 봉지에`, `40g 기준`, `355ml —` 같은 표현으로 판단한 값입니다. 인용문에 기준 표현이 없으면 `원문 표기 기준`으로 두고 봉지·개 기준을 추정하지 않습니다. 빠삐코·구구콘·돼지바 저당·라라스윗 저당 멜론바는 냉동식품이라 식약처 DB 기준량이 `100ml`입니다(README 본문의 `100g`은 불닭볶음면 등 일반 가공식품 예).
+11. **배포 렌더 방식.** AWS Amplify Gen3 Edge 규칙 한도 때문에 제품 1,413·질문 57 페이지는 빌드 때 HTML 을 미리 만들지 않고 첫 요청 때 서버리스에서 렌더합니다(데이터는 빌드 시점 스냅샷 import — 내용·URL 동일, 첫 요청만 콜드 스타트). 정적은 11개 페이지입니다.
+12. **AI 단위 기준은 인용문에 적힌 표현에서만 읽는다.** `AI: 1봉지 기준 / 식약처: 100g 기준`의 AI 기준은 응답 문장에 실제로 적힌 `한 봉지에`, `40g 기준`, `355ml —` 같은 표현으로 판단한 값입니다. 인용문에 기준 표현이 없으면 `원문 표기 기준`으로 두고 봉지·개 기준을 추정하지 않습니다. 빠삐코·구구콘·돼지바 저당·라라스윗 저당 멜론바는 냉동식품이라 식약처 DB 기준량이 `100ml`입니다(README 본문의 `100g`은 불닭볶음면 등 일반 가공식품 예).
