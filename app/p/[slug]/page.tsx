@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { FreshnessNote } from '@/components/FreshnessNote';
+import { LiveAnswers } from '@/components/LiveAnswers';
+import { QuestionSource } from '@/components/QuestionSource';
+import { SaveProduct } from '@/components/SaveProduct';
 import { XRayStage } from '@/components/XRayStage';
 import { getProduct, snapshot, toShelfProduct } from '@/lib/snapshot';
-import { decodeSlugParam, genrankQuestionUrl, productPath, questionPath } from '@/lib/slug';
-import { SAFETY_NOTICE } from '@/lib/site';
+import { decodeSlugParam, genrankQuestionUrl, productPath, questionPath, scanPath } from '@/lib/slug';
+import { SAFETY_NOTICE, SITE_URL } from '@/lib/site';
 import { dbNoteFrom, factLineFor, groupName, kindLabel } from '@/lib/aisle';
 import { nutritionBaseLine, nutritionSummaryText, recallHitLine, certHitLine, blockedHitLine } from '@/lib/publicDb';
 import {
@@ -79,9 +81,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const p = getProduct(decodeSlugParam(slug));
   if (!p) notFound();
   const shelf = toShelfProduct(p);
-  const today = new Date().toISOString().slice(0, 10);
   const mentionQuestions = [...new Set(p.mentions.map((m) => m.questionSlug))];
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://back-label.amplifyapp.com';
+  const base = SITE_URL;
   const fact = factLineFor(p.group, snapshot.facts[p.group].stats);
   const db = dbNoteFrom(snapshot.mfds);
   const totals = {
@@ -138,7 +139,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <Link href="/">뒷면 스티커</Link> / <Link href="/p">전체 제품</Link> / {p.name}
           </p>
           <p className="v5-pd-kicker">
-            제품 뒷면 · {groupName(p.group)} · {kindLabel(p)} · GenRank.com {snapshot.meta.measuredWeek} 측정 · AI {p.modelCount}곳 · 질문{' '}
+            {groupName(p.group)} · {kindLabel(p)} · AI {p.modelCount}곳 · 질문{' '}
             {p.questionCount}개
           </p>
           <h1 className="v5-pd-title">{p.name}</h1>
@@ -156,7 +157,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <span className="v5-pd-q-k">실제 질문</span>
             <b>“{questionText}”</b>
             <a href={genrankUrl} target="_blank" rel="noopener noreferrer" className="v5-pd-genrank" data-testid="product-genrank">
-              GenRank 원문 ↗
+              출처: GenRank.com · 원문 ↗
             </a>
             <em className="v5-pd-date">측정일 {genrankDate}</em>
           </p>
@@ -167,26 +168,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {mentionedText ? <em>AI가 말한 항목: {mentionedText}</em> : null}
           </p>
           <div className="v5-pd-actions">
-            <Link href="/scan" className="v5-cta">
-              이 제품 뒷면 라벨 찍어 확인하기
-            </Link>
-            <a href="#parent-order" className="v5-hero-link">
-              부모 확인 순서로 보기
-            </a>
+            <a href="#parent-order" className="v5-hero-link">식약처 자료 확인 ↓</a>
+            <Link href={scanPath(p.slug)} className="v5-cta" data-testid="product-scan">이 제품 뒷면 찍기</Link>
+            <SaveProduct slug={p.slug} name={p.name} />
           </div>
           <ul className="v5-pd-tags">
             <li className={nut ? 'is-db-on' : 'is-db-off'} data-testid="product-db-badge">
               {nut ? '식약처 DB 확인됨' : '식약처 DB 미등록'}
             </li>
-            <li>부모 확인 순서 5단</li>
-            <li>AI 답변 원문 vs 식약처 공식 DB</li>
-            <li>미기재는 미기재로 — 수치를 지어내지 않음</li>
-            <li>AI {p.modelCount}곳 · 언급 {p.mentionCount}회</li>
+            <li>기준 자료 {genrankDate} · AI 언급 {p.mentionCount}회</li>
           </ul>
         </div>
       </header>
 
       <div className="v5-wrap">
+        {quoteSlug ? <LiveAnswers questionSlug={quoteSlug} productSlug={p.slug} /> : null}
+
         {/* ============ 부모 확인 순서 5단 ============ */}
         <section id="parent-order" className="v5-pd-order" data-testid="parent-order" aria-labelledby="v5-order-title">
           <h2 className="v5-section-title" id="v5-order-title">
@@ -381,6 +378,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </p>
             </li>
           </ol>
+          <div className="product-next">
+            <b>포장의 제품명과 제조사까지 확인하셨나요?</b>
+            <Link href={scanPath(p.slug)}>뒷면 찍기 →</Link>
+            <SaveProduct slug={p.slug} name={p.name} />
+          </div>
         </section>
 
         {/* ============ 렌즈로 대조해 보기 ============ */}
@@ -419,6 +421,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   <span className="q">
                     <Link href={questionPath(m.questionSlug)}>{m.questionText}</Link>
                   </span>
+                  <QuestionSource slug={m.questionSlug} label={m.questionText} />
                   {m.rank !== null ? <span className="chip">추천 {m.rank}위</span> : null}
                 </div>
                 {m.quote ? (
@@ -470,12 +473,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </section>
 
         <div className="v5-pd-meta-box">
-          <FreshnessNote latestWeek={snapshot.meta.measuredWeek} now={today} variant="line" />
           <p className="safety-line">
             <b>꼭 읽어 주세요.</b> {SAFETY_NOTICE} {db.note}
           </p>
           <p className="safety-line">
-            GenRank 원문:{' '}
+            출처: GenRank.com ·{' '}
             <a href={genrankUrl} target="_blank" rel="noopener noreferrer" data-testid="product-genrank-foot">
               ‘{questionText}’ 질문 원문 보기 ↗
             </a>{' '}

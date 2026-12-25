@@ -3,25 +3,26 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { clearBasket, readBasket, removeBasketItem, type BasketItem } from '@/lib/basket';
-import { buildIcs, downloadText } from '@/lib/ics';
-import { productPath } from '@/lib/slug';
+import { buildIcs, downloadText, nextReminderDay } from '@/lib/ics';
+import { productPath, scanPath } from '@/lib/slug';
+import { QuestionSource } from './QuestionSource';
 
 export interface CatalogEntry {
   slug: string;
   name: string;
   group: string;
+  questionSlug: string;
   line: string;
 }
 
 interface Props {
   catalog: Record<string, CatalogEntry>;
-  nextWeek: string;
   week: string;
   siteUrl: string;
 }
 
 /** 장바구니 — localStorage에만 저장 (계정 없음). 읽기 실패 시 [다시 시도] 안내. */
-export function BasketView({ catalog, nextWeek, week, siteUrl }: Props) {
+export function BasketView({ catalog, week, siteUrl }: Props) {
   const [items, setItems] = useState<BasketItem[] | null>(null);
   const [readError, setReadError] = useState(false);
   const [status, setStatus] = useState<string>('');
@@ -60,6 +61,7 @@ export function BasketView({ catalog, nextWeek, week, siteUrl }: Props) {
 
   const saveAllIcs = () => {
     try {
+      const nextWeek = nextReminderDay();
       const names = (items ?? []).map((x) => catalog[x.slug]?.name ?? x.name);
       const ics = buildIcs({ names, url: `${siteUrl}/basket`, nextDate: nextWeek });
       downloadText(`뒷면스티커-다음측정-${nextWeek}.ics`, ics);
@@ -89,7 +91,7 @@ export function BasketView({ catalog, nextWeek, week, siteUrl }: Props) {
     return (
       <div className="empty-box" data-testid="basket-empty">
         <h2>장바구니가 비어 있어요</h2>
-        <p>첫 화면에서 제품을 뒤집어 보고 ‘장바구니에 담기’를 누르면 여기에 모입니다. 이 브라우저에만 저장됩니다.</p>
+        <p>제품을 고르고 ‘장바구니에 담기’를 누르면 여기에 모입니다. 이 브라우저에만 저장됩니다.</p>
         <Link href="/" className="btn btn--dark">
           뒷면 스티커 보러 가기
         </Link>
@@ -120,6 +122,12 @@ export function BasketView({ catalog, nextWeek, week, siteUrl }: Props) {
                   {entry?.name ?? it.name}
                 </Link>
                 <div className="b-sub">{entry ? entry.line : `GenRank.com ${week} 측정 · 이 스냅샷에 없는 제품`}</div>
+                {entry ? (
+                  <div className="basket-next">
+                    <Link href={scanPath(entry.slug)}>뒷면 찍기</Link>
+                    <QuestionSource slug={entry.questionSlug} label={entry.name} />
+                  </div>
+                ) : null}
               </div>
               <button type="button" className="rm" onClick={() => remove(it.slug)} aria-label={`${entry?.name ?? it.name} 빼기`}>
                 빼기

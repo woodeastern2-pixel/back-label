@@ -1,14 +1,7 @@
 #!/usr/bin/env node
-/**
- * 「뒷면 스티커」 v5.3 — v5.2 히어로 유지 + 모바일 첫 화면(390×844)에 실제 뒷면 숫자까지 + 전체 매대 ‘식약처 DB 확인됨’ 기본 탭·배지·정렬.
- * 6개 폭(360/390/430/768/1280/1440) 전수 검증 · 1280×800 히어로 카드 한 화면 · 390×844 첫 화면 숫자 3개 · 반반 대비 · 대표 4제품 전환 · 매대 DB 확인됨 탭/배지/정렬 · /scan · 상태 안내.
- *
- *   PATH=/workspace/.cache/node-v24.24.0-linux-x64/bin:$PATH \
- *   LD_LIBRARY_PATH=/workspace/.cache/pw-libs/usr/lib/x86_64-linux-gnu \
- *   node scripts/verify-v5.mjs
- *
- * 사전: npm run build
- * 산출물: docs/screenshots-v5-3/ (01~09, widths/, v5-3-verify-log.txt)
+/** v5 회귀 검증. npm run build 후 node scripts/verify-v5.mjs
+ * BASE 지정 시 로컬 서버를 띄우지 않는다. CHROME으로 브라우저 경로 지정 가능.
+ * v6 변경점은 선택 제품의 촬영 링크와 검색 문구. 과거 증빙 파일을 덮어쓰지 않는다.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,13 +9,13 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
-const require = createRequire('/workspace/.cache/pw/');
+const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const sharp = require(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'node_modules', 'sharp'));
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(__dirname, '..');
-const OUT = path.join(PROJECT, 'docs', 'screenshots-v5-3');
+const OUT = process.env.VERIFY_OUT || path.join(PROJECT, '.cache', 'verification');
 const WIDTHS_DIR = path.join(OUT, 'widths');
 const LOG_OUT = path.join(OUT, 'v5-3-verify-log.txt');
 fs.mkdirSync(WIDTHS_DIR, { recursive: true });
@@ -35,7 +28,7 @@ const DB_VERIFIED = SNAP.products.filter((p) => p.mfds?.nutrition?.match).length
 const DB_UNMATCHED = SNAP.products.length - DB_VERIFIED;
 const DB_TAB = `식약처 DB 확인됨 ${DB_VERIFIED}`;
 const DB_UNMATCHED_COMMA = DB_UNMATCHED.toLocaleString('en-US');
-const EXEC = process.env.CHROME ?? '/workspace/.cache/pw-browsers/chromium_headless_shell-1187/chrome-linux/headless_shell';
+const EXEC = process.env.CHROME || undefined;
 
 const WIDTHS = [
   { w: 360, h: 800, mobile: true },
@@ -75,7 +68,7 @@ let server = null;
 async function startServer() {
   const nodeDir = path.dirname(process.execPath);
   const env = { ...process.env, PATH: `${nodeDir}:${process.env.PATH ?? ''}` };
-  server = spawn('npx', ['next', 'start', '-p', String(PORT)], { cwd: PROJECT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  server = spawn('npx', ['next', 'start', '--hostname', '127.0.0.1', '-p', String(PORT)], { cwd: PROJECT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', () => {});
   server.stderr.on('data', (d) => process.stderr.write(d));
   const deadline = Date.now() + 40000;
@@ -491,7 +484,7 @@ let product1280 = null;
 let chromaByWidth = {};
 
 try {
-  await startServer();
+  if (!process.env.BASE) await startServer();
   log(`# 「뒷면 스티커」 v5.3 검증 로그 — ${new Date().toISOString()} · BASE ${BASE}`);
   log('');
 
@@ -613,7 +606,7 @@ try {
         check(`히어로 실제 뒷면 숫자 — 당류 17.69~20g · 열량 123~125kcal · 나트륨 19mg (${vp.w}px)`, hc.sugar === '17.69~20g' && hc.kcal === '123~125kcal' && hc.sodium === '19mg', `${hc.sugar} / ${hc.kcal} / ${hc.sodium}`);
         check(`히어로 실제 뒷면 하단 한 줄 — 수입 아님(국내 제조) · 회수 0건 (${vp.w}px)`, hc.dbSafety === '수입 아님(국내 제조) · 회수 0건', hc.dbSafety);
         check(`히어로 원재료·알레르기 한 줄 (${vp.w}px)`, hc.note === '원재료·알레르기는 뒷면 사진으로 확인', hc.note);
-        check(`히어로 카드 하단 CTA — 내 간식도 뒷면 찍어 보기 → /scan (${vp.w}px)`, hc.cardCtaText === '내 간식도 뒷면 찍어 보기 →' && hc.cardCtaHref === '/scan', `${hc.cardCtaText} → ${hc.cardCtaHref}`);
+        check(`히어로 카드 하단 CTA — 이 제품 뒷면 찍기 → /scan (${vp.w}px)`, hc.cardCtaText === '이 제품 뒷면 찍기 →' && hc.cardCtaHref === `/scan?product=${encodeURIComponent(hc.slug)}`, `${hc.cardCtaText} → ${hc.cardCtaHref}`);
         check(`히어로 카드 보조 링크 — 전체 뒷면 상세 → /p/빠삐코 (${vp.w}px)`, hc.cardMoreText === '전체 뒷면 상세 →' && hc.cardMoreHref === `/p/${encodeURIComponent('빠삐코')}`, `${hc.cardMoreText} → ${hc.cardMoreHref}`);
         check(`히어로 카드 군더더기 제거 (${vp.w}px)`, !/회수 398건|품질인증 540건|직구차단|공개 DB에 없는 항목|AI 답변에 없는 정보/.test(hc.cardText), '전수 대조 문구·긴 안내 0');
         if (vp.w >= 768) {
@@ -623,13 +616,13 @@ try {
         if (vp.w <= 640) {
           check(`히어로 반반 대비 모바일 위/아래 스택 (${vp.w}px)`, hc.halvesStacked === true && hc.halvesSameRow === false, JSON.stringify(hc.halfWidths));
         }
-        check(`히어로 왼쪽 부제목 — 일상 언어 (${vp.w}px)`, cp.subText === '맛있다는 AI 말만 믿지 마세요. 당류·원산지·알레르기를 식약처 DB와 사진 한 장으로 바로 확인해요.', cp.subText);
+        check(`히어로 왼쪽 부제목 — 일상 언어 (${vp.w}px)`, cp.subText === 'AI가 놓친 영양 정보는 식약처에서, 알레르기 표시는 포장지에서 확인하세요.', cp.subText);
         check(`히어로 왼쪽 부제목 2줄 이내 (${vp.w}px)`, cp.subLines != null && cp.subLines <= 2, `lines=${cp.subLines} fs=${cp.subFont}px`);
         check(`히어로 3단계 흐름 3개 (${vp.w}px)`, cp.stepsCount === 3 && cp.steps[0] === '① AI 추천 확인' && cp.steps[1] === '② 식약처 DB 대조' && cp.steps[2] === '③ 뒷면 찍어 체크', cp.steps.join(' | '));
         check(`히어로 3단계 한 줄 (${vp.w}px)`, cp.stepsRows === 1, `rows=${cp.stepsRows}`);
         check(`히어로 기존 5개 알약·통계 문구 제거 (${vp.w}px)`, cp.oldFivePills === 0 && cp.oldFact === false, `pills=${cp.oldFivePills} fact=${cp.oldFact}`);
         check(`히어로 CTA '간식 뒷면 찍어 확인하기' → /scan (${vp.w}px)`, cp.ctaText === '간식 뒷면 찍어 확인하기' && cp.ctaHref === '/scan', `${cp.ctaText} → ${cp.ctaHref}`);
-        check(`히어로 보조 링크 '1,413개 제품 검색' → #shelf (${vp.w}px)`, cp.searchText.includes('1,413개 제품 검색') && cp.searchHref === '#shelf', `${cp.searchText} → ${cp.searchHref}`);
+        check(`히어로 보조 링크 '1,413개 매대 보기' → #shelf (${vp.w}px)`, cp.searchText.includes('1,413개 매대 보기') && cp.searchHref === '#shelf', `${cp.searchText} → ${cp.searchHref}`);
       }
       if (pg.key === 'home' && vp.w === 1280 && m.heroCard) {
         check('첫 화면 1280×800 — 히어로 카드 전체가 스크롤 없이 한 화면에 들어옴', m.heroCard.fitsViewport === true, `top=${m.heroCard.top} bottom=${m.heroCard.bottom} height=${m.heroCard.height}`);
@@ -791,7 +784,7 @@ try {
       check(`히어로 ${slug} — 측정일`, info.date.includes('2026-12-20'), info.date);
       check(`히어로 ${slug} — 식약처 기준 100ml 기준`, info.basis === '100ml 기준', info.basis);
       check(`히어로 ${slug} — 수입 아님(국내 제조) · 회수 0건`, info.dbSafety === '수입 아님(국내 제조) · 회수 0건', info.dbSafety);
-      check(`히어로 ${slug} — 카드 하단 CTA → /scan`, info.ctaText === '내 간식도 뒷면 찍어 보기 →' && info.ctaHref === '/scan', `${info.ctaText} → ${info.ctaHref}`);
+      check(`히어로 ${slug} — 카드 하단 CTA → /scan`, info.ctaText === '이 제품 뒷면 찍기 →' && info.ctaHref === `/scan?product=${encodeURIComponent(slug)}`, `${info.ctaText} → ${info.ctaHref}`);
       check(`히어로 ${slug} — 전체 뒷면 상세 → /p/${slug}`, info.moreText === '전체 뒷면 상세 →' && info.moreHref === `/p/${encodeURIComponent(slug)}`, `${info.moreText} → ${info.moreHref}`);
       check(`히어로 ${slug} — 군더더기 제거 (전수 대조 문구·긴 안내 0)`, !/회수 398건|품질인증 540건|직구차단|공개 DB에 없는 항목|AI 답변에 없는 정보/.test(info.cardText), '0');
       check(`히어로 카드(${slug}) 밖 넘침 0`, info.overflow === 0, `overflow=${info.overflow}`);

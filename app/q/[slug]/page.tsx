@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { FreshnessNote } from '@/components/FreshnessNote';
-import { getQuestion, questionMap, snapshot } from '@/lib/snapshot';
+import { LiveAnswers } from '@/components/LiveAnswers';
+import { getQuestion, snapshot } from '@/lib/snapshot';
 import { SWEETENER_NAMES } from '@/lib/detect';
 import { decodeSlugParam, genrankQuestionUrl, productPath } from '@/lib/slug';
 import type { Question } from '@/lib/types';
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `“${q.text}” — AI 6곳 답변 대조`,
     description: qDescription(q),
     alternates: { canonical: `/q/${encodeURIComponent(q.slug)}` },
-    openGraph: { title: `“${q.text}” · 뒷면 스티커`, description: qDescription(q), images: [{ url: og, width: 1200, height: 630, alt: q.text }] },
+    openGraph: { url: `/q/${encodeURIComponent(q.slug)}`, title: `“${q.text}” · 뒷면 스티커`, description: qDescription(q), images: [{ url: og, width: 1200, height: 630, alt: q.text }] },
     twitter: { card: 'summary_large_image', title: `“${q.text}” · 뒷면 스티커`, description: qDescription(q), images: [og] },
   };
 }
@@ -84,9 +84,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const q = getQuestion(decodeSlugParam(slug));
   if (!q) notFound();
-  const today = new Date().toISOString().slice(0, 10);
   const s = q.stats;
-  for (const ps of q.productSlugs) if (!questionMap.has(q.slug) && !ps) break;
 
   return (
     <div className="wrap v5-q">
@@ -97,15 +95,16 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
         </p>
         <h1 className="page-title">“{q.text}”</h1>
         <p className="page-lead">
-          GenRank.com {snapshot.meta.measuredWeek} 측정 · AI {q.answers.length}곳의 응답 원문 전문입니다. 노란 형광펜은 열량(kcal),
+          출처: GenRank.com · {snapshot.meta.measuredWeek} 측정 · AI {q.answers.length}곳의 응답 원문 전문입니다. 노란 형광펜은 열량(kcal),
           분홍 형광펜은 당류 g, 주황은 감미료, 초록은 ‘원산지’ — 아래 숫자는 이 원문에서 규칙으로 다시 센 값입니다.{' '}
           <a href={genrankQuestionUrl(q.slug)} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700, textDecoration: 'underline' }}>
             GenRank.com 원문 질문 페이지 ↗
           </a>
         </p>
-        <FreshnessNote latestWeek={snapshot.meta.measuredWeek} now={today} variant="line" />
       </header>
 
+      <LiveAnswers questionSlug={q.slug} />
+      <h2 className="section-title">기준 주 {q.weekStart} 응답 분석</h2>
       <div className="stat-strip" data-testid="q-stats">
         <span className="s">
           <b>{s.answers}</b>
@@ -202,7 +201,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
           if (!p) return null;
           return (
             <li key={ps}>
-              <Link href={productPath(ps)}>
+              <Link href={productPath(ps)} prefetch={false}>
                 {p.name}
                 <span className="m">{p.mentionCount}</span>
               </Link>

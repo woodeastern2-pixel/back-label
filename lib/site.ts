@@ -1,5 +1,5 @@
 /** 사이트 절대 주소와 공통 문구. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://back-label.amplifyapp.com').replace(/\/$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://back-label.amplify.app').replace(/\/$/, '');
 export const SITE_NAME = '뒷면 스티커';
 export const SITE_TAGLINE = 'AI 추천 간식, 뒷면 먼저 보세요';
 export const SITE_DESCRIPTION =

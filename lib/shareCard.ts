@@ -479,11 +479,11 @@ export async function renderShareCardPng(model: ShareCardModel): Promise<Blob> {
   ctx.fillStyle = FAINT;
   ctx.fillText(model.mfdsLine, M, fy + 4);
   ctx.font = `600 17px ${SANS}`;
-  ctx.fillText(`출처 GenRank.com · 측정 주 ${model.measuredWeek} · 뒷면 스티커`, M, H - 40);
+  ctx.fillText(`출처: GenRank.com · 측정 주 ${model.measuredWeek} · 뒷면 스티커`, M, H - 40);
   ctx.textAlign = 'right';
   ctx.font = `700 17px ${SANS}`;
   ctx.fillStyle = FAINT;
-  ctx.fillText('back-label.amplifyapp.com', W - M, H - 40);
+  ctx.fillText('back-label.amplify.app', W - M, H - 40);
   ctx.textAlign = 'left';
 
   return new Promise<Blob>((resolve, reject) => {

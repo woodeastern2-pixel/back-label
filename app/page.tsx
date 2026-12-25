@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { PosterHome } from '@/components/PosterHome';
 import { snapshot, toShelfProduct } from '@/lib/snapshot';
 import { SIGNATURES, dbNoteFrom, factLineFor, isDbVerified, type FactLine, type ShelfTabKey } from '@/lib/aisle';
-import { heroView, type HeroProductView, type SafetyTotals } from '@/lib/parentCheck';
+import type { SafetyTotals } from '@/lib/parentCheck';
+import report from '@/data/public-db-report.json';
 import type { GroupKey } from '@/lib/types';
+import './home-v6.css';
 
 export const metadata: Metadata = {
   title: { absolute: '뒷면 스티커 — AI 추천 간식, 뒷면 먼저 보세요' },
@@ -42,16 +44,14 @@ export default function HomePage() {
     cert: ep.I0080?.rowsFetched ?? 540,
     blocked: ep.I2715?.rowsFetched ?? 5479,
   };
-  const questionUrl = (slug: string | undefined | null) =>
-    (slug ? snapshot.questions.find((q) => q.slug === slug)?.genrankUrl ?? null : null);
-  const heroProducts: HeroProductView[] = HERO_SLUGS.map(({ slug, short }) => {
-    const p = products.find((x) => x.slug === slug);
-    if (!p) return null;
-    const qSlug = p.quote?.questionSlug ?? p.questions[0] ?? null;
-    return heroView(p, short, safetyTotals, questionUrl(qSlug));
-  }).filter((x): x is HeroProductView => Boolean(x));
-
-  const ks = snapshot.facts.kids.stats;
+  // 브라우저에는 원문 전체나 공공 DB의 후보명 대신 질문 링크와 구분에 필요한 코드만 전달한다.
+  const questions = Object.fromEntries(snapshot.questions.map(({ slug, text, genrankUrl }) => [slug, { text, genrankUrl }]));
+  const unmatched = new Set(products.filter((p) => !isDbVerified(p)).map((p) => p.slug));
+  const review: Record<string, 'short' | 'candidate'> = {};
+  for (const { slug, reason } of report.unmatched) {
+    if (!unmatched.has(slug) || reason === 'no-name-match') continue;
+    review[slug] = reason === 'too-short' ? 'short' : 'candidate';
+  }
 
   return (
     <PosterHome
@@ -65,16 +65,9 @@ export default function HomePage() {
         answers: snapshot.meta.totals.answers,
       }}
       dbNote={db.note}
-      heroProducts={heroProducts}
-      kidsFact={{
-        answers: ks.answers,
-        kcal: ks.kcalStated,
-        origin: ks.originStated,
-        sweetener: ks.sweetenerSpecific,
-        none: ks.sweetenerNone,
-        nonePct: ks.sweetenerNonePct,
-      }}
-      signatures={SIGNATURES.map((s) => s.slug)}
+      examples={HERO_SLUGS.filter(({ slug }) => products.some((p) => p.slug === slug))}
+      questions={questions}
+      review={review}
       safetyTotals={safetyTotals}
     />
   );

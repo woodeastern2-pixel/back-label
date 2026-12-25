@@ -7,6 +7,8 @@
  * 출력: docs/screenshots-ocr-stress/results.json
  */
 import fs from 'node:fs';
+import sharp from 'sharp';
+import { normalizeLabelPixels } from '../lib/labelContrast';
 import path from 'node:path';
 import { createWorker, OEM } from 'tesseract.js';
 import {
@@ -23,7 +25,8 @@ import {
 const PROJECT = process.cwd();
 const DIR = path.join(PROJECT, 'docs', 'screenshots-ocr-stress');
 const GT_PATH = path.join(DIR, 'ground-truth.json');
-const OUT = path.join(DIR, 'results.json');
+const enhance = process.argv.includes('--enhance');
+const OUT = path.join(DIR, enhance ? 'results-enhanced.json' : 'results.json');
 
 type Result = '성공' | '부분' | '오인식' | '미검출' | '지어냄' | '해당없음';
 
@@ -115,7 +118,15 @@ async function main() {
   for (const f of gt.fixtures) {
     const imgPath = path.join(DIR, f.file);
     const t0 = Date.now();
-    const res = await worker.recognize(imgPath, {}, { text: true, blocks: true });
+    let target: string | Buffer = imgPath;
+    if (enhance) {
+      const {data, info} = await sharp(imgPath).resize({ width: 1800, height: 1800, fit: 'inside', withoutEnlargement: true })
+        .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const {width, height} = info;
+      normalizeLabelPixels(new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), width, height);
+      target = await sharp(data, {raw: {width, height, channels: 4}}).png().toBuffer();
+    }
+    const res = await worker.recognize(target, {}, { text: true, blocks: true });
     const ms = Date.now() - t0;
     const text = String(res.data.text ?? '');
     const lines = linesFromBlocks(res.data.blocks as unknown);
@@ -186,6 +197,7 @@ async function main() {
   const totalChecks = Object.values(totals).reduce((a, b) => a + b, 0);
   const scored = totalChecks - (totals['해당없음'] ?? 0);
   const results = {
+    enhance,
     measuredAt: new Date().toISOString(),
     engine: 'tesseract.js 6.0.1 · eng+kor · OEM.LSTM_ONLY · public/tessdata (kor/eng 4.0.0) · Node(같은 wasm/traineddata)',
     pipeline: 'lib/ocr.ts parseNutritionLabel(text, linesFromBlocks(blocks), pageConfidence) → draftFromParsed → fieldStates',

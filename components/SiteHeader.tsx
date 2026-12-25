@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import '@/app/checks.css';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { BASKET_EVENT, readBasket } from '@/lib/basket';
@@ -53,6 +54,9 @@ export function SiteHeader() {
           <LogoMark />
           <span className="logo-text">뒷면 스티커</span>
         </Link>
+        <a className="site-source" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">
+          출처: GenRank.com
+        </a>
         <nav className="nav" aria-label="주 메뉴">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="nav-link" aria-current={pathname === n.href || pathname.startsWith(`${n.href}/`) ? 'page' : undefined} data-testid={n.testid}>
@@ -60,7 +64,7 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link href="/basket" className="nav-link" aria-current={pathname === '/basket' ? 'page' : undefined}>
-            내 장바구니
+            장바구니
             {count > 0 ? (
               <span className="nav-count" data-testid="basket-count">
                 {count}

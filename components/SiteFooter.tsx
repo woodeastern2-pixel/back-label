@@ -16,7 +16,7 @@ export function SiteFooter() {
           <Link href="/p">전체 제품 {t.products.toLocaleString()}개</Link>
           <Link href="/basket">내 장바구니</Link>
           <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">
-            GenRank.com
+            출처: GenRank.com
           </a>
         </div>
       </div>

@@ -1,0 +1,217 @@
+/* 촬영·제품·장바구니에서 실제 질문으로 돌아가는 공통 링크 */
+.site-header .site-source,
+.question-source {
+  color: var(--v5-green);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+.site-header .site-source {
+  margin-right: auto;
+  text-decoration: none;
+  border-left: 1px solid var(--v5-mint-2);
+  padding: 4px 0 4px 16px;
+}
+.site-header .site-source:hover,
+.question-source:hover {
+  text-decoration: underline;
+}
+@media (max-width: 820px) {
+  .site-header .site-source {
+    font-size: 13px;
+    padding: 3px 0;
+    border: 0;
+    margin: 0;
+  }
+  .site-header .nav {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 375px) {
+  .site-header .nav-link {
+    font-size: 13px;
+    padding-inline: 5px;
+    gap: 3px;
+  }
+}
+.spec-source, .product-next, .basket-next, .scan-checks, .scan-selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.spec-source {
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--v5-muted);
+}
+.v5-panel .pa-foot a {
+  color: var(--v5-green);
+  font-weight: 800;
+  font-size: 14px;
+}
+.v5-pd-inner, .v5-product .mention, .v5-facts .q-index li {
+  overflow-wrap: anywhere;
+}
+.v5-pd-actions .v5-hero-link {
+  color: #fff;
+  font-size: 16px;
+}
+.product-save {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.product-save button, .product-save a, .scan-checks button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.product-save button:hover, .product-save a:hover, .scan-checks button:hover {
+  background: var(--v5-mint);
+  color: var(--v5-green-deep);
+}
+.product-next, .scan-selection {
+  color: var(--v5-green-deep);
+  background: var(--v5-mint);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin: 16px 0 0;
+}
+.product-next b, .scan-selection b {
+  margin-right: auto;
+}
+.product-next > a, .basket-next a, .scan-checks a, .scan-selection a {
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+#questions, #parent-order, #scan-products, .v5-p-group, .v5-scan .v5-verdict {
+  scroll-margin-top: 92px;
+}
+.basket-next {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--v5-green);
+}
+.v5-basket .basket-item .b-main a.b-name,
+.v5-basket .basket-item .b-main .b-sub {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.v5-basket .basket-item {
+  align-items: flex-start;
+}
+.v5-scan .scan-selection { margin: 14px 0 0; }
+.v5-scan .scan-checks {
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 12px;
+  color: #fff;
+}
+.v5-scan .scan-checks > p { margin: 0; flex-basis: 100%; }
+.v5-scan .scan-checks > a { color: #f3d67b; }
+.v5-scan .sc-snap-actions {
+  gap: 10px 14px;
+}
+.v5-scan .sc-snap-actions .question-source {
+  font-size: 14px;
+}
+.v5-scan .sc-snap-head, .v5-scan .v5-verdict-sub { overflow-wrap: anywhere; }
+.v5-facts .fact-card .question-source,
+.v5-facts .q-index .question-source {
+  margin-left: 6px;
+  color: var(--v5-green);
+  font-size: 13px;
+  text-decoration: underline;
+}
+.v5-facts .q-index li > span:last-child { min-width: 0; }
+.v5-p-index .product-table td:first-child a {
+  display: inline-block;
+  margin: 3px 12px 3px 0;
+  overflow-wrap: anywhere;
+}
+.v5-p-index .product-table .question-source {
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .v5-product .v5-pd-actions { gap: 12px 16px; }
+  .v5-product .v5-pd-actions .v5-hero-link { font-size: 15px; }
+  .v5-product .v5-pd-actions .v5-cta { font-size: 16px; min-height: 46px; padding-inline: 16px; }
+  .v5-p-index .product-table, .v5-p-index .product-table tbody { display: block; width: 100%; min-width: 0; }
+  .v5-p-index .product-table thead {
+    display: block;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .v5-p-index .product-table tr {
+    display: block;
+    padding: 14px;
+    border-bottom: 1px solid var(--v5-line);
+  }
+  .v5-p-index .product-table td {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    border: 0;
+    padding: 3px 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .v5-p-index .product-table td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--v5-muted);
+    font-size: 13px;
+  }
+  .v5-p-index .product-table td:first-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .v5-p-index .product-table td:first-child a { font-weight: 800; }
+  .v5-p-index .product-table td:first-child .question-source { margin-right: 0; }
+}
+
+/* 320px에서도 숫자와 단위를 같은 칸에 유지하고, 긴 원산지와 단위는 줄바꿈한다. */
+.v5-scan .v5-vnum > b {
+  flex-wrap: wrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.v5-scan .scan-selection .sc-btn { flex: 0 0 auto; }
+@media (max-width: 480px) {
+  .v5-scan .v5-verdict-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v5-scan .v5-vnum--text { grid-column: auto; }
+  .v5-scan .v5-vnum--text b { font-size: 20px; }
+  .v5-scan .scan-selection b { flex: 1 1 100%; }
+  .v5-scan .scan-selection .sc-btn { margin-left: auto; }
+  .v5-scan .v5-scan-title, .v5-facts .page-title, .v5-p-index .page-title { text-wrap: balance; }
+  .v5-p-index .v5-group-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .v5-p-index .v5-group-links a {
+    font-size: 13px;
+    padding: 8px 3px;
+    justify-content: center;
+  }
+}

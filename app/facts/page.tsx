@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { QuestionSource } from '@/components/QuestionSource';
 import { ErrorStates } from '@/components/ErrorStates';
-import { FreshnessNote } from '@/components/FreshnessNote';
 import { snapshot, questionMap, productMap } from '@/lib/snapshot';
 import { productPath, questionPath } from '@/lib/slug';
 import { SAFETY_NOTICE, SITE_URL } from '@/lib/site';
@@ -14,7 +14,9 @@ export const metadata: Metadata = {
   description:
     `GenRank.com ${snapshot.meta.measuredWeek} 측정 응답 ${snapshot.meta.totals.answers}개를 원문에서 다시 센 결과: 아이 먹거리 54답변 열량 0/54·원산지 0/54·감미료 이름 1/54, 제로·저당 66답변 감미료 이름 16/66, 수입 과자 6답변 원산지 0/6 등 ${snapshot.meta.totals.products}제품·${snapshot.meta.totals.questions}질문 실데이터. 식약처 공개 DB 대조 범위와 한계까지.`,
   alternates: { canonical: '/facts' },
+  twitter: { card: 'summary_large_image', title: '찾아낸 사실 · 뒷면 스티커', images: ['/api/og?type=facts'] },
   openGraph: {
+    url: '/facts',
     title: '찾아낸 사실 — 뒷면 스티커',
     description: 'AI 6곳에 아이 먹거리를 물었더니: 열량 0개 · 원산지 0개 · 감미료 이름 1개 (GenRank.com 2026-12-20 측정 실데이터)',
     images: [{ url: '/api/og?type=facts', width: 1200, height: 630, alt: '뒷면 스티커 찾아낸 사실' }],
@@ -146,7 +148,8 @@ function ExtraFactCard({ factKey, tag, fact }: { factKey: GroupKey; tag: string;
             {qs.map((q) => (
               <tr key={q.slug}>
                 <td className="q">
-                  <Link href={questionPath(q.slug)}>{q.text}</Link>
+                  <Link href={questionPath(q.slug)} prefetch={false}>{q.text}</Link>{' '}
+                  <QuestionSource slug={q.slug} label={q.text} compact />
                 </td>
                 <td className="num">{q.stats.answers}</td>
                 <td className={`num ${q.stats.kcalStated === 0 ? 'n-zero' : 'n-strong'}`}>{q.stats.kcalStated}</td>
@@ -166,7 +169,6 @@ function ExtraFactCard({ factKey, tag, fact }: { factKey: GroupKey; tag: string;
 export default function FactsPage() {
   const { kids, zero, import: imp, protein, coffee, convenience, scope } = snapshot.facts;
   const questions = snapshot.questions;
-  const today = new Date().toISOString().slice(0, 10);
   const measuredProducts = snapshot.groups.reduce((n, g) => n + g.productCount, 0);
 
   const kidsQs = questions.filter((q) => q.group === 'kids');
@@ -197,7 +199,7 @@ export default function FactsPage() {
   return (
     <div className="wrap v5-facts">
       <header className="page-head v5-facts-head">
-        <p className="kicker">찾아낸 사실 · GenRank.com {snapshot.meta.measuredWeek} 측정</p>
+        <p className="kicker">출처: GenRank.com · <time>{snapshot.meta.measuredWeek}</time> 측정</p>
         <h1 className="page-title">
           AI 6곳에 물었더니 —
           <br />
@@ -206,13 +208,8 @@ export default function FactsPage() {
           <span style={{ color: 'var(--red)' }}>{kids.stats.sweetenerSpecific}개</span>
         </h1>
         <p className="page-lead">
-          GenRank.com API v2가 {snapshot.meta.measuredWeek}에 측정한 활성 질문 {snapshot.meta.totals.questions}개(
-          {snapshot.groups.map((g) => `${g.name} ${g.questionCount}`).join(' · ')})의 응답 원문 {snapshot.meta.totals.answers}개를
-          규칙으로 다시 셌습니다. 숫자는 모두 <span className="mono">data/snapshot.json</span>을 만들 때 응답 원문에서 계산했고, 이
-          화면에는 그 집계만 옵니다. 제품 엔티티 {snapshot.meta.totals.products}개 · 출처{' '}
-          <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>
-            GenRank.com
-          </a>
+          간식과 음료를 추천한 AI 답변 {snapshot.meta.totals.answers}개에서 열량과 당류 수치, 감미료 이름, 원산지를 직접 언급한 횟수를 셌습니다.{' '}
+          <a href="#questions">질문 {snapshot.meta.totals.questions}개와 원문 보기 ↓</a>
         </p>
       </header>
 
@@ -220,7 +217,7 @@ export default function FactsPage() {
       <section className="v5-survey" data-testid="survey-sources" aria-labelledby="v5-survey-title">
         <p className="v5-survey-kicker">부모는 간식 뒷면을 이 순서로 봅니다</p>
         <h2 className="v5-survey-title" id="v5-survey-title">
-          국내 학부모 조사가 말한 확인 순서 — <span>화면의 정보 위계도 같은 순서예요.</span>
+          먼저 원재료명, <span>그다음은 첨가물과 알레르기 표시</span>
         </h2>
         <ol className="v5-survey-list">
           {PARENT_CHECK_SOURCES.map((s) => (
@@ -312,6 +309,7 @@ export default function FactsPage() {
               <cite>
                 {kidsSweetHit.a.modelName} · {kidsSweetHit.q.text} — 이 답변 하나만 감미료 이름(
                 {kidsSweetHit.a.analysis.sweeteners.join(', ')})을 댔습니다
+                <QuestionSource slug={kidsSweetHit.q.slug} label={kidsSweetHit.q.text} compact />
               </cite>
             </blockquote>
           ) : null}
@@ -326,6 +324,7 @@ export default function FactsPage() {
                     · <Link href={productPath(ketolog.slug)} style={{ textDecoration: 'underline' }}>뒷면 스티커 보기</Link>
                   </>
                 ) : null}
+                <QuestionSource slug={kidsSugarHit.q.slug} label={kidsSugarHit.q.text} compact />
               </cite>
             </blockquote>
           ) : null}
@@ -347,7 +346,8 @@ export default function FactsPage() {
                 {kidsQs.map((q) => (
                   <tr key={q.slug}>
                     <td className="q">
-                      <Link href={questionPath(q.slug)}>{q.text}</Link>
+                      <Link href={questionPath(q.slug)} prefetch={false}>{q.text}</Link>{' '}
+                      <QuestionSource slug={q.slug} label={q.text} compact />
                     </td>
                     <td className="num">{q.stats.answers}</td>
                     <td className={`num ${q.stats.kcalStated === 0 ? 'n-zero' : 'n-strong'}`}>{q.stats.kcalStated}</td>
@@ -412,7 +412,8 @@ export default function FactsPage() {
               return (
                 <div className="sweet-row" key={q.slug} data-slug={q.slug}>
                   <span className="q">
-                    <Link href={questionPath(q.slug)}>{q.text}</Link>
+                    <Link href={questionPath(q.slug)} prefetch={false}>{q.text}</Link>{' '}
+                    <QuestionSource slug={q.slug} label={q.text} compact />
                   </span>
                   <span className="sweet-track" aria-hidden="true">
                     {Array.from({ length: total }).map((_, i) => (
@@ -437,6 +438,7 @@ export default function FactsPage() {
               “{zeroSwQuote}”
               <cite>
                 {zeroSwHit.a.modelName} · {zeroSwHit.q.text} — 감미료 이름 {zeroSwHit.a.analysis.sweeteners.join(', ')}
+                <QuestionSource slug={zeroSwHit.q.slug} label={zeroSwHit.q.text} compact />
               </cite>
             </blockquote>
           ) : null}
@@ -489,6 +491,7 @@ export default function FactsPage() {
               “{impCountryQuote}”
               <cite>
                 {impCountryHit.a.modelName} · {impCountryHit.q.text}
+                <QuestionSource slug={impCountryHit.q.slug} label={impCountryHit.q.text} compact />
               </cite>
             </blockquote>
           ) : null}
@@ -509,7 +512,8 @@ export default function FactsPage() {
                 {impQs.map((q) => (
                   <tr key={q.slug}>
                     <td className="q">
-                      <Link href={questionPath(q.slug)}>{q.text}</Link>
+                      <Link href={questionPath(q.slug)} prefetch={false}>{q.text}</Link>{' '}
+                      <QuestionSource slug={q.slug} label={q.text} compact />
                     </td>
                     <td className="num">{q.stats.answers}</td>
                     <td className={`num ${q.stats.kcalStated === 0 ? 'n-zero' : 'n-strong'}`}>{q.stats.kcalStated}</td>
@@ -707,8 +711,7 @@ export default function FactsPage() {
             <b>국가 판정 없음.</b> 원산지를 단정하지 않습니다. AI 원문에 나온 나라 이름과 공개 표기만 셉니다.
           </li>
           <li>
-            <b>추천 순위 아님.</b> GenRank.com 응답은 품질·판매 순위가 아닙니다. 출처는 GenRank.com이며 질문마다 원문 링크를
-            붙였습니다(인덱스 재배포 없음).
+            <b>추천 순위 아님.</b> GenRank.com 응답은 품질·판매 순위가 아닙니다. 각 질문에서 측정 원문을 확인하실 수 있습니다.
           </li>
           <li>
             <b>문장 단위 추출.</b> 제품의 수치·감미료는 그 제품 이름이 나온 문장(과 바로 다음 줄)에서만 뽑았습니다. 다른 제품의
@@ -724,7 +727,7 @@ export default function FactsPage() {
       <h2 className="section-title">
         <span className="idx">안내</span> 다섯 가지 안내 화면 — 막혔을 때 이렇게 말합니다
       </h2>
-      <FreshnessNote latestWeek={snapshot.meta.measuredWeek} now={today} variant="box" />
+      <p>이 페이지는 {snapshot.meta.measuredWeek} 기준 집계입니다. 아래에서 질문을 선택하면 해당 질문의 새 측정 결과와 기준 주 답변을 확인할 수 있습니다.</p>
       <div style={{ height: 12 }} />
       <ErrorStates latestWeek={snapshot.meta.measuredWeek} />
 
@@ -732,11 +735,14 @@ export default function FactsPage() {
       <h2 className="section-title">
         <span className="idx">질문</span> 이번 측정 {snapshot.meta.totals.questions}개 질문 — 원문·대조 보기
       </h2>
-      <ul className="q-index">
+      <ul className="q-index" id="questions">
         {questions.map((q) => (
           <li key={q.slug}>
             <span className="g">{GROUP_LABEL[q.group]}</span>
-            <Link href={questionPath(q.slug)}>{q.text}</Link>
+            <span>
+              <Link href={questionPath(q.slug)} prefetch={false}>{q.text}</Link>{' '}
+              <QuestionSource slug={q.slug} label={q.text} compact />
+            </span>
           </li>
         ))}
       </ul>

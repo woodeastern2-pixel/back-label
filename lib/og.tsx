@@ -83,7 +83,7 @@ function Frame({ children }: { children: React.ReactNode }) {
           <Logo />
           <div style={{ display: 'flex', fontSize: 42, fontWeight: 900, letterSpacing: -1.4 }}>뒷면 스티커</div>
         </div>
-        <div style={{ display: 'flex', fontSize: 21, color: MUTED, fontWeight: 500 }}>GenRank.com {snapshot.meta.measuredWeek} 측정</div>
+        <div style={{ display: 'flex', fontSize: 21, color: MUTED, fontWeight: 500 }}>출처: GenRank.com · {snapshot.meta.measuredWeek} 측정</div>
       </div>
       <div style={{ display: 'flex', height: 1, backgroundColor: LINE, marginTop: 14 }} />
       <div style={{ display: 'flex', flex: 1, flexDirection: 'column', paddingTop: 18, minHeight: 0 }}>{children}</div>
@@ -175,7 +175,7 @@ function ProductOg({ product }: { product: Product }) {
             <Pill text={badge} bg={ROSE_BG} color={ROSE_INK} size={21} padX={16} padY={8} />
           </div>
           <div style={{ display: 'flex', fontSize: 18, color: FAINT, marginTop: 'auto' }}>
-            출처 GenRank.com · 회수·부적합 조회 결과 없음은 안전 보증이 아님
+            출처: GenRank.com · 회수·부적합 조회 결과 없음은 안전 보증이 아님
           </div>
         </div>
 
@@ -299,7 +299,7 @@ function QuestionOg({ q }: { q: Question }) {
           </div>
         ))}
       </div>
-      <div style={{ display: 'flex', fontSize: 18, color: FAINT }}>출처 GenRank.com · genrank.com/ko-kr/q/{q.slug}</div>
+      <div style={{ display: 'flex', fontSize: 18, color: FAINT }}>출처: GenRank.com · genrank.com/ko-kr/q/{q.slug}</div>
     </Frame>
   );
 }
@@ -360,6 +360,21 @@ function FactsOg() {
   );
 }
 
+function SectionOg({ type }: { type: string }) {
+  const [title, subtitle, note] = type === 'scan'
+    ? ['간식 뒷면 찍기', '원재료와 알레르기 표시를 확인하세요', '사진은 기기 안에서만 읽습니다']
+    : type === 'basket'
+      ? ['우리 집 장바구니', '지난번에 담은 간식을 다시 확인하세요', '이 브라우저에만 저장됩니다']
+      : ['간식 이름으로 찾기', 'AI가 추천한 제품과 식약처 공개 자료', `제품 ${snapshot.meta.totals.products.toLocaleString('ko-KR')}개 · 영양성분 일치 ${snapshot.mfds.matched.nutrition}개`];
+  return <Frame>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center', gap: 24 }}>
+      <Pill text={note} bg={EMERALD_BG} color={EMERALD_INK} size={24} />
+      <div style={{ display: 'flex', fontSize: 84, fontWeight: 900, letterSpacing: -3 }}>{title}</div>
+      <div style={{ display: 'flex', fontSize: 38, color: INK2 }}>{subtitle}</div>
+    </div>
+  </Frame>;
+}
+
 function HomeOg() {
   const { kids, zero } = snapshot.facts;
   return (
@@ -390,6 +405,8 @@ export async function renderOg(type: string, slug: string | null): Promise<Image
   } else if (type === 'question' && slug) {
     const q = questionMap.get(slug);
     node = q ? <QuestionOg q={q} /> : <HomeOg />;
+  } else if (['scan', 'catalog', 'basket'].includes(type)) {
+    node = <SectionOg type={type} />;
   } else if (type === 'facts') {
     node = <FactsOg />;
   } else {

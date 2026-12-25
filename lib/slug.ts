@@ -30,6 +30,10 @@ export function productPath(slug: string): string {
   return `/p/${encodeURIComponent(slug)}`;
 }
 
+export function scanPath(productSlug: string): string {
+  return `/scan?product=${encodeURIComponent(productSlug)}`;
+}
+
 export function questionPath(slug: string): string {
   return `/q/${encodeURIComponent(slug)}`;
 }

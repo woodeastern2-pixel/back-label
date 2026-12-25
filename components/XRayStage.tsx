@@ -232,7 +232,7 @@ export function XRayStage({ product, week, fact, totals, variant, labelHref }: X
               <b>{product.quote ? product.quote.questionText : `질문 ${product.questionCount}개`}</b>
               <span>측정</span>
               <b>
-                {week} · GenRank.com · AI {totals.models}곳
+                {week} · 출처: GenRank.com
               </b>
               <span>식약처 DB</span>
               <b data-testid="pd-db-line">

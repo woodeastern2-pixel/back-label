@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import type { ShelfProduct } from '@/lib/snapshot';
 import { groupName, kindLabel, signatureNo, type FactLine } from '@/lib/aisle';
-import { genrankQuestionUrl, productPath } from '@/lib/slug';
+import { productPath, scanPath } from '@/lib/slug';
+import { QuestionSource } from './QuestionSource';
 import { nutritionBaseLine, nutritionOriginText, nutritionSummaryText } from '@/lib/publicDb';
 import {
   aiAllergenLine,
@@ -98,6 +99,11 @@ export function SpecPanel({ product, fact, week, dbNote, inBasket, onToggleBaske
       </div>
       <div className="pa-model">
         {q ? `— ${q.modelName} · Q. ${q.questionText}` : `— GenRank.com ${week} 측정 응답 · 질문 ${product.questionCount}개 · AI ${product.modelCount}곳`}
+      </div>
+
+      <div className="spec-source">
+        <QuestionSource slug={qSlug} label={product.name} />
+        <span>{week} 측정</span>
       </div>
 
       <ol className="v5-panel-steps">
@@ -233,19 +239,12 @@ export function SpecPanel({ product, fact, week, dbNote, inBasket, onToggleBaske
           <BasketIcon /> {inBasket ? '장바구니에 담김' : '장바구니에 담기'}
         </button>
         <Link className="pa-page" href={productPath(product.slug)}>
-          이 제품 자세히 보기 →
+          상세 보기 →
         </Link>
       </div>
 
       <div className="pa-foot">
-        {qSlug ? (
-          <a href={genrankQuestionUrl(qSlug)} target="_blank" rel="noopener noreferrer">
-            GenRank 원문 보기 ↗
-          </a>
-        ) : (
-          <span>GenRank.com</span>
-        )}
-        <span>측정 주 {week} · GenRank.com</span>
+        <Link href={scanPath(product.slug)}>이 제품 뒷면 찍고 식약처 자료와 비교하기 →</Link>
       </div>
       <div className="pa-note">{dbNote}</div>
     </aside>

@@ -1,0 +1,21 @@
+.weekly {
+  margin: 20px auto; width: 100%; max-width: 1160px; background: #fff;
+  color: #35403c; border: 1px solid #d5dfda; border-radius: 16px;
+  padding: clamp(16px, 2.5vw, 26px); font-size: 15px; line-height: 1.6;
+  overflow-wrap: anywhere; word-break: keep-all; text-align: left;
+}
+.weekly p { margin: 4px 0; }
+.weekly-top, .weekly-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; }
+.weekly-top strong, .weekly-question { font-size: 17px; font-weight: 750; color: #152820; }
+.weekly .weekly-question { margin-top: 12px; }
+.weekly-badge { display: inline-block; padding: 3px 10px; background: #edf2ef; border-radius: 6px; font-size: 13px; color: #314b40; font-weight: 700; }
+.weekly-badge[data-source=live] { background: #d7f4e6; color: #09442a; }
+.weekly details { border-top: 1px solid #e6e9e8; margin-top: 12px; }
+.weekly summary, .weekly button, .weekly a { color: #14533c; font-weight: 700; cursor: pointer; }
+.weekly summary { padding: 11px 0; }
+.weekly button, .weekly a { text-decoration: underline; text-underline-offset: 3px; }
+.weekly ul { padding: 0; margin: 8px 0; list-style: none; }
+.weekly li { padding: 12px 0; border-bottom: 1px solid #e6e9e8; }
+.weekly li p { font-size: 14px; color: #53605b; }
+.weekly-links { margin-top: 4px; }
+@media (max-width: 600px) { .weekly { font-size: 14px; } .weekly-links { gap: 10px; } }

@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { normalizeLabelPixels } from '@/lib/labelContrast';
+import { QuestionSource } from './QuestionSource';
+import { SaveProduct } from './SaveProduct';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   draftFromParsed,
@@ -15,7 +18,7 @@ import {
   type ParsedLabel,
   type ScanDraft,
 } from '@/lib/ocr';
-import { lookupByName, rangeText, searchSnapshot, type ScanIndex } from '@/lib/scanLookup';
+import { lookupByName, normName, rangeText, searchSnapshot, type ScanIndex } from '@/lib/scanLookup';
 import { addBasketItem, readBasket, removeBasketItem, BASKET_EVENT } from '@/lib/basket';
 import { productPath } from '@/lib/slug';
 import { GROUP_NAME } from '@/lib/aisle';
@@ -53,33 +56,38 @@ function confText(conf: number | null): string {
 }
 
 /** 큰 사진은 최대 1800px로 줄여 브라우저 메모리·시간을 아낀다 (기기 안에서만). */
-async function prepareImage(file: File): Promise<Blob> {
+async function prepareImage(file: File, enhance: boolean): Promise<Blob> {
+  let bmp: ImageBitmap | undefined;
   try {
-    if (typeof createImageBitmap !== 'function') return file;
-    const bmp = await createImageBitmap(file);
-    const max = Math.max(bmp.width, bmp.height);
-    if (max <= 1800) {
-      bmp.close?.();
-      return file;
-    }
-    const scale = 1800 / max;
-    const w = Math.round(bmp.width * scale);
-    const h = Math.round(bmp.height * scale);
+    bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && !enhance) return file;
     const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
+    const w = canvas.width = Math.max(1, Math.round(bmp.width * scale));
+    const h = canvas.height = Math.max(1, Math.round(bmp.height * scale));
     const ctx = canvas.getContext('2d');
-    if (!ctx) return file;
+    if (!ctx) throw new Error();
     ctx.drawImage(bmp, 0, 0, w, h);
-    bmp.close?.();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
-    return blob ?? file;
+    if (enhance) {
+      const pixels = ctx.getImageData(0, 0, w, h);
+      normalizeLabelPixels(pixels.data, w, h);
+      ctx.putImageData(pixels, 0, 0);
+    }
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error();
+    return blob;
   } catch {
+    if (enhance) throw new Error('이 사진은 보정할 수 없습니다. 그림자 보정을 끄고 다시 선택해 주세요.');
     return file;
+  } finally {
+    bmp?.close();
   }
 }
 
-export function ScanStudio() {
+export function ScanStudio({ sources, dbDate }: { sources: Record<string, string>; dbDate?: string }) {
+  const [enhance, setEnhance] = useState(false);
+  const [requestedSlug, setRequestedSlug] = useState<string | null>(null);
+  const [basketError, setBasketError] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');
   const [progress, setProgress] = useState({ pct: 0, msg: '' });
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -92,10 +100,26 @@ export function ScanStudio() {
 
   const [index, setIndex] = useState<ScanIndex | null>(null);
   const [indexError, setIndexError] = useState<string | null>(null);
-  const [lookupQuery, setLookupQuery] = useState('');
-  const [lookupTouched, setLookupTouched] = useState(false);
+  // 선택한 대조 제품과 실제 OCR 결과를 분리한다. 이름 수정 시에는 다시 라벨 기준으로 검색한다.
+  const [lookupOverride, setLookupOverride] = useState<string | null>(null);
+  const lookupQuery = lookupOverride ?? draft.productName;
 
   const [basketSlugs, setBasketSlugs] = useState<string[]>([]);
+  const selected = useMemo(() => index?.products.find((p) => p.slug === requestedSlug), [index, requestedSlug]);
+
+  // /scan 정적 화면을 유지한다. 주소에 들어온 slug는 기기 내 목록의 제품만 허용한다.
+  useEffect(() => {
+    const sync = () => setRequestedSlug(new URLSearchParams(window.location.search).get('product'));
+    sync();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+
+  function clearSelection() {
+    setRequestedSlug(null);
+    window.history.replaceState(null, '', '/scan');
+    setLookupOverride(null);
+  }
 
   const verdictRef = useRef<HTMLDivElement | null>(null);
   const previewRef = useRef<string | null>(null);
@@ -104,20 +128,41 @@ export function ScanStudio() {
   const runIdRef = useRef(0);
 
   /* ---------- 정적 인덱스(같은 출처) 불러오기 ---------- */
-  const loadIndex = useCallback(() => {
+  const [indexAttempt, setIndexAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    const deadline = setTimeout(() => controller.abort(), 12000);
     setIndexError(null);
-    fetch('/scan-index.json')
+    fetch('/scan-index.json', { signal: controller.signal })
       .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        if (!r.ok) throw new Error();
         return r.json();
       })
-      .then((d: ScanIndex) => setIndex(d))
-      .catch(() => setIndexError('교차 조회 인덱스를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'));
-  }, []);
+      .then((d: ScanIndex) => {
+        // 빈 목록이나 잘린 파일을 ‘회수 일치 없음’으로 잘못 표시하지 않는다.
+        for (const key of ['products', 'recall', 'cert', 'blocked'] as const) {
+          if (!Array.isArray(d?.[key]) || !d[key].length || d[key].length !== d.counts?.[key]) throw new Error();
+        }
+        if (!d.products.every(p => typeof sources[p.slug] === 'string')) throw new Error();
+        if (active) setIndex(d);
+      })
+      .catch(() => {
+        if (active) setIndexError(controller.signal.aborted
+          ? '식약처 자료를 받는 데 시간이 걸리고 있습니다. 다시 시도해 주세요.'
+          : '제품과 식약처 자료를 불러오지 못했습니다. 다시 시도해 주세요.');
+      })
+      .finally(() => clearTimeout(deadline));
+    return () => {
+      active = false;
+      controller.abort();
+      clearTimeout(deadline);
+    };
+  }, [indexAttempt, sources]);
 
-  useEffect(() => {
-    loadIndex();
-  }, [loadIndex]);
+  function retryIndex() {
+    setIndexAttempt((current) => current + 1);
+  }
 
   /* ---------- 판정 카드가 나오면 그 카드부터 보여 준다 (폼이 아니라 판정 먼저) ---------- */
   useEffect(() => {
@@ -189,8 +234,7 @@ export function ScanStudio() {
       setParsed(null);
       setEdited({});
       setRawText('');
-      setLookupTouched(false);
-      setLookupQuery('');
+      setLookupOverride(null);
       setFileLabel(file.name);
       setProgress({ pct: 2, msg: '사진을 준비하는 중…' });
 
@@ -200,7 +244,7 @@ export function ScanStudio() {
       setPreviewUrl(url);
 
       try {
-        const img = await prepareImage(file);
+        const img = await prepareImage(file, enhance);
         const worker = await getWorker();
         if (runIdRef.current !== runId) return;
         const res = await worker.recognize(img as unknown as Parameters<OcrWorker['recognize']>[0], {}, { text: true, blocks: true });
@@ -220,7 +264,7 @@ export function ScanStudio() {
         setPhase('error');
       }
     },
-    [getWorker],
+    [getWorker, enhance],
   );
 
   const runSample = useCallback(
@@ -255,8 +299,7 @@ export function ScanStudio() {
     setError(null);
     setProgress({ pct: 0, msg: '' });
     setFileLabel(null);
-    setLookupQuery('');
-    setLookupTouched(false);
+    setLookupOverride(null);
     if (previewRef.current) {
       URL.revokeObjectURL(previewRef.current);
       previewRef.current = null;
@@ -277,34 +320,38 @@ export function ScanStudio() {
   const missing = useMemo(() => missingFieldLabels(states), [states]);
   const repaired = useMemo(() => repairedFieldLabels(states), [states]);
 
-  // 제품명을 고치면 검색어도 따라간다 (검색어를 직접 만지기 전까지)
-  useEffect(() => {
-    if (!lookupTouched) setLookupQuery(draft.productName);
-  }, [draft.productName, lookupTouched]);
-
   const snapHits = useMemo(() => (index && lookupQuery.trim() ? searchSnapshot(index.products, lookupQuery, 6) : []), [index, lookupQuery]);
   const recallHits = useMemo(() => (index ? lookupByName(index.recall, lookupQuery) : []), [index, lookupQuery]);
   const certHits = useMemo(() => (index ? lookupByName(index.cert, lookupQuery) : []), [index, lookupQuery]);
   const blockedHits = useMemo(() => (index ? lookupByName(index.blocked, lookupQuery) : []), [index, lookupQuery]);
 
   const setField = (key: OcrFieldKey, value: string) => {
+    if (key === 'productName') setLookupOverride(null);
     setDraft((d) => ({ ...d, [key]: value }));
     setEdited((e) => ({ ...e, [key]: true }));
   };
 
   const toggleBasket = (slug: string, name: string) => {
     try {
+      setBasketError(false);
       if (basketSlugs.includes(slug)) removeBasketItem(slug);
       else addBasketItem({ slug, name, addedAt: new Date().toISOString() });
       setBasketSlugs(readBasket().map((x) => x.slug));
     } catch {
-      /* 저장 공간 권한이 막힌 경우 */
+      setBasketError(true);
     }
   };
 
+  function compareSelection() {
+    if (!selected) return;
+    setLookupOverride(selected.name);
+  }
+
   const hasResult = phase === 'done' && parsed;
   const lowConfidence = parsed?.pageConfidence !== null && parsed?.pageConfidence !== undefined && parsed.pageConfidence < 70;
-  const queryReady = lookupQuery.trim().length > 0;
+  const queryReady = normName(lookupQuery).length >= 2;
+  const comparingSelection = selected && lookupQuery.trim() === selected.name;
+  const dbStatus = indexError ? '조회 실패' : !index ? '조회 중…' : !queryReady ? '두 글자 이상 필요' : null;
 
   /* ---------- 한눈에 보는 판정 요약 문장 ---------- */
   const verdictHeadline = useMemo(() => {
@@ -321,38 +368,38 @@ export function ScanStudio() {
   return (
     <div className="wrap scan-page v5-scan" data-testid="scan-page">
       <header className="v5-scan-head">
-        <p className="v5-crumb">
-          <Link href="/">뒷면 스티커</Link> / 뒷면 찍기
-        </p>
-        <p className="v5-scan-kicker">뒷면 라벨 촬영 · 브라우저 안에서만 분석</p>
-        <h1 className="v5-scan-title">
-          간식 뒷면을 찍으면 —
-          <br />
-          판정부터 먼저 보여드려요.
-        </h1>
-        <p className="v5-scan-lead">
-          부모가 먼저 보는 순서 그대로 <b>① 원재료명 → ② 식품첨가물·감미료 → ③ 알레르기 유발물질 19종 → ④ 영양성분(열량·당류·나트륨) → ⑤ 원산지·회수·어린이
-          품질인증</b>을 카드 하나에 정리합니다. 사진은 기기 안에서만 읽고(서버 업로드 0건), 못 읽은 칸은 지어내지 않고 ‘직접 입력 필요’로 둡니다.
-        </p>
+        <p className="v5-scan-kicker">뒷면 찍기 · 기기 안에서만 분석</p>
+        <h1 className="v5-scan-title">원재료명과 영양표를 찍어 주세요</h1>
+        {selected ? (
+          <div className="scan-selection" data-testid="scan-selection">
+            <b>선택한 제품 · <Link prefetch={false} href={productPath(selected.slug)}>{selected.name}</Link></b>
+            <QuestionSource slug={sources[selected.slug]} label={selected.name} />
+            <button type="button" className="sc-btn" onClick={clearSelection}>선택 해제</button>
+          </div>
+        ) : null}
+        {indexError && !hasResult ? (
+          <div className="sc-error" role="alert" data-testid="scan-index-error">
+            <b>{indexError}</b> 사진은 계속 읽을 수 있습니다.
+            <button type="button" className="sc-btn" onClick={retryIndex}>다시 시도</button>
+          </div>
+        ) : null}
         <p className="scan-privacy" data-testid="scan-privacy">
-          <b>사진은 기기 안에서만 분석되며 서버로 전송되지 않습니다.</b> OCR 인식 결과는 실제 포장 뒷면과 다를 수 있으니 직접 확인해 주세요.
+          <b>사진은 기기 안에서만 분석되며 서버로 전송되지 않습니다.</b> 조명을 등지지 말고 글자가 선명하게 보이도록 촬영해 주세요.
         </p>
-        <ul className="scan-badges" data-testid="scan-badges">
-          <li>서버 업로드 0건</li>
-          <li>외부 API 0개 · 비용 0원</li>
-          <li>한국어+영어 무료 OCR · 브라우저 안에서 실행</li>
-          <li>못 읽은 칸은 ‘직접 입력 필요’</li>
-        </ul>
       </header>
 
       <section className="scan-input" aria-label="사진 촬영·업로드">
+        <label className="scan-enhance">
+          <input type="checkbox" data-testid="scan-enhance" checked={enhance} disabled={phase === 'ocr'} onChange={e => setEnhance(e.target.checked)} />
+          <span><b>다음 사진의 그림자·저조도 보정</b>밝은 바탕에 그림자가 졌을 때 켜세요. 작은 글씨나 반사된 부분은 원본이 더 잘 읽힐 수 있습니다.</span>
+        </label>
         <div className="scan-input-btns">
           <label className="sc-btn sc-btn--primary" data-testid="scan-camera-label">
             카메라로 촬영 · 사진 선택
             <input type="file" accept="image/*" capture="environment" onChange={onPickFile} data-testid="scan-camera-input" className="sc-file-input" />
           </label>
           <label className="sc-btn" data-testid="scan-file-label">
-            PC에서 파일 선택
+            사진 파일 선택
             <input type="file" accept="image/*" onChange={onPickFile} data-testid="scan-file-input" className="sc-file-input" />
           </label>
           <button type="button" className="sc-btn sc-btn--sample" onClick={() => void runSample('label-clean.png')} disabled={phase === 'ocr'} data-testid="scan-sample-clean">
@@ -405,7 +452,7 @@ export function ScanStudio() {
           <div className="v5-verdict" data-testid="scan-verdict" ref={verdictRef}>
             <div className="v5-verdict-head">
               <p className="v5-verdict-kicker">
-                한눈에 보는 판정
+                포장에서 읽은 내용
                 {fileLabel ? (
                   <span className="sc-file-meta" data-testid="scan-file-label-text">
                     촬영 파일 <b className="mono">{fileLabel}</b>
@@ -421,6 +468,36 @@ export function ScanStudio() {
                 {missing.length ? `직접 입력 필요 ${missing.length}칸 (${missing.join(' · ')})` : '모든 칸 인식됨'}
                 {parsed.serving ? ` · ${parsed.serving}` : ''}
               </p>
+              <div className="scan-checks">
+                {selected && !comparingSelection ? (
+                  <>
+                    <p>
+                      {draft.productName.trim() ? '읽은 이름과 선택한 제품명이 다릅니다.' : '포장에서 제품명을 읽지 못했어요.'}
+                      {' '}제품명·제조사·용량이 같을 때만 선택한 제품으로 조회하세요.
+                    </p>
+                    <button type="button" onClick={compareSelection} data-testid="scan-use-selection">
+                      선택한 제품으로 조회 · {selected.name}
+                    </button>
+                  </>
+                ) : null}
+                {selected && comparingSelection ? (
+                  <>
+                    <p data-testid="scan-compared-product">
+                      비교 제품 · <b>{selected.name}</b>
+                      {selected.db
+                        ? ` · 식약처 DB (${selected.db.basis || '기준량 미상'}) · 열량 ${rangeText(selected.db.kcal) ?? '—'} kcal · 당류 ${rangeText(selected.db.sugar) ?? '—'} g · 나트륨 ${rangeText(selected.db.sodium) ?? '—'} mg. 포장과 기준량이 같은지 확인하세요.`
+                        : ' · 식약처 영양성분 자료에서 일치하는 이름을 찾지 못했습니다.'}
+                    </p>
+                    <QuestionSource slug={sources[selected.slug]} label={selected.name} />
+                    <SaveProduct slug={selected.slug} name={selected.name} />
+                  </>
+                ) : null}
+                {lookupOverride !== null && lookupOverride !== draft.productName ? (
+                  <button type="button" onClick={() => setLookupOverride(null)}>라벨 이름으로 돌아가기</button>
+                ) : null}
+                <a href="#scan-products">식약처 대조·제품 저장 ↓</a>
+                {!comparingSelection ? <span>AI 답변 출처: GenRank.com</span> : null}
+              </div>
               {repaired.length || lowConfidence ? (
                 <div className="v5-verdict-chips">
                   {repaired.length ? (
@@ -537,27 +614,27 @@ export function ScanStudio() {
                     <div data-testid="scan-verdict-recall">
                       <span>회수·판매중지 I0490</span>
                       <b className={recallHits.length > 0 ? 'is-warn' : 'is-ok'}>
-                        {!index ? '조회 중…' : !queryReady ? '제품명 필요' : recallHits.length > 0 ? `일치 ${recallHits.length}건` : '일치 없음'}
+                        {dbStatus ?? (recallHits.length > 0 ? `일치 ${recallHits.length}건` : '일치 없음')}
                       </b>
                       <em>{index ? `${index.counts.recall}건 전수 대조` : ''}</em>
                     </div>
                     <div data-testid="scan-verdict-blocked">
                       <span>해외직구 차단 I2715</span>
                       <b className={blockedHits.length > 0 ? 'is-warn' : 'is-ok'}>
-                        {!index ? '조회 중…' : !queryReady ? '제품명 필요' : blockedHits.length > 0 ? `일치 ${blockedHits.length}건` : '일치 없음'}
+                        {dbStatus ?? (blockedHits.length > 0 ? `일치 ${blockedHits.length}건` : '일치 없음')}
                       </b>
                       <em>{index ? `${index.counts.blocked.toLocaleString()}건 전수 대조` : ''}</em>
                     </div>
                     <div data-testid="scan-verdict-cert">
                       <span>어린이 품질인증 I0080</span>
                       <b className={certHits.length > 0 ? 'is-ok' : 'is-miss'}>
-                        {!index ? '조회 중…' : !queryReady ? '제품명 필요' : certHits.length > 0 ? `일치 ${certHits.length}건` : '일치 없음'}
+                        {dbStatus ?? (certHits.length > 0 ? `일치 ${certHits.length}건` : '일치 없음')}
                       </b>
                       <em>{index ? `${index.counts.cert}건 전수 대조` : ''}</em>
                     </div>
                   </div>
                   {!queryReady ? (
-                    <p className="v5-vr-miss">제품명을 인식하지 못했어요 — 아래 ‘인식 결과 고치기’에서 제품명을 채우면 공개 DB 대조가 바로 다시 계산됩니다.</p>
+                    <p className="v5-vr-miss">‘인식 결과 고치기’에서 제품명을 두 글자 이상 입력하면 공개 DB를 다시 조회합니다.</p>
                   ) : null}
                   {recallHits.slice(0, 2).map((r, i) => (
                     <p className="v5-vr-hit" key={`vr-${i}`}>
@@ -574,7 +651,7 @@ export function ScanStudio() {
                       <b>{c.name}</b> {c.company} — {c.type}
                     </p>
                   ))}
-                  <p className="v5-vr-note">조회 결과 없음은 안전 보증이 아닙니다. 감미료는 공개 영양성분 필드에 없어 대조 불가입니다.</p>
+                  <p className="v5-vr-note">{dbDate ? `식약처 자료 수집일 ${dbDate}. ` : ''}조회 결과 없음은 안전 보증이 아닙니다. 감미료는 공개 영양성분 필드에 없어 대조 불가입니다.</p>
                 </div>
               </li>
             </ol>
@@ -631,9 +708,10 @@ export function ScanStudio() {
           </details>
 
           {/* ---------- 3) 스냅샷 + 식약처 공개 DB 즉시 교차 조회 ---------- */}
-          <div className="sc-card" data-testid="scan-lookup">
+          <div className="sc-card" id="scan-products" data-testid="scan-lookup">
             <div className="sc-card-head">
-              <h2>스냅샷 {index?.counts.products ?? 1413}제품 · 식약처 공개 DB 즉시 교차 조회</h2>
+              <h2>식약처 자료 확인 후 장바구니에 담기</h2>
+              <p>AI 답변 출처: GenRank.com{index ? ` · ${index.measuredWeek} 측정` : ''}. 사진과 인식한 글자는 저장하지 않습니다.</p>
               <p>
                 스캔한 제품명·키워드로 우리 스냅샷과 식약처 공개 목록(회수·판매중지 {index?.counts.recall ?? 398}건 · 어린이 품질인증{' '}
                 {index?.counts.cert ?? 540}건 · 해외직구 차단 {index?.counts.blocked ?? 5479}건)을 이름으로 대조합니다.
@@ -644,10 +722,7 @@ export function ScanStudio() {
               <input
                 type="search"
                 value={lookupQuery}
-                onChange={(e) => {
-                  setLookupTouched(true);
-                  setLookupQuery(e.target.value);
-                }}
+                onChange={(e) => setLookupOverride(e.target.value)}
                 placeholder="예: 뉴욕쉐이크 초코, 하루야채유기농포도비트"
                 data-testid="scan-lookup-query"
                 autoComplete="off"
@@ -657,7 +732,7 @@ export function ScanStudio() {
             {indexError ? (
               <div className="sc-error" role="alert" data-testid="scan-index-error">
                 <b>{indexError}</b>
-                <button type="button" className="sc-btn" onClick={loadIndex}>
+                <button type="button" className="sc-btn" onClick={retryIndex}>
                   다시 시도
                 </button>
               </div>
@@ -672,8 +747,9 @@ export function ScanStudio() {
             {index ? (
               <>
                 <h3 className="sc-lookup-h">
-                  우리 스냅샷 유사 제품 <small>GenRank {index.measuredWeek} 측정 · {index.counts.products}제품</small>
+                  이름이 비슷한 제품 <small>포장에 적힌 제품명·제조사·용량을 확인하세요.</small>
                 </h3>
+                {basketError ? <p role="alert">저장하지 못했습니다. 브라우저의 저장 권한을 확인해 주세요.</p> : null}
                 {lookupQuery.trim().length === 0 ? (
                   <p className="sc-muted" data-testid="scan-snapshot-empty-query">
                     제품명을 인식하지 못했으면 위 검색어 칸에 제품 이름이나 키워드를 직접 입력해 주세요.
@@ -689,7 +765,7 @@ export function ScanStudio() {
                       return (
                         <li key={p.slug} data-slug={p.slug}>
                           <div className="sc-snap-head">
-                            <Link href={productPath(p.slug)} className="sc-snap-name">
+                            <Link href={productPath(p.slug)} prefetch={false} className="sc-snap-name">
                               {p.name}
                             </Link>
                             <span className="chip">{GROUP_NAME[p.group as GroupKey] ?? p.group}</span>
@@ -702,7 +778,7 @@ export function ScanStudio() {
                             <span data-testid={`scan-snap-db-${p.slug}`}>
                               식약처 공개 DB:{' '}
                               {p.db
-                                ? `열량 ${rangeText(p.db.kcal) ?? '—'} · 당류 ${rangeText(p.db.sugar) ?? '—'} · 나트륨 ${rangeText(p.db.sodium) ?? '—'} · 원산지 ${
+                                ? `열량 ${rangeText(p.db.kcal) ?? '—'} kcal · 당류 ${rangeText(p.db.sugar) ?? '—'} g · 나트륨 ${rangeText(p.db.sodium) ?? '—'} mg · 원산지 ${
                                     p.db.origins?.length ? p.db.origins.slice(0, 2).join('·') : p.db.origin ?? (p.db.imported === false ? '수입 아님' : '—')
                                   } (${p.db.basis ?? '—'} 기준)`
                                 : '이름 일치 없음 · 공식 영양성분 행에서 미확인'}
@@ -718,7 +794,9 @@ export function ScanStudio() {
                             >
                               {inBasket ? '장바구니에 담김' : '장바구니 담기'}
                             </button>
-                            <Link href={productPath(p.slug)} className="sc-link">
+                            {inBasket ? <Link href="/basket" className="sc-link">장바구니 보기 →</Link> : null}
+                            <QuestionSource slug={sources[p.slug]} label={p.name} />
+                            <Link href={productPath(p.slug)} prefetch={false} className="sc-link">
                               뒷면 자세히 보기 →
                             </Link>
                           </div>
@@ -731,85 +809,89 @@ export function ScanStudio() {
                 <h3 className="sc-lookup-h">
                   식약처 공개 DB 이름 대조 <small>‘{lookupQuery.trim() || '검색어 없음'}’</small>
                 </h3>
-                <div className="sc-db-grid">
-                  <div className="sc-db-box" data-testid="scan-recall">
-                    <div className="sc-db-head">
-                      <b>I0490 · 회수·판매중지</b>
-                      <span>
-                        {index.counts.recall}건 중 {recallHits.length}건 일치
-                      </span>
+                {!queryReady ? (
+                  <p className="sc-muted">위에 제품명을 두 글자 이상 입력하면 회수·인증·차단 목록과 대조합니다.</p>
+                ) : (
+                  <div className="sc-db-grid">
+                    <div className="sc-db-box" data-testid="scan-recall">
+                      <div className="sc-db-head">
+                        <b>I0490 · 회수·판매중지</b>
+                        <span>
+                          {index.counts.recall}건 중 {recallHits.length}건 일치
+                        </span>
+                      </div>
+                      {recallHits.length === 0 ? (
+                        <p className="sc-muted" data-testid="scan-recall-none">
+                          이름이 일치하는 회수·판매중지 행이 없습니다. <b>조회 결과 없음은 안전 보증이 아닙니다.</b>
+                        </p>
+                      ) : (
+                        <ul data-testid="scan-recall-hits">
+                          {recallHits.slice(0, 5).map((r, i) => (
+                            <li key={`${r.name}-${i}`}>
+                              <b>{r.name}</b> <span>{r.company}</span>
+                              <small>
+                                {r.reason}
+                                {r.grade ? ` · ${r.grade}` : ''}
+                                {r.date ? ` · ${r.date}` : ''}
+                              </small>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
-                    {recallHits.length === 0 ? (
-                      <p className="sc-muted" data-testid="scan-recall-none">
-                        이름이 일치하는 회수·판매중지 행이 없습니다. <b>조회 결과 없음은 안전 보증이 아닙니다.</b>
-                      </p>
-                    ) : (
-                      <ul data-testid="scan-recall-hits">
-                        {recallHits.slice(0, 5).map((r, i) => (
-                          <li key={`${r.name}-${i}`}>
-                            <b>{r.name}</b> <span>{r.company}</span>
-                            <small>
-                              {r.reason}
-                              {r.grade ? ` · ${r.grade}` : ''}
-                              {r.date ? ` · ${r.date}` : ''}
-                            </small>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                  <div className="sc-db-box" data-testid="scan-cert">
-                    <div className="sc-db-head">
-                      <b>I0080 · 어린이 기호식품 품질인증</b>
-                      <span>
-                        {index.counts.cert}건 중 {certHits.length}건 일치
-                      </span>
+                    <div className="sc-db-box" data-testid="scan-cert">
+                      <div className="sc-db-head">
+                        <b>I0080 · 어린이 기호식품 품질인증</b>
+                        <span>
+                          {index.counts.cert}건 중 {certHits.length}건 일치
+                        </span>
+                      </div>
+                      {certHits.length === 0 ? (
+                        <p className="sc-muted" data-testid="scan-cert-none">
+                          이름이 일치하는 품질인증 행이 없습니다.
+                        </p>
+                      ) : (
+                        <ul data-testid="scan-cert-hits">
+                          {certHits.slice(0, 5).map((c, i) => (
+                            <li key={`${c.name}-${i}`}>
+                              <b>{c.name}</b> <span>{c.company}</span>
+                              <small>
+                                {c.type}
+                                {c.volume ? ` · ${c.volume}` : ''}
+                              </small>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
-                    {certHits.length === 0 ? (
-                      <p className="sc-muted" data-testid="scan-cert-none">
-                        이름이 일치하는 품질인증 행이 없습니다.
-                      </p>
-                    ) : (
-                      <ul data-testid="scan-cert-hits">
-                        {certHits.slice(0, 5).map((c, i) => (
-                          <li key={`${c.name}-${i}`}>
-                            <b>{c.name}</b> <span>{c.company}</span>
-                            <small>
-                              {c.type}
-                              {c.volume ? ` · ${c.volume}` : ''}
-                            </small>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                  <div className="sc-db-box" data-testid="scan-blocked">
-                    <div className="sc-db-head">
-                      <b>I2715 · 해외직구 위해식품 차단</b>
-                      <span>
-                        {index.counts.blocked}건 중 {blockedHits.length}건 일치
-                      </span>
+                    <div className="sc-db-box" data-testid="scan-blocked">
+                      <div className="sc-db-head">
+                        <b>I2715 · 해외직구 위해식품 차단</b>
+                        <span>
+                          {index.counts.blocked}건 중 {blockedHits.length}건 일치
+                        </span>
+                      </div>
+                      {blockedHits.length === 0 ? (
+                        <p className="sc-muted" data-testid="scan-blocked-none">
+                          이름이 일치하는 차단 행이 없습니다.
+                        </p>
+                      ) : (
+                        <ul data-testid="scan-blocked-hits">
+                          {blockedHits.slice(0, 5).map((b, i) => (
+                            <li key={`${b.name}-${i}`}>
+                              <b>{b.name}</b> <span>{b.company}</span>
+                              <small>
+                                {b.country}
+                                {b.date ? ` · ${b.date}` : ''}
+                                {b.ingredientKo ? ` · ${b.ingredientKo}` : ''}
+                              </small>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
-                    {blockedHits.length === 0 ? (
-                      <p className="sc-muted" data-testid="scan-blocked-none">
-                        이름이 일치하는 차단 행이 없습니다.
-                      </p>
-                    ) : (
-                      <ul data-testid="scan-blocked-hits">
-                        {blockedHits.slice(0, 5).map((b, i) => (
-                          <li key={`${b.name}-${i}`}>
-                            <b>{b.name}</b> <span>{b.company}</span>
-                            <small>
-                              {b.country}
-                              {b.date ? ` · ${b.date}` : ''}
-                              {b.ingredientKo ? ` · ${b.ingredientKo}` : ''}
-                            </small>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
                   </div>
-                </div>
+                )}
                 <p className="sc-muted sc-db-note">
                   공개 DB 이름 대조는 라벨에서 읽은 제품명과 공식 목록의 제품명을 정규화해 완전일치·포함·토큰 일치로만 봅니다. 조회 결과 없음은 안전 보증이
                   아니며, 감미료는 공개 영양성분 필드에 없어 대조 불가입니다.
@@ -827,7 +909,12 @@ export function ScanStudio() {
 
       {phase === 'idle' ? (
         <section className="sc-guide" data-testid="scan-guide">
-          <h2>이렇게 동작합니다 — 서버 업로드 0건</h2>
+          <h2>사진은 어떻게 처리하나요?</h2>
+          <ul className="scan-badges" data-testid="scan-badges">
+            <li>한국어·영어 OCR 무료</li>
+            <li>AI 답변 출처: GenRank.com</li>
+            <li>식약처 공개 DB{dbDate ? ` · ${dbDate} 수집` : ''}</li>
+          </ul>
           <ol className="sc-steps">
             <li>
               <b>촬영·업로드</b> — 사진은 브라우저 메모리 안에서만 열립니다. 어디로도 보내지 않습니다.

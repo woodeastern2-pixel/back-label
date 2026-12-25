@@ -1,12 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { GroupKey } from '@/lib/types';
 import type { ShelfProduct } from '@/lib/snapshot';
 import type { FactLine, ShelfTabKey } from '@/lib/aisle';
-import type { HeroProductView, SafetyTotals } from '@/lib/parentCheck';
-import { productPath } from '@/lib/slug';
+import { heroView, type SafetyTotals } from '@/lib/parentCheck';
+import { productPath, scanPath } from '@/lib/slug';
+import { SaveProduct } from './SaveProduct';
+import { LiveAnswers } from '@/components/LiveAnswers';
+import { HomeSearch, type Review } from './HomeSearch';
 import { AisleShelf } from './AisleShelf';
 
 export interface PosterHomeProps {
@@ -16,9 +19,9 @@ export interface PosterHomeProps {
   factsByGroup: Record<GroupKey, FactLine>;
   totals: { models: number; questions: number; answers: number };
   dbNote: string;
-  heroProducts: HeroProductView[];
-  kidsFact: { answers: number; kcal: number; origin: number; sweetener: number; none: number; nonePct: number };
-  signatures: string[];
+  examples: { slug: string; short: string }[];
+  questions: Record<string, { text: string; genrankUrl: string }>;
+  review: Review;
   safetyTotals: SafetyTotals;
 }
 
@@ -44,32 +47,37 @@ function clipQuote(text: string, max = 84): string {
   return `${(cut > 20 ? head.slice(0, cut) : head).trimEnd()}…`;
 }
 
-/** v5.2 첫 화면 — 3초 직관 히어로(딥 포레스트 그린 색면) + ‘AI가 한 말 vs 실제 뒷면’ 반반 대비 카드 1장 + 아래 매대(1,413제품 검색·묶음 필터). */
-export function PosterHome({ products, tabCounts, week, factsByGroup, totals, dbNote, heroProducts, signatures, safetyTotals }: PosterHomeProps) {
-  const [pick, setPick] = useState(0);
-  const h = heroProducts[Math.min(pick, Math.max(0, heroProducts.length - 1))];
+export function PosterHome({ products, tabCounts, week, factsByGroup, totals, dbNote, examples, questions, review, safetyTotals }: PosterHomeProps) {
+  const [pick, setPick] = useState(examples[0]?.slug);
+  const card = useRef<HTMLDivElement>(null);
+  const selected = products.find((p) => p.slug === pick) ?? products[0];
+  const questionSlug = selected.quote?.questionSlug ?? selected.questions[0];
+  const question = questions[questionSlug];
+  const h = heroView(selected, selected.name, safetyTotals, question?.genrankUrl);
+  const reasons = Object.values(review);
+  const candidates = reasons.filter((reason) => reason === 'candidate').length;
+  const unmatched = products.length - tabCounts.db;
+  const guardExample = products.find((p) => p.slug === '죠스바-제로' && !p.mfds.nutrition);
+  const pickResult = (p: ShelfProduct) => {
+    setPick(p.slug);
+    requestAnimationFrame(() => {
+      card.current?.focus({ preventScroll: true });
+      card.current?.scrollIntoView({ block: 'nearest' });
+    });
+  };
 
   return (
     <div className="v5-home" data-testid="v5-home">
-      {/* ================= 포스터 히어로 ================= */}
       <section className="v5-hero" data-testid="v5-hero" aria-labelledby="v5-hero-title">
         <div className="v5-hero-inner">
           <div className="v5-hero-copy">
             <p className="v5-hero-kicker">
-              <span className="v5-kick-full">
-                GenRank.com {week} 측정 · AI {totals.models}곳 답변 {totals.answers}개 · 제품 {products.length.toLocaleString()}개
-              </span>
-              <span className="v5-kick-short">
-                GenRank.com {week} 측정 · AI {totals.models}곳 · 제품 {products.length.toLocaleString()}개
-              </span>
+              AI 추천 · 식약처 DB {tabCounts.db}개 일치 · 사진 전송 없이 분석
             </p>
-            <h1 className="v5-hero-title" id="v5-hero-title" data-testid="v5-hero-title">
-              AI 추천 간식,
-              <br />
-              뒷면 먼저 보세요.
-            </h1>
+            <h1 className="v5-hero-title" id="v5-hero-title" data-testid="v5-hero-title">어떤 간식인가요?</h1>
+            <HomeSearch products={products} review={review} onPick={pickResult} />
             <p className="v5-hero-sub" data-testid="v5-hero-sub">
-              맛있다는 AI 말만 믿지 마세요. 당류·원산지·알레르기를 식약처 DB와 사진 한 장으로 바로 확인해요.
+              AI가 놓친 영양 정보는 식약처에서, 알레르기 표시는 포장지에서 확인하세요.
             </p>
 
             <ol className="v5-hero-steps" data-testid="hero-steps" aria-label="3단계로 뒷면 확인">
@@ -86,29 +94,32 @@ export function PosterHome({ products, tabCounts, week, factsByGroup, totals, db
 
             <div className="v5-hero-actions">
               <Link href="/scan" className="v5-cta" data-testid="v5-hero-cta">
+                <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none" aria-hidden="true">
+                  <path d="M8 6l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
                 간식 뒷면 찍어 확인하기
               </Link>
               <a href="#shelf" className="v5-hero-link">
-                {products.length.toLocaleString()}개 제품 검색
+                {products.length.toLocaleString()}개 매대 보기
                 <ArrowDown />
               </a>
             </div>
           </div>
 
-          {/* ---------- 대표 대비 카드 1장 (v5.2 — ‘AI가 한 말 vs 실제 뒷면’ 반반 쪼개기) ---------- */}
+          {/* 대표 제품과 검색 결과를 같은 양식으로 비교한다. */}
           <div className="v5-hero-card-wrap">
-            <div className="v5-hero-card" data-testid="hero-card" data-slug={h.slug}>
+            <div className="v5-hero-card" ref={card} tabIndex={-1} role="region" aria-label={`${h.name} 뒷면 비교`} data-testid="hero-card" data-slug={h.slug}>
               <div className="v5-hc-top">
                 <span className="v5-hc-kicker">AI가 한 말 vs 실제 뒷면</span>
-                <div className="v5-hc-switch" role="tablist" aria-label="대표 제품 바꿔 보기">
-                  {heroProducts.map((p, i) => (
+                <div className="v5-hc-switch" role="group" aria-label="대표 제품 바꿔 보기">
+                  {examples.map((p) => (
                     <button
                       key={p.slug}
                       type="button"
-                      role="tab"
-                      aria-selected={i === pick}
-                      className={`v5-hc-pick${i === pick ? ' is-on' : ''}`}
-                      onClick={() => setPick(i)}
+                      aria-pressed={p.slug === pick}
+                      className={`v5-hc-pick${p.slug === pick ? ' is-on' : ''}`}
+                      onClick={() => setPick(p.slug)}
                       data-testid={`hero-pick-${p.slug}`}
                     >
                       {p.short}
@@ -118,13 +129,13 @@ export function PosterHome({ products, tabCounts, week, factsByGroup, totals, db
               </div>
 
               <div className="v5-hc-head">
-                <h2 className="v5-hc-name" data-testid="hero-card-name">
+                <h2 className="v5-hc-name" aria-live="polite" data-testid="hero-card-name">
                   {h.name}
                 </h2>
                 <span className="v5-hc-qmeta">
                   {h.genrankUrl ? (
-                    <a href={h.genrankUrl} target="_blank" rel="noopener noreferrer" className="v5-hc-genrank" data-testid="hero-genrank">
-                      GenRank 원문 ↗
+                    <a href={h.genrankUrl} target="_blank" rel="noopener noreferrer" className="v5-hc-genrank" data-testid="hero-genrank" aria-label={`${h.name} · GenRank.com 질문 원문 열기 (새 창)`}>
+                      출처: GenRank.com ↗
                     </a>
                   ) : null}
                   <em className="v5-hc-date">측정일 {week}</em>
@@ -133,7 +144,7 @@ export function PosterHome({ products, tabCounts, week, factsByGroup, totals, db
 
               <p className="v5-hc-question" data-testid="hero-question">
                 <span className="v5-hc-q-k">Q.</span>
-                <b>“{h.quoteQuestion || '질문 원문 없음'}”</b>
+                <b>“{h.quoteQuestion || question?.text || '질문 원문 없음'}”</b>
               </p>
 
               <div className="v5-hc-split">
@@ -148,51 +159,69 @@ export function PosterHome({ products, tabCounts, week, factsByGroup, totals, db
                   <p className="v5-hc-quote" data-testid="hero-quote">
                     {h.quoteText ? `“${clipQuote(h.quoteText)}”` : 'AI 추천 목록에 이름은 올랐지만 설명 문장은 없어요.'}
                   </p>
-                  <ul className="v5-hc-tags" data-testid="hero-missing" aria-label="AI가 한 말 점검 — 빠뜨린 항목과 말한 항목">
-                    {h.tags.map((t) => (
-                      <li key={t.key} className={`v5-hc-tag v5-hc-tag--${t.tone}`} data-tone={t.tone}>
-                        {t.text}
-                      </li>
-                    ))}
-                  </ul>
+                  {h.quoteText && (
+                    <ul className="v5-hc-tags" data-testid="hero-missing" aria-label="AI 답변에서 언급한 항목과 빠뜨린 항목">
+                      {h.tags.map((t) => (
+                        <li key={t.key} className={`v5-hc-tag v5-hc-tag--${t.tone}`} data-tone={t.tone}>
+                          {t.text}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
                 {/* 오른쪽 반 — 실제 뒷면 (식약처) (짙은 포레스트 그린 · 큰 숫자) */}
                 <div className="v5-hc-half v5-hc-half--db" data-testid="hero-db">
                   <div className="v5-hc-half-head">
-                    <span className="v5-hc-half-k">실제 뒷면 (식약처)</span>
+                    <span className="v5-hc-half-k">{h.dbMatch ? '실제 뒷면 (식약처)' : '식약처 공개 DB'}</span>
                     {h.basis ? (
                       <span className="v5-hc-basis" data-testid="hero-basis">
                         {h.basis} 기준
                       </span>
                     ) : null}
                   </div>
-                  <div className="v5-hc-nums">
-                    <div className="v5-hc-num v5-hc-num--sugar">
-                      <span className="v5-hc-num-k">당류</span>
-                      <b data-testid="hero-sugar">
-                        <span className="v5-hc-num-v">{h.db.sugar ?? '—'}</span>
-                        <small>{h.db.sugar ? 'g' : ''}</small>
-                      </b>
+                  {h.dbMatch ? (
+                    <>
+                      <div className="v5-hc-nums">
+                        <div className="v5-hc-num v5-hc-num--sugar">
+                          <span className="v5-hc-num-k">당류</span>
+                          <b data-testid="hero-sugar">
+                            <span className="v5-hc-num-v">{h.db.sugar ?? '—'}</span>
+                            <small>{h.db.sugar ? 'g' : ''}</small>
+                          </b>
+                        </div>
+                        <div className="v5-hc-num">
+                          <span className="v5-hc-num-k">열량</span>
+                          <b data-testid="hero-kcal">
+                            <span className="v5-hc-num-v">{h.db.kcal ?? '—'}</span>
+                            <small>{h.db.kcal ? 'kcal' : ''}</small>
+                          </b>
+                        </div>
+                        <div className="v5-hc-num">
+                          <span className="v5-hc-num-k">나트륨</span>
+                          <b data-testid="hero-sodium">
+                            <span className="v5-hc-num-v">{h.db.sodium ?? '—'}</span>
+                            <small>{h.db.sodium ? 'mg' : ''}</small>
+                          </b>
+                        </div>
+                      </div>
+                      <p className="v5-hc-dbsafety" data-testid="hero-db-safety">
+                        {h.dbSafety}
+                      </p>
+                    </>
+                  ) : (
+                    <div className="home-unmatched">
+                      <b>영양 수치 확인 보류</b>
+                      <p>{h.slug === guardExample?.slug
+                        ? '일반 죠스바는 이름에 ‘제로’가 없어 다른 제품으로 구분했어요.'
+                        : review[h.slug] === 'candidate'
+                          ? '비슷한 이름이 있지만 같은 제품인지 확인이 필요해요.'
+                          : review[h.slug] === 'short'
+                            ? '이름이 짧아 제품을 구별하기 어려워요.'
+                            : '공개 DB에서 이 제품과 일치하는 이름을 찾지 못했어요.'}</p>
+                      <p>포장지의 제품명과 영양정보를 찍어 확인하세요.</p>
                     </div>
-                    <div className="v5-hc-num">
-                      <span className="v5-hc-num-k">열량</span>
-                      <b data-testid="hero-kcal">
-                        <span className="v5-hc-num-v">{h.db.kcal ?? '—'}</span>
-                        <small>{h.db.kcal ? 'kcal' : ''}</small>
-                      </b>
-                    </div>
-                    <div className="v5-hc-num">
-                      <span className="v5-hc-num-k">나트륨</span>
-                      <b data-testid="hero-sodium">
-                        <span className="v5-hc-num-v">{h.db.sodium ?? '—'}</span>
-                        <small>{h.db.sodium ? 'mg' : ''}</small>
-                      </b>
-                    </div>
-                  </div>
-                  <p className="v5-hc-dbsafety" data-testid="hero-db-safety">
-                    {h.dbSafety}
-                  </p>
+                  )}
                 </div>
               </div>
 
@@ -201,35 +230,46 @@ export function PosterHome({ products, tabCounts, week, factsByGroup, totals, db
               </p>
 
               <div className="v5-hc-foot">
-                <Link href="/scan" className="v5-hc-cta" data-testid="hero-card-cta">
-                  내 간식도 뒷면 찍어 보기 →
+                <Link href={scanPath(h.slug)} className="v5-hc-cta" data-testid="hero-card-cta">
+                  이 제품 뒷면 찍기 →
                 </Link>
                 <Link href={productPath(h.slug)} className="v5-hc-more" data-testid="hero-card-more">
                   전체 뒷면 상세 →
                 </Link>
               </div>
+              <div className="home-save" data-testid="home-save">
+                <SaveProduct key={h.slug} slug={h.slug} name={h.name} />
+                <span>다음 주 측정 알림도 설정할 수 있어요.</span>
+              </div>
             </div>
 
             <p className="v5-hero-src" data-testid="v5-hero-source">
-              출처 · GenRank.com {week} 측정 · 식약처 공식 DB
+              출처: GenRank.com {week} 측정 · AI {totals.models}곳 답변 {totals.answers}개
             </p>
           </div>
         </div>
       </section>
 
-      {/* ================= 1,413개 제품 검색 & 묶음 필터 (매대) ================= */}
+      <div className="home-weekly">
+        <LiveAnswers questionSlug={questionSlug} productSlug={selected.slug} />
+      </div>
       <section className="v5-shelf" id="shelf" aria-labelledby="v5-shelf-title">
         <div className="v5-shelf-head">
-          <p className="v5-shelf-kicker">전체 매대</p>
-          <h2 className="v5-shelf-title" id="v5-shelf-title">
-            {products.length.toLocaleString()}개 제품 검색 &amp; 묶음 필터
-          </h2>
+          <h2 className="v5-shelf-title" id="v5-shelf-title">매대에서 골라 보세요</h2>
           <p className="v5-shelf-sub" data-testid="shelf-sub">
-            제품을 누르면 렌즈 안에서 AI 답변 원문과 식약처 공식 DB를 한눈에 대조합니다. 식약처 공식 DB와 이름이 맞은{' '}
-            <b data-testid="shelf-sub-db">{tabCounts.db.toLocaleString()}개</b> 제품(초록색 ✓ 배지 · 식약처 DB 확인됨)을 먼저 보여 드리고, 나머지{' '}
-            {Math.max(0, products.length - tabCounts.db).toLocaleString()}개는 누르면 ‘미등록’을 그대로 밝힙니다. {signatures.length}개 대표 제품과 아이 먹거리 · 제로·저당 · 수입 과자 · 단백질·건강 ·
-            커피·차 · 편의점 간편식까지 {products.length.toLocaleString()}개 전수 검색됩니다.
+            식약처 DB와 이름이 일치한 <b data-testid="shelf-sub-db">{tabCounts.db.toLocaleString()}개</b>에만 초록색 ✓ 배지를 붙였어요.{' '}
+            나머지 {unmatched.toLocaleString()}개는 영양 수치를 비워 두었습니다.
           </p>
+          <div className="home-coverage">
+            <span>유사한 이름 {candidates}개</span>
+            <span>두 글자 이하 {reasons.length - candidates}개</span>
+            <span>일치하는 이름 없음 {(unmatched - reasons.length).toLocaleString()}개</span>
+            {guardExample && (
+              <button type="button" onClick={() => pickResult(guardExample)}>
+                죠스바 제로에 일반 죠스바 수치를 쓰지 않은 이유 →
+              </button>
+            )}
+          </div>
         </div>
         <AisleShelf
           embedded

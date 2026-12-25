@@ -1,5 +1,13 @@
 /** 「다음 측정일 캘린더(.ics) 저장」 — 매주 일요일 09:00(KST) 새 GenRank 측정을 확인하라는 반복 일정. */
 
+/** 일요일 09:00 KST = 일요일 00:00 UTC. 저장 시점 이후의 첫 알림을 고른다. */
+export function nextReminderDay(now = new Date()): string {
+  const next = new Date(now);
+  next.setUTCHours(0, 0, 0, 0);
+  next.setUTCDate(next.getUTCDate() + 7 - next.getUTCDay());
+  return next.toISOString().slice(0, 10);
+}
+
 export interface IcsArgs {
   /** 장바구니에 담은 제품 이름 (없으면 전체 안내 문구) */
   names: string[];
