@@ -62,7 +62,15 @@ AI 6곳(Claude Haiku 5.5 · Gemini 3.5 Flash-Lite · GPT-6 Luna · Google AI Ove
 ### 3. 시연 영상 v5.4 — 78.6초 · 설명형 내레이션 · CC 자막 SRT
 
 - [`docs/demo/back-label-demo-v5-4-sync.mp4`](docs/demo/back-label-demo-v5-4-sync.mp4) — 78.57초 · 1280×720 · H.264 30fps · AAC 48kHz 스테레오 · 8.1MB · 설명형 내레이션 −15.0 LUFS · 단일 줄 자막 이음새 0.
-- YouTube CC 자막 [`docs/demo/captions-v5-4-sync.srt`](docs/demo/captions-v5-4-sync.srt) · 합성 스크립트 `docs/demo/make-captions-v5-4-sync.py` · `mix-audio-v5-4-sync.py` · `build-final-v5-4-sync.py` · `narration-v5-4-sync.json`(내레이션 오디오 조각·검수 프레임·렌더 폰트는 `.gitignore` — 재생성 가능).
+- YouTube CC 자막 [`docs/demo/captions-v5-4-sync.srt`](docs/demo/captions-v5-4-sync.srt) (21줄) · 합성 스크립트 `docs/demo/make-captions-v5-4-sync.py` · `mix-audio-v5-4-sync.py` · `build-final-v5-4-sync.py` · `narration-v5-4-sync.json`(내레이션 오디오 조각·검수 프레임·렌더 폰트는 `.gitignore` — 재생성 가능).
+
+### 4. 라이브 재배포 · YouTube 공개(+CC) · GenRank 0092 제출 (2026-12-25)
+
+- **GitHub**: <https://github.com/woodeastern2-pixel/back-label> `main` — v5.4 코드 커밋 `aa762b0`(이후 README 갱신 커밋 포함). `data/public-raw/`·내레이션 오디오 조각·검수 프레임·렌더 폰트·중간 MP4 는 `.gitignore` 로 제외.
+- **AWS Amplify Gen3 재배포**(us-east-1 · `easternwood-studio`): CloudShell 에서 `git pull --ff-only origin main` → `aws amplifygen3 deploy -e production` → **DeploymentID `u7yak5ufve` · `✓ Deployment succeeded!` (33s) · `✓ https://back-label.amplify.app answers 200`**.
+- **라이브 검증**: `BASE=https://back-label.amplify.app node scripts/verify-v5.mjs` → **통과 540 · 실패 0** (화면 `식약처 DB 확인됨 253` · `1,160개 미등록` 반영) · `/` `/scan` `/facts` `/p` `/p/불닭볶음면` `/p/빠삐코` 등 HTTP 200 확인 · 스크린샷 [`docs/screenshots-v5-3/`](docs/screenshots-v5-3/) 라이브 캡처로 갱신 · 증빙 [`work/genrank-2027/evidence/live-v5-4-verified/`](../evidence/live-v5-4-verified/).
+- **YouTube 공개 업로드**: **<https://youtu.be/cq3QN2XZxlI>** — 채널 John Han(@JohnHan-k3g) · 제목 `뒷면 스티커 — AI 추천 간식, 식약처 DB·뒷면 사진으로 바로 확인 (GenRank 2027)` · **1:19** · **공개(Public)** · 한국어 CC 자막 `captions-v5-4-sync.srt` 게시(수동 한국어 트랙 + 자동 자막). 설명란에 라이브·GitHub·정직한 수치 포함.
+- **GenRank 2027 개발 트랙(참가번호 0092)**: 작품명 `뒷면 스티커` · 라이브 `https://back-label.amplify.app` · GitHub 커밋 · YouTube `https://youtu.be/cq3QN2XZxlI` 로 재제출.
 
 ---
 
@@ -563,7 +571,7 @@ back-label/
 ### AWS Amplify 호환
 
 `amplify.jsonc`는 기존 `ai-chwijae-note`와 같은 Next.js Amplify 어댑터 설정입니다. `next.config.ts`의 `outputFileTracingIncludes`로 `data/**`, `assets/fonts/**`를 번들에 포함합니다.
-**v5.3에서 GitHub 공개 저장소(`woodeastern2-pixel/back-label`) 푸시 + AWS Amplify(Gen3 · `aws amplifygen3 create --yes` → `aws amplifygen3 deploy -e production`) 라이브 배포를 마쳤습니다 → <https://back-label.amplify.app>** (DeploymentID `t0xwq9d77k` · `✓ Deployment succeeded!`). v5.1·v5.2 작업은 로컬 구현·검증까지만 했습니다.
+**v5.3에서 GitHub 공개 저장소(`woodeastern2-pixel/back-label`) 푸시 + AWS Amplify(Gen3 · `aws amplifygen3 create --yes` → `aws amplifygen3 deploy -e production`) 라이브 배포를 마쳤습니다 → <https://back-label.amplify.app>** (DeploymentID `t0xwq9d77k` · `✓ Deployment succeeded!`). v5.4에서 `main` 최신 커밋으로 재배포했습니다(DeploymentID `u7yak5ufve` · 라이브 540검사 통과 · `253` 반영). v5.1·v5.2 작업은 로컬 구현·검증까지만 했습니다.
 
 - **Amplify Gen3 한도와 렌더 방식(v5.3.1)**: ① 라우트 설정 409,600바이트(1,481 정적 페이지 → 4,515라우트 ≈ 1.04MB 거절) ② Edge 가 한글 URI 라우팅 규칙 거절 ③ 라우팅 규칙 정규식 길이 한도(2,262~4,004자 묶음 4개 거절). → 제품 `/p/[slug]`·질문 `/q/[slug]` 는 `dynamicParams = true` 주문형(서버리스) 렌더, 정적은 11개 페이지. 매니페스트 12,903바이트·44라우트·최장 규칙 613자·compute 번들 75MB.
 - `next.config.ts` `outputFileTracingIncludes`) 는 `./assets/fonts/**/*` 만 — 예전 `./data/**/*` 는 `data/public-raw` 218MB 를 번들에 넣어 compute 번들 한도(250MB)를 넘겼습니다(`data/snapshot.json` 은 `import` 로 이미 번들).
