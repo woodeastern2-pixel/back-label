@@ -1,6 +1,8 @@
 import 'server-only';
 import { createGenRankClient } from '@/lib/genrankApi';
 import { getQuestion, productMap } from '@/lib/snapshot';
+import { evidenceSnippets } from '@/lib/liveDiscovery';
+import { findMentionQuote } from '@/lib/liveQuote';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,9 +14,20 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (!question) return Response.json({ error: '등록한 질문이 아닙니다.' }, { status: 404 });
   const result = await getLatest(question);
   // The page uses local product slugs, which can differ from the GenRank entity slug.
-  const rows = result.rows.map(row => ({
-    ...row, entities: row.entities.flatMap(id => catalog.has(id) ? [catalog.get(id)!] : []),
-  }));
+  // 원문 전체(text)는 내보내지 않고, 제품별 인용(quotes)과 항목별 근거 문장(snippets)만 싣는다.
+  const rows = result.rows.map(({ text, ...row }) => {
+    const quotes: Record<string, string> = {};
+    const entities: string[] = [];
+    for (const id of row.entities) {
+      const local = catalog.get(id);
+      if (!local) continue;
+      entities.push(local);
+      const name = productMap.get(local)?.name ?? id;
+      const quote = findMentionQuote(text, name);
+      if (quote) quotes[local] = quote;
+    }
+    return { ...row, entities, quotes, snippets: evidenceSnippets(text) };
+  });
   // Do not let a cached response labelled as a fresh request cross the next Korean Sunday.
   const sunday = Date.parse(result.week + 'T00:00:00+09:00') + 7 * 86400000;
   const ttl = Math.max(0, Math.min(3600, Math.floor((sunday - Date.now()) / 1000)));

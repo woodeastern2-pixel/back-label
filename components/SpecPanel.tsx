@@ -94,16 +94,15 @@ export function SpecPanel({ product, fact, week, dbNote, inBasket, onToggleBaske
         )}
       </div>
       <h2 className="pa-title">{product.name}</h2>
+      <div className="spec-source spec-source--v7">
+        <QuestionSource slug={qSlug} label={product.name} />
+        <span>{week} 측정 · 출처: GenRank.com</span>
+      </div>
       <div className="pa-quote">
         {q ? `“${q.text}”` : 'AI 답변의 추천 목록에 이름이 올랐지만, 이 제품을 설명한 문장은 찾지 못했습니다.'}
       </div>
       <div className="pa-model">
         {q ? `— ${q.modelName} · Q. ${q.questionText}` : `— GenRank.com ${week} 측정 응답 · 질문 ${product.questionCount}개 · AI ${product.modelCount}곳`}
-      </div>
-
-      <div className="spec-source">
-        <QuestionSource slug={qSlug} label={product.name} />
-        <span>{week} 측정</span>
       </div>
 
       <ol className="v5-panel-steps">

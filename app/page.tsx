@@ -5,6 +5,7 @@ import { SIGNATURES, dbNoteFrom, factLineFor, isDbVerified, type FactLine, type 
 import type { SafetyTotals } from '@/lib/parentCheck';
 import report from '@/data/public-db-report.json';
 import type { GroupKey } from '@/lib/types';
+import { SITE_URL } from '@/lib/site';
 import './home-v6.css';
 
 export const metadata: Metadata = {
@@ -46,6 +47,20 @@ export default function HomePage() {
   };
   // 브라우저에는 원문 전체나 공공 DB의 후보명 대신 질문 링크와 구분에 필요한 코드만 전달한다.
   const questions = Object.fromEntries(snapshot.questions.map(({ slug, text, genrankUrl }) => [slug, { text, genrankUrl }]));
+  const questionProducts = Object.fromEntries(snapshot.questions.map(({ slug, productSlugs }) => [slug, productSlugs]));
+  const questionStats = Object.fromEntries(
+    snapshot.questions.map(({ slug, stats }) => [
+      slug,
+      {
+        answers: stats.answers,
+        kcal: stats.kcalStated,
+        sugar: stats.sugarStated,
+        sodium: stats.sodiumStated,
+        sweetener: stats.sweetenerSpecific,
+        origin: stats.originStated,
+      },
+    ]),
+  );
   const unmatched = new Set(products.filter((p) => !isDbVerified(p)).map((p) => p.slug));
   const review: Record<string, 'short' | 'candidate'> = {};
   for (const { slug, reason } of report.unmatched) {
@@ -67,6 +82,9 @@ export default function HomePage() {
       dbNote={db.note}
       examples={HERO_SLUGS.filter(({ slug }) => products.some((p) => p.slug === slug))}
       questions={questions}
+      questionProducts={questionProducts}
+      questionStats={questionStats}
+      siteUrl={SITE_URL}
       review={review}
       safetyTotals={safetyTotals}
     />

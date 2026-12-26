@@ -4,15 +4,31 @@ import { nextWeekStart } from './facts';
 import type { Question } from './types';
 
 type Reason = 'unconfigured' | 'timeout' | 'unavailable' | 'limited' | 'empty' | 'invalid' | 'previous';
-type Row = { model: string; excerpt: string; entities: string[]; stated: string[] };
+export type Row = { model: string; excerpt: string; entities: string[]; stated: string[]; text: string };
 type Reading = { week: string; rows: Row[]; omitted: number };
+/** 한 주 측정의 항목별 언급 답변 수 — 스냅샷 기준 주(q.stats)에서 그대로 가져온 값 */
+export type Baseline = {
+  week: string;
+  answers: number;
+  sugar: number;
+  kcal: number;
+  sodium: number;
+  sweetener: number;
+  origin: number;
+};
 export type WeeklyResult = Reading & {
   source: 'live' | 'cache' | 'snapshot';
   reason?: Reason;
-  baseline: { week: string; answers: number; sugar: number };
+  baseline: Baseline;
   question: string;
   slug: string;
 };
+/** /api/genrank/[slug] 가 브라우저로 보내는 행 — 원문 전체(text)는 빼고, 제품별 인용(quotes)과 항목별 근거 문장(snippets)을 싣는다. */
+export type ApiRow = Omit<Row, 'text'> & {
+  quotes: Record<string, string>;
+  snippets: Partial<Record<'kcal' | 'sugar' | 'sodium' | 'sweetener' | 'origin', string>>;
+};
+export type WeeklyApiResult = Omit<WeeklyResult, 'rows'> & { rows: ApiRow[] };
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -29,16 +45,24 @@ function object(v: unknown): v is Record<string, unknown> {
 }
 function row(model: string, raw: string, entities: string[]): Row {
   const a = analyzeText(raw);
+  const text = stripMarkdown(raw);
   return {
     model, entities,
-    excerpt: stripMarkdown(raw).replace(/\s+/g, ' ').trim().slice(0, 180),
+    excerpt: text.replace(/\s+/g, ' ').trim().slice(0, 180),
     stated: [a.statedSugar && '당류', a.statedKcal && '열량', a.statedSodium && '나트륨',
       a.sweeteners.length > 0 && '감미료 이름', a.origin && '원산지'].filter((x): x is string => !!x),
+    text,
   };
 }
 function snapshotReading(q: Question): Reading {
   return { week: q.weekStart, omitted: 0,
     rows: q.answers.map(a => row(a.modelName, a.text, a.entities.map(e => e.slug))) };
+}
+function baselineOf(q: Question): Baseline {
+  return {
+    week: q.weekStart, answers: q.stats.answers, sugar: q.stats.sugarStated, kcal: q.stats.kcalStated,
+    sodium: q.stats.sodiumStated, sweetener: q.stats.sweetenerSpecific, origin: q.stats.originStated,
+  };
 }
 
 /** Do not use recommendations as nutrition facts. Count only evidence in successful answers from ONE week. */
@@ -77,7 +101,7 @@ export function createGenRankClient(
     const entry = entries.get(q.slug) ?? { retry: 0 };
     const result = (source: WeeklyResult['source'], reason?: Reason): WeeklyResult => ({
       ...(entry.good ?? snapshotReading(q)), source, reason, question: q.text, slug: q.slug,
-      baseline: { week: q.weekStart, answers: q.stats.answers, sugar: q.stats.sugarStated },
+      baseline: baselineOf(q),
     });
     const fallback = (reason?: Reason) => result(entry.good ? 'cache' : 'snapshot', reason);
     if (!key?.trim()) return fallback('unconfigured');

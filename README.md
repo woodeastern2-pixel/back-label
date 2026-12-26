@@ -6,6 +6,15 @@
 
 [출처: GenRank.com](https://www.genrank.com/ko-kr) · 기준 주 2026-12-20 · 모델 6개 · 질문 57개 · 답변 342개 · 제품명 1,413개
 
+## v7 — 선택 전 안전핀, A vs B 확인 스티커
+
+같은 GenRank 질문에서 AI가 추천한 두 제품(A·B)을 한 장의 스티커로 나란히 비교합니다. 항목은 **당류 · 열량 · 나트륨 · 감미료 · 알레르기 · 원산지 · 품질인증** 7개이고, 칸마다 네 상태 배지 중 하나가 붙습니다 — **AI 말함 / AI 빠뜨림 / 식약처 확인됨 / 직접 촬영 필요**. 빠진 칸을 누르면 그 제품을 들고 `/scan?product=…` 로 넘어가고, **링크 복사 · 요약 텍스트 복사**로 결과를 바로 공유합니다(공유 링크 `/?a=…&b=…`).
+
+- **실시간 응답이 카드의 중심 데이터**: 홈 히어로와 제품 상세의 AI 답변·모델명·측정일·누락 항목을 `/api/genrank/{질문}` 실시간 응답(제품별 인용 `quotes` · 항목별 근거 문장 `snippets` 포함)으로 갱신합니다. 실패할 때만 기준 주 스냅샷으로 돌아가고 그렇다고 표시합니다.
+- **이 서비스 아니면 알 수 없는 발견**: 항목별 말한 모델 수/분모(예: 감미료 이름 1/6), 모델별 누락 매트릭스, 엇갈린 원문 인용, 같은 제품의 식약처 공식값을 나란히 보여 줍니다. 숫자는 모두 그 응답에서 런타임에 계산합니다(`lib/liveDiscovery.ts`).
+- **GenRank 원문 질문 보기 ↗**: 비교 스티커 A·B, 홈 포커스 패널, 제품 상세, 전체 제품 목록, 장바구니의 제품 정보 바로 옆에 그 제품이 추천된 GenRank 질문 직결 링크를 둡니다(질문 슬러그 → `https://www.genrank.com/ko-kr/q/{slug}`, 1,413개 제품 전수 확인).
+- **장바구니**: ‘내가 고른 이유’ 입력, 확인 상태(확인 완료 N칸 / 직접 촬영 필요 M칸), 매주 GenRank 새 측정일 기준 재확인 배지, 기준 주 대비 변경 사항(당류 수치 0→1 등)을 표시합니다.
+
 ## 첫 화면에서 어디까지 보이나요?
 
 <a href="docs/screenshots-v6/home-390.webp"><img src="docs/screenshots-v6/home-390.webp" width="218" alt="휴대폰에서 검색창, AI 답변과 식약처 당류·나트륨을 확인하는 화면"></a>
@@ -24,7 +33,7 @@
 
 ## 쓴 GenRank.com API 경로
 
-[서버에서 요청하는 코드](lib/genrankApi.ts) · [Next.js 라우트](app/api/genrank/%5Bslug%5D/route.ts) · [화면에서 결과를 쓰는 코드](components/LiveAnswers.tsx) · [GenRank API 문서](https://www.genrank.com/data/api)
+[서버에서 요청하는 코드](lib/genrankApi.ts) · [Next.js 라우트](app/api/genrank/%5Bslug%5D/route.ts) · [화면에서 결과를 쓰는 코드](components/LiveDiscovery.tsx) · [A vs B 스티커](components/SafetyPinCard.tsx) · [GenRank API 문서](https://www.genrank.com/data/api)
 
 ```http
 GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko
@@ -106,8 +115,8 @@ npm run ocr:stress:eval -- --enhance
 npm start
 ```
 
-- 로컬에서 단위 테스트 **85/85**와 [기존 브라우저 회귀 검사 **540/540**](docs/screenshots-v6/regression.txt)를 통과했습니다. API 성공·실패·주 변경은 테스트 응답으로 재현했고, 캡처에서는 키가 없는 경우의 동작을 확인했습니다.
-- [v6 브라우저 검사](scripts/verify-v6.mjs)는 홈, 촬영, 근거, 목록, 제품 상세, 질문 상세, 장바구니의 HTML 출처 문구와 대표 주소, 1200 × 630 PNG 공유 이미지를 확인합니다. 42개 화면에서 가로 넘침과 콘솔 오류가 없었고, 제품 1,413개와 질문 57개의 원문 링크가 자료와 일치했습니다. 외부 원문 사이트의 개별 응답 상태를 모두 검사한 것은 아닙니다.
+- 로컬에서 단위 테스트 **101/101**(v7 안전핀·발견 집계·공유·원문 링크 16건 포함)와 [기존 브라우저 회귀 검사 **540/540**](docs/screenshots-v6/regression.txt)를 통과했습니다. API 성공·실패·주 변경은 테스트 응답으로 재현했고, 캡처에서는 키가 없는 경우의 동작을 확인했습니다.
+- [v7 브라우저 검사](scripts/verify-v7.mjs)는 v6 검사에 더해 첫 화면의 실시간 배지·A vs B 스티커·4상태 배지·`GenRank 원문 질문 보기` 링크(비교 카드·제품 상세·목록 1,413개)·발견 블록·공유·장바구니 재확인 배지·고른 이유 저장을 확인합니다. 42개 화면에서 가로 넘침과 콘솔 오류가 없었습니다. 외부 원문 사이트의 개별 응답 상태를 모두 검사한 것은 아닙니다.
 - Next.js 16 빌드에서 정적 페이지 11개를 생성합니다. 제품과 질문 상세는 요청 시 생성합니다. 개발 중에는 `npm run dev`를 사용하세요.
 
 ### AWS Amplify Gen3 배포
@@ -117,7 +126,7 @@ npm start
 ```sh
 bash scripts/deploy-amplify.sh
 BASE=https://back-label.amplify.app node scripts/verify-v5.mjs
-BASE=https://back-label.amplify.app node scripts/verify-v6.mjs
+BASE=https://back-label.amplify.app node scripts/verify-v7.mjs
 ```
 
 마지막 두 명령은 Chromium을 설치한 검증 환경에서 실행하세요. [이전 버전의 README와 개발 기록](https://github.com/woodeastern2-pixel/back-label/blob/cf768b38fcd54085a662594af5d8c5503dd2ec36/README.md)에서 데이터 수집 과정과 변경 이력을 확인할 수 있습니다.

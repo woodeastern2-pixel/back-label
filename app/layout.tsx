@@ -3,6 +3,7 @@ import './globals.css';
 import './v3.css';
 import './v4.css';
 import './v5.css';
+import './v7.css';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';

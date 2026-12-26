@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { LiveAnswers } from '@/components/LiveAnswers';
+import { LiveDiscovery } from '@/components/LiveDiscovery';
+import { ProductLive } from '@/components/ProductLive';
 import { QuestionSource } from '@/components/QuestionSource';
 import { SaveProduct } from '@/components/SaveProduct';
 import { XRayStage } from '@/components/XRayStage';
@@ -143,34 +144,25 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {p.questionCount}개
           </p>
           <h1 className="v5-pd-title">{p.name}</h1>
-          <blockquote className="v5-pd-quote">
-            {p.quote
-              ? `“${p.quote.text}”`
-              : 'AI 답변의 추천 목록에 이름이 올랐지만, 이 제품을 설명한 문장은 찾지 못했습니다.'}
-            <cite>
-              — {p.quote ? `${p.quote.modelName} · Q. ${p.quote.questionText}` : `GenRank.com ${snapshot.meta.measuredWeek} 측정 응답 · 질문 ${p.questionCount}개`}
-            </cite>
-          </blockquote>
-
-          {/* v5.1 — 실제 AI에게 물은 질문(GenRank 원문 링크) + AI 답변에 빠진 항목 요약 */}
-          <p className="v5-pd-question" data-testid="product-question">
-            <span className="v5-pd-q-k">실제 질문</span>
-            <b>“{questionText}”</b>
-            <a href={genrankUrl} target="_blank" rel="noopener noreferrer" className="v5-pd-genrank" data-testid="product-genrank">
-              출처: GenRank.com · 원문 ↗
-            </a>
-            <em className="v5-pd-date">측정일 {genrankDate}</em>
-          </p>
-          <p className="v5-pd-missing" data-testid="product-missing">
-            <span>
-              AI 답변에 없는 정보: <b>{missingText}</b>
-            </span>
-            {mentionedText ? <em>AI가 말한 항목: {mentionedText}</em> : null}
-          </p>
+          <ProductLive
+            productSlug={p.slug}
+            productName={p.name}
+            questionSlug={quoteSlug}
+            questionText={questionText}
+            genrankUrl={genrankUrl}
+            quoteText={p.quote?.text ?? null}
+            quoteModel={p.quote?.modelName ?? null}
+            week={snapshot.meta.measuredWeek}
+            genrankDate={genrankDate}
+            missingText={missingText}
+            mentionedText={mentionedText}
+            questionCount={p.questionCount}
+            modelCount={p.modelCount}
+          />
           <div className="v5-pd-actions">
             <a href="#parent-order" className="v5-hero-link">식약처 자료 확인 ↓</a>
             <Link href={scanPath(p.slug)} className="v5-cta" data-testid="product-scan">이 제품 뒷면 찍기</Link>
-            <SaveProduct slug={p.slug} name={p.name} />
+            <SaveProduct slug={p.slug} name={p.name} week={snapshot.meta.measuredWeek} />
           </div>
           <ul className="v5-pd-tags">
             <li className={nut ? 'is-db-on' : 'is-db-off'} data-testid="product-db-badge">
@@ -182,7 +174,25 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </header>
 
       <div className="v5-wrap">
-        {quoteSlug ? <LiveAnswers questionSlug={quoteSlug} productSlug={p.slug} /> : null}
+        {quoteSlug ? (
+          <LiveDiscovery
+            questionSlug={quoteSlug}
+            questionText={questionText}
+            genrankUrl={genrankUrl}
+            week={snapshot.meta.measuredWeek}
+            fallback={{
+              answers: quoteQuestion?.stats.answers ?? snapshot.meta.totals.answers,
+              kcal: quoteQuestion?.stats.kcalStated ?? 0,
+              sugar: quoteQuestion?.stats.sugarStated ?? 0,
+              sodium: quoteQuestion?.stats.sodiumStated ?? 0,
+              sweetener: quoteQuestion?.stats.sweetenerSpecific ?? 0,
+              origin: quoteQuestion?.stats.originStated ?? 0,
+            }}
+            pinProducts={[shelf]}
+            productSlug={p.slug}
+            compact
+          />
+        ) : null}
 
         {/* ============ 부모 확인 순서 5단 ============ */}
         <section id="parent-order" className="v5-pd-order" data-testid="parent-order" aria-labelledby="v5-order-title">
@@ -479,7 +489,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <p className="safety-line">
             출처: GenRank.com ·{' '}
             <a href={genrankUrl} target="_blank" rel="noopener noreferrer" data-testid="product-genrank-foot">
-              ‘{questionText}’ 질문 원문 보기 ↗
+              ‘{questionText}’ GenRank 원문 질문 보기 ↗
             </a>{' '}
             · 측정일 {genrankDate}
           </p>

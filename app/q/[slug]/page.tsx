@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { LiveAnswers } from '@/components/LiveAnswers';
-import { getQuestion, snapshot } from '@/lib/snapshot';
+import { LiveDiscovery } from '@/components/LiveDiscovery';
+import { getQuestion, snapshot, toShelfProduct } from '@/lib/snapshot';
 import { SWEETENER_NAMES } from '@/lib/detect';
 import { decodeSlugParam, genrankQuestionUrl, productPath } from '@/lib/slug';
 import type { Question } from '@/lib/types';
@@ -85,6 +85,12 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
   const q = getQuestion(decodeSlugParam(slug));
   if (!q) notFound();
   const s = q.stats;
+  // 같은 질문에서 AI가 추천한 제품 중 식약처 DB 확인이 된 것 상위 3개 — AI가 한 말 vs 식약처 공식값 나란히
+  const pinProducts = q.productSlugs
+    .map((slug) => snapshot.products.find((p) => p.slug === slug))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p) && Boolean(p!.mfds.nutrition))
+    .slice(0, 3)
+    .map(toShelfProduct);
 
   return (
     <div className="wrap v5-q">
@@ -98,12 +104,26 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
           출처: GenRank.com · {snapshot.meta.measuredWeek} 측정 · AI {q.answers.length}곳의 응답 원문 전문입니다. 노란 형광펜은 열량(kcal),
           분홍 형광펜은 당류 g, 주황은 감미료, 초록은 ‘원산지’ — 아래 숫자는 이 원문에서 규칙으로 다시 센 값입니다.{' '}
           <a href={genrankQuestionUrl(q.slug)} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700, textDecoration: 'underline' }}>
-            GenRank.com 원문 질문 페이지 ↗
+            GenRank 원문 질문 보기 ↗
           </a>
         </p>
       </header>
 
-      <LiveAnswers questionSlug={q.slug} />
+      <LiveDiscovery
+        questionSlug={q.slug}
+        questionText={q.text}
+        genrankUrl={genrankQuestionUrl(q.slug)}
+        week={snapshot.meta.measuredWeek}
+        fallback={{
+          answers: s.answers,
+          kcal: s.kcalStated,
+          sugar: s.sugarStated,
+          sodium: s.sodiumStated,
+          sweetener: s.sweetenerSpecific,
+          origin: s.originStated,
+        }}
+        pinProducts={pinProducts}
+      />
       <h2 className="section-title">기준 주 {q.weekStart} 응답 분석</h2>
       <div className="stat-strip" data-testid="q-stats">
         <span className="s">

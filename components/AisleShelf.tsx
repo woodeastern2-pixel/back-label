@@ -22,7 +22,7 @@ import {
   type ShelfTabKey,
 } from '@/lib/aisle';
 import { addBasketItem, readBasket, removeBasketItem, BASKET_EVENT } from '@/lib/basket';
-import { productPath } from '@/lib/slug';
+import { genrankQuestionUrl, productPath } from '@/lib/slug';
 import type { SafetyTotals } from '@/lib/parentCheck';
 import { PackArt } from './PackArt';
 import { XRayStage } from './XRayStage';
@@ -115,9 +115,22 @@ function ShelfSlot({ product, ps, onPick, picked, mobile }: SlotProps) {
         </span>
       ) : null}
       {!mobile ? (
-        <span className="as-shelf-tag" aria-hidden="true">
-          {no ? <b>{no}</b> : null}
-          <span>{short}</span>
+        <span className="as-shelf-tag">
+          <span className="as-shelf-tag-text" aria-hidden="true">
+            {no ? <b>{no}</b> : null}
+            <span>{short}</span>
+          </span>
+          <a
+            className="as-tag-src"
+            href={genrankQuestionUrl(product.quote?.questionSlug ?? product.questions[0] ?? '')}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${product.name} · GenRank 원문 질문 보기 (새 창)`}
+            title="GenRank 원문 질문 보기"
+            onClick={(e) => e.stopPropagation()}
+          >
+            원문↗
+          </a>
         </span>
       ) : null}
     </div>
@@ -217,12 +230,12 @@ export function AisleShelf({ products, tabCounts, week, factsByGroup, totals, db
       const items = readBasket();
       const has = items.some((x) => x.slug === p.slug);
       if (has) removeBasketItem(p.slug);
-      else addBasketItem({ slug: p.slug, name: p.name, addedAt: new Date().toISOString() });
+      else addBasketItem({ slug: p.slug, name: p.name, addedAt: new Date().toISOString(), savedWeek: week });
       setBasketSlugs(readBasket().map((x) => x.slug));
     } catch {
       /* 저장 공간 권한이 막힌 경우 — 기존 장바구니 페이지에서 다시 시도 안내 */
     }
-  }, []);
+  }, [week]);
 
   /* ---------- ESC 닫기 ---------- */
   useEffect(() => {

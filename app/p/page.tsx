@@ -74,8 +74,8 @@ export default function ProductsIndex() {
                         <td>
                           <Link className="pname" href={productPath(p.slug)} prefetch={false}>
                             {p.name}
-                          </Link>
-                          <QuestionSource slug={p.quote?.questionSlug ?? p.questions[0]} label={p.name} compact />
+                          </Link>{' '}
+                          <QuestionSource slug={p.quote?.questionSlug ?? p.questions[0]} label={p.name} />
                         </td>
                         <td className="v5-pt-muted" data-label="AI 언급">
                           {p.modelCount}곳 · {p.mentionCount}회

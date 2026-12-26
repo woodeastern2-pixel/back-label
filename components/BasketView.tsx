@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
-import { clearBasket, readBasket, removeBasketItem, type BasketItem } from '@/lib/basket';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { clearBasket, readBasket, removeBasketItem, setBasketReason, type BasketItem } from '@/lib/basket';
 import { buildIcs, downloadText, nextReminderDay } from '@/lib/ics';
+import { nextWeekStart } from '@/lib/facts';
+import { diffFromBaseline, type ChangeNote } from '@/lib/liveDiscovery';
+import type { WeeklyApiResult } from '@/lib/genrankApi';
 import { productPath, scanPath } from '@/lib/slug';
 import { QuestionSource } from './QuestionSource';
 
@@ -13,6 +16,10 @@ export interface CatalogEntry {
   group: string;
   questionSlug: string;
   line: string;
+  /** v7 — 선택 전 안전핀 확인 상태: 확인 완료(AI 말함 + 식약처 확인됨) / 직접 촬영 필요 */
+  confirmed: number;
+  scanNeeded: number;
+  verified: boolean;
 }
 
 interface Props {
@@ -21,11 +28,15 @@ interface Props {
   siteUrl: string;
 }
 
+const SOURCE_LABEL = { live: '실시간 조회', cache: '최근 정상 조회', snapshot: '스냅샷 기준일' } as const;
+
 /** 장바구니 — localStorage에만 저장 (계정 없음). 읽기 실패 시 [다시 시도] 안내. */
 export function BasketView({ catalog, week, siteUrl }: Props) {
   const [items, setItems] = useState<BasketItem[] | null>(null);
   const [readError, setReadError] = useState(false);
   const [status, setStatus] = useState<string>('');
+  const [live, setLive] = useState<Record<string, WeeklyApiResult | null>>({});
+  const [attempt, setAttempt] = useState(0);
 
   const load = useCallback(() => {
     try {
@@ -40,6 +51,40 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
   useEffect(() => {
     load();
   }, [load]);
+
+  const questionSlugs = useMemo(() => {
+    if (!items) return [];
+    return [...new Set(items.map((it) => catalog[it.slug]?.questionSlug).filter((s): s is string => Boolean(s)))];
+  }, [items, catalog]);
+
+  // v7 — 매주 GenRank 새 측정일 기준 재확인: 담긴 제품의 질문을 실시간 /api/genrank 로 다시 조회해 기준 주와 달라진 항목을 표시한다.
+  useEffect(() => {
+    if (!questionSlugs.length) return;
+    const abort = new AbortController();
+    let active = true;
+    const timer = setTimeout(() => abort.abort(), 8000);
+    (async () => {
+      const next: Record<string, WeeklyApiResult | null> = {};
+      await Promise.all(
+        questionSlugs.map(async (slug) => {
+          try {
+            const r = await fetch('/api/genrank/' + encodeURIComponent(slug), { signal: abort.signal });
+            if (!r.ok) throw new Error();
+            const payload: WeeklyApiResult = await r.json();
+            next[slug] = payload.slug === slug && payload.rows?.length ? payload : null;
+          } catch {
+            next[slug] = null;
+          }
+        }),
+      );
+      if (active) setLive(next);
+    })().finally(() => clearTimeout(timer));
+    return () => {
+      active = false;
+      abort.abort();
+      clearTimeout(timer);
+    };
+  }, [questionSlugs, attempt]);
 
   const remove = (slug: string) => {
     try {
@@ -71,6 +116,14 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
     }
   };
 
+  const changeReason = (slug: string, value: string) => {
+    try {
+      setItems(setBasketReason(slug, value));
+    } catch {
+      setStatus('고른 이유를 저장하지 못했어요. 브라우저의 저장 공간을 확인해 주세요.');
+    }
+  };
+
   if (readError) {
     return (
       <div className="empty-box" role="alert" data-testid="basket-read-error">
@@ -99,6 +152,10 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
     );
   }
 
+  const nextWeek = nextWeekStart(week);
+  const confirmedSum = items.reduce((n, it) => n + (catalog[it.slug]?.confirmed ?? 0), 0);
+  const scanSum = items.reduce((n, it) => n + (catalog[it.slug]?.scanNeeded ?? 0), 0);
+
   return (
     <div data-testid="basket-filled">
       <div className="basket-bar">
@@ -112,21 +169,76 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
           제품 더 보기
         </Link>
       </div>
+
+      <div className="v7-basket-summary" data-testid="basket-summary">
+        <span className="v7-chip v7-chip--ok">확인 완료 {confirmedSum}칸</span>
+        <span className="v7-chip v7-chip--scan">직접 촬영 필요 {scanSum}칸</span>
+        <span className="v7-chip v7-chip--recheck">매주 GenRank 새 측정일({nextWeek}) 기준 재확인</span>
+      </div>
+
       <ul className="basket-list">
         {items.map((it) => {
           const entry = catalog[it.slug];
+          const view = entry ? live[entry.questionSlug] : null;
+          const changes: ChangeNote[] = view ? diffFromBaseline(view.baseline, view.rows) : [];
+          const freshWeek = view && it.savedWeek && view.week !== it.savedWeek ? view.week : null;
           return (
-            <li className="basket-item" key={it.slug}>
+            <li className="basket-item basket-item--v7" key={it.slug}>
               <div className="b-main">
                 <Link className="b-name" href={productPath(it.slug)}>
                   {entry?.name ?? it.name}
                 </Link>
                 <div className="b-sub">{entry ? entry.line : `GenRank.com ${week} 측정 · 이 스냅샷에 없는 제품`}</div>
+
                 {entry ? (
-                  <div className="basket-next">
-                    <Link href={scanPath(entry.slug)}>뒷면 찍기</Link>
-                    <QuestionSource slug={entry.questionSlug} label={entry.name} />
-                  </div>
+                  <>
+                    <div className="v7-basket-extra" data-testid="basket-check">
+                      <span className="v7-check-chips" aria-label="확인 상태">
+                        <span className="v7-chip v7-chip--ok" data-testid="basket-confirmed">
+                          확인 완료 {entry.confirmed}
+                        </span>
+                        <span className="v7-chip v7-chip--scan" data-testid="basket-scan-needed">
+                          직접 촬영 필요 {entry.scanNeeded}
+                        </span>
+                      </span>
+                      <span className="v7-chip v7-chip--recheck" data-testid="basket-recheck">
+                        매주 GenRank 새 측정일 기준 재확인 · 다음 {nextWeek}
+                      </span>
+                      {freshWeek ? (
+                        <span className="v7-chip v7-chip--changed" data-testid="basket-new-week">
+                          새 측정 {freshWeek} 도착 — 다시 확인
+                        </span>
+                      ) : view ? (
+                        changes.length ? (
+                          <span className="v7-chip v7-chip--changed" data-testid="basket-change">
+                            변경 {changes.length}건 · {changes.map((c) => `${c.label} ${c.before}→${c.after}`).join(' · ')}
+                          </span>
+                        ) : (
+                          <span className="v7-chip v7-chip--same" data-testid="basket-change">
+                            ✓ 기준 주({view.baseline.week}) 대비 변경 없음 · {SOURCE_LABEL[view.source]} {view.week}
+                          </span>
+                        )
+                      ) : null}
+                    </div>
+
+                    <div className="v7-reason">
+                      <label htmlFor={`reason-${it.slug}`}>내가 고른 이유</label>
+                      <input
+                        id={`reason-${it.slug}`}
+                        type="text"
+                        data-testid={`basket-reason-${it.slug}`}
+                        placeholder="예: 저당이라서 · 아이가 좋아해서 · 성분 확인하고"
+                        value={it.reason ?? ''}
+                        maxLength={80}
+                        onChange={(e) => changeReason(it.slug, e.target.value)}
+                      />
+                    </div>
+
+                    <div className="basket-next">
+                      <Link href={scanPath(entry.slug)}>뒷면 찍기</Link>
+                      <QuestionSource slug={entry.questionSlug} label={entry.name} />
+                    </div>
+                  </>
                 ) : null}
               </div>
               <button type="button" className="rm" onClick={() => remove(it.slug)} aria-label={`${entry?.name ?? it.name} 빼기`}>

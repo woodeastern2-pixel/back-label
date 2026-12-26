@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { BasketView, type CatalogEntry } from '@/components/BasketView';
 import { snapshot } from '@/lib/snapshot';
+import { safetyPin } from '@/lib/safetyPin';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -29,7 +30,17 @@ export default function BasketPage() {
     if (p.quote) bits.push(`“${p.quote.text.slice(0, 54)}${p.quote.text.length > 54 ? '…' : ''}” — ${p.quote.modelName}`);
     bits.push(`AI 답변에 없는 항목: ${p.missing.length ? p.missing.join('·') : '없음'}`);
     if (p.claims.sugar !== null) bits.push(`당류 ${fmt(p.claims.sugar)}g`);
-    catalog[p.slug] = { slug: p.slug, name: p.name, group: p.group, line: bits.join(' · '), questionSlug: p.quote?.questionSlug ?? p.questions[0] };
+    const pin = safetyPin(p);
+    catalog[p.slug] = {
+      slug: p.slug,
+      name: p.name,
+      group: p.group,
+      line: bits.join(' · '),
+      questionSlug: p.quote?.questionSlug ?? p.questions[0],
+      confirmed: pin.confirmed,
+      scanNeeded: pin.scanNeeded,
+      verified: Boolean(p.mfds.nutrition),
+    };
   }
 
   return (

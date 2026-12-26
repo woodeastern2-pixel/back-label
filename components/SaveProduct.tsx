@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { addBasketItem, BASKET_EVENT, readBasket } from '@/lib/basket';
 
-/** 사진·OCR 텍스트는 저장하지 않고 사용자가 선택한 제품만 담는다. */
-export function SaveProduct({ slug, name }: { slug: string; name: string }) {
+/** 사진·OCR 텍스트는 저장하지 않고 사용자가 선택한 제품만 담는다. v7 — 담은 시점의 측정 주(savedWeek)를 함께 남긴다. */
+export function SaveProduct({ slug, name, week }: { slug: string; name: string; week?: string }) {
   const [saved, setSaved] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -28,7 +28,7 @@ export function SaveProduct({ slug, name }: { slug: string; name: string }) {
 
   function save() {
     try {
-      addBasketItem({ slug, name, addedAt: new Date().toISOString() });
+      addBasketItem({ slug, name, addedAt: new Date().toISOString(), ...(week ? { savedWeek: week } : {}) });
       setSaved(true);
       setFailed(false);
     } catch {
