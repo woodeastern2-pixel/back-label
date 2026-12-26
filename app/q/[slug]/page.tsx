@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LiveDiscovery } from '@/components/LiveDiscovery';
+import { buildDiscoveryInitial } from '@/lib/liveDiscovery';
 import { getQuestion, snapshot, toShelfProduct } from '@/lib/snapshot';
 import { SWEETENER_NAMES } from '@/lib/detect';
 import { decodeSlugParam, genrankQuestionUrl, productPath } from '@/lib/slug';
@@ -114,6 +115,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ slug:
         questionText={q.text}
         genrankUrl={genrankQuestionUrl(q.slug)}
         week={snapshot.meta.measuredWeek}
+        initial={buildDiscoveryInitial(q)}
         fallback={{
           answers: s.answers,
           kcal: s.kcalStated,

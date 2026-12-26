@@ -9,6 +9,7 @@ import { diffFromBaseline, type ChangeNote } from '@/lib/liveDiscovery';
 import type { WeeklyApiResult } from '@/lib/genrankApi';
 import { productPath, scanPath } from '@/lib/slug';
 import { QuestionSource } from './QuestionSource';
+import { DECISION_LABEL, criterionDef } from '@/lib/decision';
 
 export interface CatalogEntry {
   slug: string;
@@ -137,7 +138,7 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
   }
 
   if (items === null) {
-    return <p className="muted">장바구니를 불러오는 중…</p>;
+    return <p className="muted" data-testid="basket-loading">이 브라우저에 저장된 장바구니를 확인하고 있어요.</p>;
   }
 
   if (items.length === 0) {
@@ -194,6 +195,16 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
                   <>
                     <div className="v7-basket-extra" data-testid="basket-check">
                       <span className="v7-check-chips" aria-label="확인 상태">
+                        {it.decision ? (
+                          <span className="v8-decision-chip" data-testid="basket-decision">
+                            {DECISION_LABEL[it.decision]}
+                          </span>
+                        ) : null}
+                        {it.criterion ? (
+                          <span className="v8-decision-crit" data-testid="basket-criterion">
+                            {criterionDef(it.criterion).label}
+                          </span>
+                        ) : null}
                         <span className="v7-chip v7-chip--ok" data-testid="basket-confirmed">
                           확인 완료 {entry.confirmed}
                         </span>

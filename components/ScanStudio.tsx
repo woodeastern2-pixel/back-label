@@ -44,9 +44,9 @@ function progressFromTesseract(status: string, p: number): { pct: number; msg: s
   const s = status.toLowerCase();
   const prog = Number.isFinite(p) ? Math.max(0, Math.min(1, p)) : 0;
   if (s.includes('recognizing text')) return { pct: 60 + Math.round(prog * 40), msg: '라벨 글자를 읽는 중…' };
-  if (s.includes('loading tesseract core')) return { pct: 3 + Math.round(prog * 10), msg: '무료 OCR 엔진을 불러오는 중…' };
+  if (s.includes('loading tesseract core')) return { pct: 3 + Math.round(prog * 10), msg: '무료 OCR 엔진을 준비하는 중…' };
   if (s.includes('initializing tesseract')) return { pct: 13 + Math.round(prog * 4), msg: 'OCR 엔진을 준비하는 중…' };
-  if (s.includes('loading language')) return { pct: 17 + Math.round(prog * 37), msg: '한국어·영어 인식 데이터를 불러오는 중…' };
+  if (s.includes('loading language')) return { pct: 17 + Math.round(prog * 37), msg: '한국어·영어 인식 데이터를 준비하는 중…' };
   if (s.includes('initializing api')) return { pct: 54 + Math.round(prog * 6), msg: '인식기를 초기화하는 중…' };
   return { pct: Math.max(3, Math.min(60, Math.round(prog * 60))), msg: '라벨을 읽을 준비 중…' };
 }
@@ -386,6 +386,9 @@ export function ScanStudio({ sources, dbDate }: { sources: Record<string, string
         <p className="scan-privacy" data-testid="scan-privacy">
           <b>사진은 기기 안에서만 분석되며 서버로 전송되지 않습니다.</b> 조명을 등지지 말고 글자가 선명하게 보이도록 촬영해 주세요.
         </p>
+        <p className="scan-file-label" data-testid="scan-camera-help">
+          카메라 권한이 거부되었거나 카메라가 없으면 <b>사진 파일 선택</b> 또는 <b>샘플 라벨로 바로 체험</b>으로 같은 흐름을 이어서 확인할 수 있습니다.
+        </p>
       </header>
 
       <section className="scan-input" aria-label="사진 촬영·업로드">
@@ -439,7 +442,14 @@ export function ScanStudio({ sources, dbDate }: { sources: Record<string, string
       {phase === 'error' ? (
         <section className="sc-error" data-testid="scan-error" role="alert">
           <b>사진을 읽지 못했습니다.</b>
-          <p>{error ?? '알 수 없는 오류입니다.'} — 다른 사진으로 다시 시도해 주세요.</p>
+          <p>
+            {error && error !== '사진을 읽지 못했습니다.'
+              ? error
+              : '선택한 파일이 사진(JPG·PNG)이 아니거나 손상되어 OCR이 읽지 못했습니다.'}
+          </p>
+          <p>
+            카메라 권한이 거부되었거나 사진이 흐리면 <b>사진 파일 선택</b>으로 다른 사진을 넣거나 <b>샘플 라벨로 바로 체험</b>을 눌러 흐름을 이어서 볼 수 있어요. 사진은 서버로 보내지 않았습니다.
+          </p>
           <button type="button" className="sc-btn" onClick={resetScan}>
             다시 시도
           </button>
@@ -740,7 +750,7 @@ export function ScanStudio({ sources, dbDate }: { sources: Record<string, string
 
             {!index && !indexError ? (
               <p className="sc-muted" data-testid="scan-index-loading">
-                교차 조회 인덱스를 불러오는 중…
+                교차 조회 목록을 준비하고 있어요…
               </p>
             ) : null}
 

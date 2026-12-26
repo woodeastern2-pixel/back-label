@@ -7,6 +7,7 @@
  *   - 엇갈린 원문: 한 곳은 말하고 다른 곳은 빠뜨린 항목의 실제 추천문 문장(원문 인용)
  */
 import { analyzeText, stripMarkdown } from './detect';
+import type { Question } from './types';
 
 export type DiscoveryKey = 'kcal' | 'sugar' | 'sodium' | 'sweetener' | 'origin';
 
@@ -182,6 +183,67 @@ export function discoveryFromBaseline(b: {
     allMissing: items.filter((i) => i.statedCount === 0),
     allStated: items.filter((i) => total > 0 && i.statedCount === total),
   };
+}
+
+/**
+ * v8 — 첫 HTML(SSR)에 바로 그릴 스냅샷 기준 주의 발견 데이터.
+ * data/snapshot.json 의 질문 답변(analysis·text)에서만 만들며 숫자를 새로 지어내지 않는다.
+ */
+export interface DiscoveryInitial {
+  slug: string;
+  week: string;
+  question: string;
+  rows: LiveRowLike[];
+}
+
+/** 스냅샷 답변 → 실시간 API 행과 같은 모양(제품 인용 quotes은 발견 블록에서 쓰지 않는다). */
+export function snapshotRows(q: Question): LiveRowLike[] {
+  return q.answers.map((a) => ({
+    model: a.modelName,
+    stated: [
+      a.analysis.statedSugar && '당류',
+      a.analysis.statedKcal && '열량',
+      a.analysis.statedSodium && '나트륨',
+      a.analysis.sweeteners.length > 0 && '감미료 이름',
+      a.analysis.origin && '원산지',
+    ].filter((x): x is string => Boolean(x)),
+    excerpt: stripMarkdown(a.text).replace(/\s+/g, ' ').trim().slice(0, 180),
+    snippets: evidenceSnippets(a.text),
+  }));
+}
+
+const initialCache = new Map<string, DiscoveryInitial>();
+
+/** 서버 컴포넌트에서 한 번 만들어 클라이언트로 직렬화해 넘긴다. 같은 질문은 캐시. */
+export function buildDiscoveryInitial(q: Question): DiscoveryInitial {
+  const hit = initialCache.get(q.slug);
+  if (hit) return hit;
+  const init: DiscoveryInitial = { slug: q.slug, week: q.weekStart, question: q.text, rows: snapshotRows(q) };
+  initialCache.set(q.slug, init);
+  return init;
+}
+
+/** 발견 항목별 원문 근거 문장 — 그 항목을 말한 첫 답변의 실제 문장을 그대로 쓴다. */
+export interface EvidenceLine {
+  key: DiscoveryKey;
+  label: string;
+  short: string;
+  count: number;
+  total: number;
+  model: string;
+  text: string;
+}
+
+export function evidenceLines(rows: LiveRowLike[], d: DiscoverySummary): EvidenceLine[] {
+  const out: EvidenceLine[] = [];
+  for (const it of d.items) {
+    if (it.statedCount === 0) continue;
+    const row = rows.find((r) => (r.stated ?? []).includes(it.stated));
+    const text = row ? row.snippets?.[it.key] ?? row.excerpt ?? '' : '';
+    if (!row || !text) continue;
+    out.push({ key: it.key, label: it.label, short: it.short, count: it.statedCount, total: it.total, model: row.model, text });
+  }
+  return out;
 }
 
 /** 기준 주(스냅샷) 대비 실시간 응답에서 달라진 항목 — 장바구니 ‘변경 사항 체크’용. */

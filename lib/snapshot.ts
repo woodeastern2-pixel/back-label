@@ -43,7 +43,13 @@ export type ShelfProduct = Pick<
   | 'questions'
   | 'mfds'
   | 'featuredRank'
->;
+> & {
+  /**
+   * v8 — 같은 질문의 GenRank 원문 인용을 꺼내기 위한 압축 목록.
+   * 식약처 DB 확인 제품(비교 상대로 뽑히는 쪽)만 내려보낸다 — 424문장 약 32KB.
+   */
+  mentions?: { questionSlug: string; quote: string; modelName: string }[];
+};
 
 export function toShelfProduct(p: Product): ShelfProduct {
   return {
@@ -61,6 +67,9 @@ export function toShelfProduct(p: Product): ShelfProduct {
     questions: p.questions,
     mfds: p.mfds,
     featuredRank: p.featuredRank,
+    ...(p.mfds.nutrition
+      ? { mentions: p.mentions.filter((m) => m.quote).map((m) => ({ questionSlug: m.questionSlug, quote: m.quote as string, modelName: m.modelName })) }
+      : {}),
   };
 }
 

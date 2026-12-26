@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LiveDiscovery } from '@/components/LiveDiscovery';
+import { buildDiscoveryInitial } from '@/lib/liveDiscovery';
 import { ProductLive } from '@/components/ProductLive';
 import { QuestionSource } from '@/components/QuestionSource';
 import { SaveProduct } from '@/components/SaveProduct';
@@ -180,6 +181,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             questionText={questionText}
             genrankUrl={genrankUrl}
             week={snapshot.meta.measuredWeek}
+            initial={quoteQuestion ? buildDiscoveryInitial(quoteQuestion) : null}
             fallback={{
               answers: quoteQuestion?.stats.answers ?? snapshot.meta.totals.answers,
               kcal: quoteQuestion?.stats.kcalStated ?? 0,

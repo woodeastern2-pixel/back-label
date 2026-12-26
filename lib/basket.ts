@@ -11,7 +11,14 @@ export interface BasketItem {
   reason?: string;
   /** v7 — 담은 시점의 GenRank 측정 주. 새 측정 주가 오면 ‘다시 확인’ 표시의 기준이 된다. */
   savedWeek?: string;
+  /** v8 — 장보기 결정: 후보 변경 / 유지 / 확인 보류 */
+  decision?: 'change' | 'keep' | 'hold';
+  /** v8 — 어떤 기준(당류·열량·감미료)으로 결정했는지 */
+  criterion?: 'sugar' | 'kcal' | 'sweetener';
 }
+
+const DECISIONS = ['change', 'keep', 'hold'] as const;
+const CRITERIA_KEYS = ['sugar', 'kcal', 'sweetener'] as const;
 
 export function parseBasket(raw: string | null): BasketItem[] {
   if (!raw) return [];
@@ -25,6 +32,8 @@ export function parseBasket(raw: string | null): BasketItem[] {
       addedAt: typeof x.addedAt === 'string' ? x.addedAt : new Date(0).toISOString(),
       ...(typeof x.reason === 'string' && x.reason ? { reason: x.reason } : {}),
       ...(typeof x.savedWeek === 'string' && x.savedWeek ? { savedWeek: x.savedWeek } : {}),
+      ...(DECISIONS.includes(x.decision) ? { decision: x.decision as BasketItem['decision'] } : {}),
+      ...(CRITERIA_KEYS.includes(x.criterion) ? { criterion: x.criterion as BasketItem['criterion'] } : {}),
     }));
 }
 
@@ -54,6 +63,24 @@ export function addBasketItem(item: BasketItem): BasketItem[] {
     return merged;
   }
   const next = [...items, item];
+  writeBasket(next);
+  return next;
+}
+
+/** v8 — 「뒤집으면 내 선택이 달라진다」 결정을 장바구니에 저장. 같은 제품이 이미 있으면 결정·이유·측정 주를 새 값으로 덮어쓴다. */
+export function saveDecision(item: BasketItem): BasketItem[] {
+  const items = readBasket();
+  const existing = items.find((x) => x.slug === item.slug);
+  const clean: BasketItem = {
+    slug: item.slug,
+    name: item.name,
+    addedAt: existing?.addedAt ?? item.addedAt ?? new Date().toISOString(),
+    ...(item.reason ? { reason: item.reason.slice(0, 80) } : {}),
+    ...(item.savedWeek ? { savedWeek: item.savedWeek } : {}),
+    ...(item.decision ? { decision: item.decision } : {}),
+    ...(item.criterion ? { criterion: item.criterion } : {}),
+  };
+  const next = existing ? items.map((x) => (x.slug === item.slug ? clean : x)) : [...items, clean];
   writeBasket(next);
   return next;
 }

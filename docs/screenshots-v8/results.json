@@ -1,0 +1,367 @@
+{
+  "base": "http://127.0.0.1:3188",
+  "capturedAt": "2026-12-26T16:41:20.345Z",
+  "views": [
+    {
+      "path": "/",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "searchBottom": 284
+    },
+    {
+      "path": "/",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 264
+    },
+    {
+      "path": "/",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "searchBottom": 277
+    },
+    {
+      "path": "/",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "searchBottom": 284
+    },
+    {
+      "path": "/",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 333
+    },
+    {
+      "path": "/",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "searchBottom": 335
+    },
+    {
+      "path": "/scan",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/scan",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/scan",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/scan",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/scan",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/scan",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/facts",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/facts",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/facts",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/facts",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/facts",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/facts",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/basket",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/basket",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/basket",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/basket",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/basket",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "searchBottom": 0
+    },
+    {
+      "path": "/basket",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "searchBottom": 0
+    }
+  ],
+  "images": [
+    {
+      "path": "/",
+      "image": "/opengraph-image?ebd4cc67e81d2c25",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/scan",
+      "image": "/api/og?type=scan",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/facts",
+      "image": "/api/og?type=facts",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/p",
+      "image": "/api/og?type=catalog",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "image": "/api/og?type=product&slug=%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "image": "/api/og?type=question&slug=food-frozen-best-general",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/basket",
+      "image": "/api/og?type=basket",
+      "width": 1200,
+      "height": 630
+    }
+  ],
+  "checks": [
+    "주간 조회 live · 2026-12-27 · 6",
+    "/ · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "홈 첫 HTML SSR — 실제 값(17.69~20g · 4.29g · 123~125kcal · 143kcal), 원문 인용(알룰로스), 근거 문장, 스냅샷 기준일 2026-12-20",
+    "v8 — 빈칸 탭 뒤집기: 빠삐코 17.69~20g · 라라스윗 저당 멜론바 4.29g (100ml 기준 정확 일치) + 같은 질문 GenRank 원문 인용",
+    "v8 — 기준 전환(열량 123~125kcal vs 143kcal · 감미료 직접 촬영 필요 → /scan?product=)",
+    "v8 — 후보 변경 · 이유 저장 → 새로고침 뒤에도 장바구니 결정 유지(라라스윗 저당 멜론바 · change · sugar · 2026-12-20)",
+    "v8 — 발견 블록: 최근 정상 조회 2026-12-27 · 타일 5개 · 원문 근거 문장 · 매트릭스 · 엇갈린 원문 · 식약처 대조 · 새 측정 주 안내",
+    "/scan · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "/facts · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "질문 원문 57개",
+    "/p · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "제품별 실제 질문 링크 1413개",
+    "/p/불닭볶음면 · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "/q/food-frozen-best-general · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "/basket · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "v8 — 미매칭 제품 죠스바 제로: AI 빠뜨림 · 지어낸 수치 0 · 짝 돼지바 저당",
+    "v8 — 회귀: 빈 검색 · 죠스바 제로 · 불닭볶음면 100g 379kcal·5g·914mg · 기기 내 OCR · 장바구니 저장·재방문",
+    "v8 — 제품 상세(실시간 인용 · GenRank 원문 링크) · 질문 화면(발견 SSR)",
+    "v8 — /scan 카메라 권한 안내 · 그림자 보정 기본 꺼짐 · 손그림자 160kcal·귀리",
+    "v8 — API 실패 시 스냅샷 기준일 배지 + 오류 안내 + 다시 조회 + SSR 값 유지 · 빈 결과 안내",
+    "42개 화면(7경로×6크기) 가로 넘침 0 · 외부 요청, POST, 콘솔 오류 0"
+  ]
+}

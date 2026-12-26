@@ -1,0 +1,40 @@
+{
+  "base": "http://127.0.0.1:3189",
+  "at": "2026-12-26T16:40:40.044Z",
+  "shots": [
+    "v8-home-390",
+    "v8-home-1280",
+    "v8-home-320",
+    "v8-home-430",
+    "v8-discovery-ssr-390",
+    "v8-flipped-390",
+    "v8-decision-saved-390",
+    "v8-basket-saved-390",
+    "v8-scan-390",
+    "v8-states-390"
+  ],
+  "homeBadge": "실시간 조회 2026-12-27",
+  "homeOverflow": 0,
+  "overflow320": 0,
+  "overflow430": 0,
+  "ssrHtmlHas": {
+    "noLoadingText": true,
+    "badge": true,
+    "headline": true,
+    "sweetener1of6": true,
+    "quote": true,
+    "value": true
+  },
+  "ssrBox": {
+    "x": 12,
+    "y": 1185.375,
+    "width": 366,
+    "height": 1151.625
+  },
+  "decisionSaved": "장바구니에 저장됨 — 후보 변경 · 라라스윗 저당 멜론바 · 이유 “당류 4.29g(100ml) 확인 · 후보 변경 → 라라스윗 저당 멜론바” 장바구니 보기 →",
+  "basketText": "다음 측정일 캘린더(.ics) 저장 장바구니 비우기 제품 더 보기 확인 완료 4칸 직접 촬영 필요 3칸 매주 GenRank 새 측정일(2026-12-27) 기준 재확인 라라스윗 저당 멜론바 “라라스윗 저당 멜론바: 한 조사에서 조사한 12개 제품 중 당알코올이 전혀 들어가지 않은 유일한 …” — Claude Haiku 5.5 · AI 답변에 없는 항목: 열량·원산지 후보 변경 당류 표기 확인",
+  "stateNormalBadge": "최근 정상 조회 2026-12-27",
+  "stateEmpty": "일치하는 제품이 없어요. 이름을 줄이거나 뒷면을 찍어 보세요.\n\n뒷면 사진으로 확인하기 →",
+  "stateError": "GenRank.com 응답을 불러오지 못해 기준 주 스냅샷으로 표시합니다. 다시 조회",
+  "stateOcrFail": "사진을 읽지 못했습니다. 선택한 파일이 사진(JPG·PNG)이 아니거나 손상되어 OCR이 읽지 못했습니다. 카메라 권한이 거부되었거나 사진이 흐리면 사진 파일 선택으로 다른 사진을 넣거나 샘플 라벨로 바로 체험을 눌러 흐름을 이어서 볼 수 있어요. 사진은 서버로 보내지 않았습니다. 다시"
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { PosterHome } from '@/components/PosterHome';
 import { snapshot, toShelfProduct } from '@/lib/snapshot';
+import { buildDiscoveryInitial } from '@/lib/liveDiscovery';
 import { SIGNATURES, dbNoteFrom, factLineFor, isDbVerified, type FactLine, type ShelfTabKey } from '@/lib/aisle';
 import type { SafetyTotals } from '@/lib/parentCheck';
 import report from '@/data/public-db-report.json';
@@ -62,6 +63,8 @@ export default function HomePage() {
     ]),
   );
   const unmatched = new Set(products.filter((p) => !isDbVerified(p)).map((p) => p.slug));
+  const defaultQuestion = snapshot.questions.find((q) => q.slug === 'food-frozen-best-general') ?? snapshot.questions[0];
+  const discoveryInitial = defaultQuestion ? buildDiscoveryInitial(defaultQuestion) : null;
   const review: Record<string, 'short' | 'candidate'> = {};
   for (const { slug, reason } of report.unmatched) {
     if (!unmatched.has(slug) || reason === 'no-name-match') continue;
@@ -84,6 +87,7 @@ export default function HomePage() {
       questions={questions}
       questionProducts={questionProducts}
       questionStats={questionStats}
+      discoveryInitial={discoveryInitial}
       siteUrl={SITE_URL}
       review={review}
       safetyTotals={safetyTotals}
