@@ -1,0 +1,82 @@
+# 뒷면 스티커 v8.2 — 빈 clone 실행 로그
+# 실행 시각: 2026-12-27T16:53:54Z (UTC)
+# 환경: Linux 6.12.123-guest-1.2 x86_64 · Node v24.24.0 · npm 11.21.3
+
+$ git clone /workspace/work/genrank-2027/back-label /workspace/.cache/clean-v8_2
+exit=0
+$ git rev-parse HEAD
+22f0d002aef28505fa5f8628c4e305478db4a7af
+$ git log --oneline -1
+22f0d00 docs: v8.2 캡처·상태 7종 갱신·앱 커밋 8956e17 기록
+
+$ npm ci
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   tesseract.js@6.0.1 (postinstall: opencollective-postinstall || true)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+exit=0
+
+$ npm test
+✔ v8.2 P0-1 가시 절대 URL — 대표 질문 URL이 정확히 하나의 문자열이다 (0.78716ms)
+✔ v8.2 P0-3 상태 안내 7종 — 목록·문구·캡처 파일이 실제와 일치한다 (1.550591ms)
+✔ v8.2 P0-5 증빙 메타 — 버전·시연 영상·실행 명령·출처 페이지가 있다 (0.162761ms)
+✔ v8.2 P0-1/P0-2 제출문 ≤2,000자 · 첫 300자 안에 절대 URL · README 첫 20줄 실행법 (2.708652ms)
+✔ v8.2 P1 새 주(2026-12-27) — 근거 변화 → 재확인 필요, 질문 수준 0/6→2/6 정직 표기, 자동 결론 변경 0 (0.97525ms)
+✔ v8.2 P1 열량 기준 — 같은 새 주 응답에서 열량 질문 수준 0/6→2/6도 재확인 필요 (0.16934ms)
+✔ v8.2 P1 같은 주(2026-12-20) — 같은 근거 → 변경 없음 · 확인 시각 (0.249061ms)
+✔ v8.2 P1 새 주라도 달라진 근거가 없으면 충분한 표본(6/6)에서만 변경 없음 (0.24226ms)
+✔ v8.2 P1 부분·빈·지연·429·오류·키 없음·이전 주 → 비교 불가, 기준 주 유지 / 포장 확인 (0.32633ms)
+✔ v8.2 P1 구형 v8.0 저장 항목(pairSlugs·baselineWeek 없음) — 질문 수준으로만 정직하게 비교 (0.33496ms)
+✔ v8.2 P1 구형 저장 데이터 손실 0 — parseBasket 왕복과 v8.2 선택 필드 (0.388721ms)
+✔ v8.2 P1 localStorage 저장 — 재확인 결과 기록·재결정 저장·이유 보존·새 결정은 확인 기록 초기화 (0.69025ms)
+ℹ tests 133
+ℹ pass 133
+ℹ fail 0
+exit=0
+
+$ npm run typecheck
+> back-label@1.0.0 typecheck
+> tsc --noEmit
+
+exit=0
+
+$ npm run build
+✓ Compiled successfully in 3.0s
+  Generating static pages using 3 workers (0/13) ...
+  Generating static pages using 3 workers (3/13) 
+  Generating static pages using 3 workers (6/13) 
+  Generating static pages using 3 workers (9/13) 
+✓ Generating static pages using 3 workers (13/13) in 1058ms
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/genrank/[slug]
+├ ƒ /api/og
+├ ○ /basket
+├ ○ /facts
+├ ○ /icon.svg
+├ ○ /opengraph-image
+├ ○ /p
+├ ● /p/[slug]
+├ ● /q/[slug]
+├ ○ /robots.txt
+├ ○ /scan
+├ ○ /sitemap.xml
+├ ○ /states
+└ ○ /verify
+exit=0
+
+$ npm start (port 3000) → curl http://localhost:3000
+GET / → HTTP 200
+$ curl -s http://localhost:3000/ | grep -o '<title>[^<]*</title>'
+<title>뒷면 스티커 — AI 추천 간식, 뒷면 먼저 보세요</title>
+GET /verify → HTTP 200
+GET /states → HTTP 200
+홈 SSR hero-genrank-url 포함: 1
+stop=ok
+
+# 요약: npm ci exit 0 · npm test 133/133 pass · tsc --noEmit 통과 · npm run build 정적 13페이지 · npm start 후 /·/verify·/states 200

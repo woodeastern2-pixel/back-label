@@ -26,7 +26,7 @@ v8.1의 기준 역전·내 결정 저장을 그대로 두고, /basket 저장 카
 홈 footer 「출처 및 검증」 → /verify에서 /facts·원문·실행법·/states(상태 7종 문구·캡처·재현법: 빈 검색·지연·429/키 없음·카메라 권한 거부·손상 OCR)·커밋 SHA·테스트 수·시연 영상을 확인합니다. 정상 홈 HTML에는 오류·로딩 스피너 0건.
 
 ■ 데이터·디자인
-GenRank 57질문·342답변·AI 6곳·제품 1,413개를 식약처 공개 DB 350,238행과 대조해 253개(17.9%)만 정확 일치로 연결하고 미일치는 비웠습니다. 첫 HTML에 값·원문·근거 문장을 서버 렌더. 물리폰 카메라 OCR은 미검증이며 390×844 viewport 캡처와 합성 라벨로 증빙합니다.
+GenRank 57질문·342답변·AI 6곳·제품 1,413개를 식약처 공개 DB 350,238행과 대조해 253개(17.9%)만 정확 일치로 연결하고 미일치는 비웠습니다. 첫 HTML에 값·원문·근거 문장을 서버 렌더. 검증: npm test 133/133, 42뷰포트 가로 넘침 0·대비 최소 4.83:1, `/verify` 1클릭. 물리폰 카메라 OCR은 미검증이며 390×844 viewport 캡처와 합성 라벨로 증빙합니다.
 <!-- DESC1-END -->
 
 ---
@@ -106,7 +106,7 @@ ChatGPT·Codex와 Claude를 코드 작성, 화면 개선, 자동 테스트와 �
 | 상태별 개별 캡처 7종 | `state-normal.png` · `state-empty.png` · `state-delay.png` · `state-api-error.png` · `state-no-key.png` · `state-camera-denied.png` · `state-ocr-fail.png` |
 | 7상태 합본 | `v8_2-states-390.png` |
 
-- **단위 테스트** `npm test` — 기존 121개 + v8.2 재확인 회귀(새 주·같은 주·부분/빈/지연/429/오류/키 없음·단위 불일치·감미료·구형 마이그레이션·저장 왕복) 전수 통과.
+- **단위 테스트** `npm test` **133/133** — 기존 121개 + v8.2 재확인 회귀 12개(새 주·같은 주·부분/빈/지연/429/오류/키 없음·단위 불일치·감미료·구형 마이그레이션·저장 왕복) 전수 통과. `tsc --noEmit` 통과 · `npm run build` 정적 13페이지.
 - **브라우저 검증** `npm run verify:v8.2` — 7경로×6크기 **42뷰포트** 가로 넘침 0 · 첫 HTML `불러오는 중` 0건·키 노출 0건 · 미등록 slug 404 · `/p` 1,413개 제품 링크 · 253 exact · 390×844 첫 폴드 · 상태 7종 실제 재현/복구 · 가시 절대 URL · /states·/verify.
 - **배포**: AWS Amplify Gen3 `back-label`/production · 라이브 https://back-label.amplify.app · 커밋·배포 ID는 `/verify` 와 `data/evidence.json`에 기록.
 - **시연 영상 (52.4초 세로 · v8.1 라이브 녹화)**: https://www.youtube.com/watch?v=KwFqqsm3wBo — v8.2의 화면 변화는 캡처·/verify·README로 증빙합니다(기존 영상 보존).
