@@ -1,0 +1,42 @@
+{
+ "file": "back-label-demo-v8-1-52s.mp4",
+ "bytes": 17100537,
+ "ffprobe": {
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+   {
+    "codec_name": "h264",
+    "profile": "High",
+    "width": 1080,
+    "height": 1920,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "30/1",
+    "bit_rate": "2406570",
+    "nb_frames": "1572"
+   },
+   {
+    "codec_name": "aac",
+    "profile": "LC",
+    "sample_rate": "48000",
+    "channels": 2,
+    "r_frame_rate": "0/0",
+    "bit_rate": "195150",
+    "nb_frames": "2458"
+   }
+  ],
+  "format": {
+   "duration": "52.400000",
+   "size": "17100537",
+   "bit_rate": "2610769"
+  }
+ },
+ "loudness": {
+  "I": -16.0,
+  "TP": -2.3
+ },
+ "atoms_head": [
+  "ftyp",
+  "moov"
+ ]
+}

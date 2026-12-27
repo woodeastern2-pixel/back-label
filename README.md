@@ -2,7 +2,7 @@
 
 **뒤집으면, 내 선택이 달라진다.** 「뒷면 스티커」는 마트에서 아이 간식을 고르기 직전, AI 추천 간식 두 개의 뒷면 빈칸을 뒤집어 AI가 말하지 않은 식약처 공개값과 GenRank 원문을 확인하고, 기준 하나를 바꿔 후보를 직접 정해 이유와 함께 장바구니에 저장하는 웹앱입니다.
 
-[서비스 열기](https://back-label.amplify.app/) · [제출 문서와 2,000자 설명](docs/submission-v8_1.md) · [v8.1 캡처](docs/screenshots-v8_1/) · [v8.1 52초 시연 영상](https://www.youtube.com/watch?v=VIDEO_ID_V81)
+[서비스 열기](https://back-label.amplify.app/) · [제출 문서와 2,000자 설명](docs/submission-v8_1.md) · [v8.1 캡처](docs/screenshots-v8_1/) · [v8.1 52초 시연 영상](https://www.youtube.com/watch?v=KwFqqsm3wBo)
 
 [출처: GenRank.com](https://www.genrank.com/ko-kr) · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · 이번 주 2026-12-27 실시간 조회 · AI 6곳 · 질문 57개 · 답변 342개 · 제품명 1,413개 · 식약처 공개 DB 350,238행 대조
 
@@ -140,6 +140,8 @@ CSS: [`app/v8.css`](app/v8.css) (v8 토큰·스티커) · [`app/v8_1.css`](app/v
 | 상태별 개별 캡처 7종 | [`state-normal.png`](docs/screenshots-v8_1/state-normal.png) · [`state-empty.png`](docs/screenshots-v8_1/state-empty.png) · [`state-delay.png`](docs/screenshots-v8_1/state-delay.png) · [`state-api-error.png`](docs/screenshots-v8_1/state-api-error.png) · [`state-no-key.png`](docs/screenshots-v8_1/state-no-key.png) · [`state-camera-denied.png`](docs/screenshots-v8_1/state-camera-denied.png) · [`state-ocr-fail.png`](docs/screenshots-v8_1/state-ocr-fail.png) |
 | **7상태 합본** | [`v8_1-states-390.png`](docs/screenshots-v8_1/v8_1-states-390.png) |
 | verify-v8_1 기록 | [`verify-v8_1-log.txt`](docs/screenshots-v8_1/verify-v8_1-log.txt) · [`results.json`](docs/screenshots-v8_1/results.json) |
+| 52초 시연 영상 접촉 시트 12프레임 | [`contact-sheet-v8-1.jpg`](docs/screenshots-v8_1/contact-sheet-v8-1.jpg) · [`ffprobe-v8-1.json`](docs/screenshots-v8_1/ffprobe-v8-1.json) |
+| 52초 시연 영상 MP4 · SRT | [`docs/demo/back-label-demo-v8-1-52s.mp4`](docs/demo/back-label-demo-v8-1-52s.mp4) · [`docs/demo/captions-v8-1.srt`](docs/demo/captions-v8-1.srt) |
 
 `verify-v8_1`은 7개 경로 × 6개 크기(320·360·390·430·1280·1440) = **42뷰포트에서 가로 넘침 0**, 첫 HTML에 `불러오는 중` 0건, 키 노출 0건, 미등록 slug 404, `/p` 1,413개 제품 링크 회귀 0, **390×844 첫 폴드**(설명·기준 탭 3·빈칸 2·뒤집은 뒤 결정 버튼) · 당류 B → 열량 A 역전 · 내 결정 카드 첫 화면 · 새로고침 유지 · 지난 주 0/6 → 이번 주 2/6 · 정직 사례를 확인합니다.
 
@@ -192,7 +194,7 @@ BASE=https://back-label.amplify.app REQUIRE_LIVE=1 node scripts/verify-v8_1.mjs
 
 ## 이전 버전 기록
 
-- v8.1 — 기준 역전 강조 · 날짜 3분리 · 내 결정 카드 · 52초 시연 영상 `V81_SHA_PLACEHOLDER`
+- v8.1 — 기준 역전 강조 · 날짜 3분리 · 내 결정 카드 · 52초 시연 영상 (앱 `99d70d0`, Amplify production `gk3bltukba`)
 - v8 — 기준 탭 → 빈칸 뒤집기 → 후보 변경·유지·확인 보류 저장 (`a0fa765`, 문서 `83ecae0`)
 - v7 — 선택 전 안전핀 A vs B 확인 스티커 · 실시간 발견 블록 · 제품 옆 GenRank 원문 링크 (`2be6e6e`, 61.2/80)
 - v6 — GenRank 주간 답변 조회와 검색·촬영·저장 흐름 (`a754a9c`, 63.4/80)

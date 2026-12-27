@@ -1,6 +1,6 @@
 # 뒷면 스티커 — GenRank 2027 개발 트랙 제출 문서 (v8.1)
 
-[서비스](https://back-label.amplify.app/) · [기술 설명과 검증 자료](../README.md) · [v8.1 캡처](../docs/screenshots-v8_1/) · [시연 영상](https://www.youtube.com/watch?v=VIDEO_ID_V81)
+[서비스](https://back-label.amplify.app/) · [기술 설명과 검증 자료](../README.md) · [v8.1 캡처](../docs/screenshots-v8_1/) · [시연 영상](https://www.youtube.com/watch?v=KwFqqsm3wBo)
 
 ![뒷면 스티커 v8.1 — 당류 기준으로 빈칸 두 개를 뒤집은 390×844 첫 화면](screenshots-v8_1/v8_1-flipped-390.png)
 
@@ -120,5 +120,6 @@ CSS: `app/v8.css` (v8 토큰·스티커) + `app/v8_1.css` (v8.1 첫 폴드 압�
 
 - **단위 테스트 121/121** (`npm test`, v8.1 7건 포함) · `tsc --noEmit` 통과 · `npm run build` 정적 11페이지.
 - **라이브 검증** `BASE=https://back-label.amplify.app REQUIRE_LIVE=1 node scripts/verify-v8_1.mjs`: 7경로×6크기 **42뷰포트 가로 넘침 0** · 첫 HTML `불러오는 중` 0건 · 키 노출 0건 · 미등록 slug 404 · `/p` 1,413개 제품 링크 회귀 0 · 390×844 첫 폴드(설명·기준 탭·빈칸 2·뒤집은 뒤 결정 버튼) 통과 · 당류 B → 열량 A 역전 · 내 결정 카드 첫 화면 · 새로고침 유지.
-- **배포**: AWS Amplify Gen3 `back-label`/production · 커밋 `COMMIT_SHA_PLACEHOLDER` · 라이브 https://back-label.amplify.app
-- **시연 영상 (52초 세로 · 390×844 2x DPR · 라이브 녹화)**: https://www.youtube.com/watch?v=VIDEO_ID_V81
+- **배포**: AWS Amplify Gen3 `back-label`/production · 커밋 `99d70d07b6f1f446c21f8986d254b88e0ea522d0` · DeploymentID `gk3bltukba` · 라이브 https://back-label.amplify.app
+- **시연 영상 (52초 세로 · 390×844 2x DPR · 라이브 녹화)**: https://www.youtube.com/watch?v=KwFqqsm3wBo (Shorts https://www.youtube.com/shorts/KwFqqsm3wBo) — 1080×1920 · 30fps · H.264/AAC · 52.4초 · 17.1MB · −16.0 LUFS · 커밋 `99d70d0` · 합성 음성(ko-kr-assistant-3) 내레이션 + 합성 BGM + 자막 번인 + 엔딩 카드
+- **시연 영상 증빙**: 접촉 시트 12프레임 `docs/screenshots-v8_1/contact-sheet-v8-1.jpg` · ffprobe `docs/screenshots-v8_1/ffprobe-v8-1.json` · 오디오 검증 `docs/screenshots-v8_1/audio-verify-v8-1.json` · 자막 `docs/demo/captions-v8-1.srt` · 원본 MP4 `docs/demo/back-label-demo-v8-1-52s.mp4`
