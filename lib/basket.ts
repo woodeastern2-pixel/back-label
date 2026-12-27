@@ -3,6 +3,10 @@
 export const BASKET_KEY = 'back-label:basket:v1';
 export const BASKET_EVENT = 'back-label:basket';
 
+export type BasketDecision = 'change' | 'keep' | 'hold';
+export type BasketCriterion = 'sugar' | 'kcal' | 'sweetener';
+export type BasketCheckOutcome = 'same' | 'changed' | 'incomparable';
+
 export interface BasketItem {
   slug: string;
   name: string;
@@ -12,13 +16,45 @@ export interface BasketItem {
   /** v7 — 담은 시점의 GenRank 측정 주. 새 측정 주가 오면 ‘다시 확인’ 표시의 기준이 된다. */
   savedWeek?: string;
   /** v8 — 장보기 결정: 후보 변경 / 유지 / 확인 보류 */
-  decision?: 'change' | 'keep' | 'hold';
+  decision?: BasketDecision;
   /** v8 — 어떤 기준(당류·열량·감미료)으로 결정했는지 */
-  criterion?: 'sugar' | 'kcal' | 'sweetener';
+  criterion?: BasketCriterion;
+  /* ---------- v8.2 — 「이번 주, 내 선택 다시 뒤집기」 선택 필드 (구형 저장은 그대로 유효) ---------- */
+  /** 결정이 나온 GenRank 질문 slug */
+  questionSlug?: string;
+  /** 비교한 A·B 제품 slug (정확한 두 제품) */
+  pairSlugs?: [string, string];
+  /** 비교 기준 주 (GenRank 측정 주, 예: 2026-12-20) */
+  baselineWeek?: string;
+  /** 식약처 공개 DB 기준일 (예: 2026-12-23) */
+  dbSourceDate?: string;
+  /** 마지막으로 ‘이번 주 다시 확인’한 GenRank 측정 주 (예: 2026-12-27) */
+  lastCheckedWeek?: string;
+  /** 마지막 확인 시각 (ISO) */
+  lastCheckedAt?: string;
+  /** 마지막 확인 결과: same 변경 없음 / changed 재확인 필요 / incomparable 비교 불가 */
+  lastCheckOutcome?: BasketCheckOutcome;
+  /** 마지막 확인 한 줄 제목 (예: 변경 없음 · 2026-12-28 01:40 확인) */
+  lastCheckSummary?: string;
+  /** 마지막 확인 상세 (줄바꿈 구분, 모델·원문·질문 수준 집계 표기 포함) */
+  lastCheckDetail?: string;
+  /** 같은 응답인지 비교하는 지문 (주·기준·집계·제품 언급) */
+  lastCheckFingerprint?: string;
+  /** 재확인 뒤 사용자가 직접 변경/유지/보류를 다시 저장한 시각 (ISO) */
+  decidedAgainAt?: string;
 }
 
 const DECISIONS = ['change', 'keep', 'hold'] as const;
 const CRITERIA_KEYS = ['sugar', 'kcal', 'sweetener'] as const;
+const OUTCOMES = ['same', 'changed', 'incomparable'] as const;
+
+function str(v: unknown): string | undefined {
+  return typeof v === 'string' && v ? v : undefined;
+}
+
+function isPair(v: unknown): v is [string, string] {
+  return Array.isArray(v) && v.length === 2 && typeof v[0] === 'string' && typeof v[1] === 'string' && v[0] !== v[1];
+}
 
 export function parseBasket(raw: string | null): BasketItem[] {
   if (!raw) return [];
@@ -30,10 +66,21 @@ export function parseBasket(raw: string | null): BasketItem[] {
       slug: x.slug,
       name: x.name,
       addedAt: typeof x.addedAt === 'string' ? x.addedAt : new Date(0).toISOString(),
-      ...(typeof x.reason === 'string' && x.reason ? { reason: x.reason } : {}),
-      ...(typeof x.savedWeek === 'string' && x.savedWeek ? { savedWeek: x.savedWeek } : {}),
-      ...(DECISIONS.includes(x.decision) ? { decision: x.decision as BasketItem['decision'] } : {}),
-      ...(CRITERIA_KEYS.includes(x.criterion) ? { criterion: x.criterion as BasketItem['criterion'] } : {}),
+      ...(str(x.reason) ? { reason: x.reason } : {}),
+      ...(str(x.savedWeek) ? { savedWeek: x.savedWeek } : {}),
+      ...(DECISIONS.includes(x.decision) ? { decision: x.decision as BasketDecision } : {}),
+      ...(CRITERIA_KEYS.includes(x.criterion) ? { criterion: x.criterion as BasketCriterion } : {}),
+      ...(str(x.questionSlug) ? { questionSlug: x.questionSlug } : {}),
+      ...(isPair(x.pairSlugs) ? { pairSlugs: [x.pairSlugs[0], x.pairSlugs[1]] as [string, string] } : {}),
+      ...(str(x.baselineWeek) ? { baselineWeek: x.baselineWeek } : {}),
+      ...(str(x.dbSourceDate) ? { dbSourceDate: x.dbSourceDate } : {}),
+      ...(str(x.lastCheckedWeek) ? { lastCheckedWeek: x.lastCheckedWeek } : {}),
+      ...(str(x.lastCheckedAt) ? { lastCheckedAt: x.lastCheckedAt } : {}),
+      ...(OUTCOMES.includes(x.lastCheckOutcome) ? { lastCheckOutcome: x.lastCheckOutcome as BasketCheckOutcome } : {}),
+      ...(str(x.lastCheckSummary) ? { lastCheckSummary: x.lastCheckSummary } : {}),
+      ...(str(x.lastCheckDetail) ? { lastCheckDetail: x.lastCheckDetail } : {}),
+      ...(str(x.lastCheckFingerprint) ? { lastCheckFingerprint: x.lastCheckFingerprint } : {}),
+      ...(str(x.decidedAgainAt) ? { decidedAgainAt: x.decidedAgainAt } : {}),
     }));
 }
 
@@ -79,19 +126,73 @@ export function saveDecision(item: BasketItem): BasketItem[] {
     ...(item.savedWeek ? { savedWeek: item.savedWeek } : {}),
     ...(item.decision ? { decision: item.decision } : {}),
     ...(item.criterion ? { criterion: item.criterion } : {}),
+    ...(item.questionSlug ? { questionSlug: item.questionSlug } : {}),
+    ...(isPair(item.pairSlugs) ? { pairSlugs: item.pairSlugs } : {}),
+    ...(item.baselineWeek ? { baselineWeek: item.baselineWeek } : {}),
+    ...(item.dbSourceDate ? { dbSourceDate: item.dbSourceDate } : {}),
+    // 새 결정을 저장하면 이전 ‘이번 주 다시 확인’ 기록은 지운다 (새 선택에는 새 재확인이 필요).
   };
   const next = existing ? items.map((x) => (x.slug === item.slug ? clean : x)) : [...items, clean];
   writeBasket(next);
   return next;
 }
 
-/** v7 — ‘내가 고른 이유’ 저장 (빈 문자열이면 지움). */
+/** v7 — ‘내가 고른 이유’ 저장 (빈 문자열이면 지움). 다른 필드는 그대로 보존한다. */
 export function setBasketReason(slug: string, reason: string): BasketItem[] {
   const trimmed = reason.trim().slice(0, 80);
   const next = readBasket().map((x) => {
     if (x.slug !== slug) return x;
     const { reason: _drop, ...rest } = x;
     return trimmed ? { ...rest, reason: trimmed } : rest;
+  });
+  writeBasket(next);
+  return next;
+}
+
+export interface BasketCheckPatch {
+  lastCheckedWeek?: string | null;
+  lastCheckedAt?: string;
+  lastCheckOutcome?: BasketCheckOutcome;
+  lastCheckSummary?: string;
+  lastCheckDetail?: string;
+  lastCheckFingerprint?: string;
+}
+
+/** v8.2 — ‘이번 주 다시 확인’ 결과를 저장한다. 기존 필드(이유·결정·기준·짝·구형 데이터)는 손실 없이 그대로 둔다. */
+export function setBasketCheck(slug: string, patch: BasketCheckPatch): BasketItem[] {
+  const next = readBasket().map((x) => {
+    if (x.slug !== slug) return x;
+    const out: BasketItem = { ...x };
+    if (patch.lastCheckedWeek === null) delete out.lastCheckedWeek;
+    else if (patch.lastCheckedWeek) out.lastCheckedWeek = patch.lastCheckedWeek;
+    if (patch.lastCheckedAt) out.lastCheckedAt = patch.lastCheckedAt;
+    if (patch.lastCheckOutcome) out.lastCheckOutcome = patch.lastCheckOutcome;
+    if (patch.lastCheckSummary) out.lastCheckSummary = patch.lastCheckSummary;
+    if (patch.lastCheckDetail !== undefined) out.lastCheckDetail = patch.lastCheckDetail.slice(0, 900);
+    if (patch.lastCheckFingerprint) out.lastCheckFingerprint = patch.lastCheckFingerprint;
+    return out;
+  });
+  writeBasket(next);
+  return next;
+}
+
+/** v8.2 — 재확인 뒤 사용자가 직접 ‘변경/유지/보류’를 다시 정해 저장한다. 이유·확인 기록·짝 필드는 보존. */
+export function updateBasketDecision(
+  slug: string,
+  decision: BasketDecision,
+  opts: { reason?: string; at?: string; checkedWeek?: string } = {},
+): BasketItem[] {
+  const now = opts.at ?? new Date().toISOString();
+  const next = readBasket().map((x) => {
+    if (x.slug !== slug) return x;
+    const out: BasketItem = { ...x, decision, decidedAgainAt: now };
+    if (opts.reason !== undefined) {
+      const trimmed = opts.reason.trim().slice(0, 80);
+      if (trimmed) out.reason = trimmed;
+      else delete out.reason;
+    }
+    if (opts.checkedWeek) out.lastCheckedWeek = opts.checkedWeek;
+    return out;
   });
   writeBasket(next);
   return next;

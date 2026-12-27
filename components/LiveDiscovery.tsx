@@ -203,8 +203,11 @@ export function LiveDiscovery({
         <span className="v5-hc-q-k">Q.</span>
         <b>“{shownQuestion}”</b>
         {genrankUrl ? (
-          <a href={genrankUrl} target="_blank" rel="noopener noreferrer" className="v7-gr-link" data-testid="discovery-genrank">
-            GenRank 원문 질문 보기 ↗
+          <a href={genrankUrl} target="_blank" rel="noopener noreferrer" className="v7-gr-link v82-gr-with-url" data-testid="discovery-genrank">
+            GenRank 원문 질문 보기 ↗{' '}
+            <span className="v82-url-text" data-testid="discovery-genrank-url">
+              {genrankUrl}
+            </span>
           </a>
         ) : null}
       </p>
@@ -405,7 +408,8 @@ export function LiveDiscovery({
         {questionSlug ? <Link href={questionPath(questionSlug)}>기준 주 답변 전문 →</Link> : null}
         {genrankUrl ? (
           <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
-            출처: GenRank.com · GenRank 원문 질문 보기 ↗
+            출처: GenRank.com · GenRank 원문 질문 보기 ↗{' '}
+            <span className="v82-url-text">{genrankUrl}</span>
           </a>
         ) : null}
       </div>

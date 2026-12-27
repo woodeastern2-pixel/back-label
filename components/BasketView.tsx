@@ -2,7 +2,16 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { clearBasket, readBasket, removeBasketItem, setBasketReason, type BasketItem } from '@/lib/basket';
+import {
+  clearBasket,
+  readBasket,
+  removeBasketItem,
+  setBasketCheck,
+  setBasketReason,
+  updateBasketDecision,
+  type BasketDecision,
+  type BasketItem,
+} from '@/lib/basket';
 import { buildIcs, downloadText, nextReminderDay } from '@/lib/ics';
 import { nextWeekStart } from '@/lib/facts';
 import { diffFromBaseline, type ChangeNote } from '@/lib/liveDiscovery';
@@ -10,6 +19,7 @@ import type { WeeklyApiResult } from '@/lib/genrankApi';
 import { productPath, scanPath } from '@/lib/slug';
 import { QuestionSource } from './QuestionSource';
 import { DECISION_LABEL, criterionDef } from '@/lib/decision';
+import { detailLines, detailText, kstStamp, recheckDecision, type RecheckFetchError } from '@/lib/recheck';
 
 export interface CatalogEntry {
   slug: string;
@@ -21,23 +31,42 @@ export interface CatalogEntry {
   confirmed: number;
   scanNeeded: number;
   verified: boolean;
+  /** v8.2 — 재확인 비교용 식약처 공개 DB 메타 */
+  dbSourceDate?: string | null;
+  dbMatch?: 'exact' | 'contains' | null;
+  dbBasis?: string | null;
+  /** v8.2 — 질문별 기준 주(2026-12-20) 응답 중 이 제품 엔티티가 붙은 답변 수 */
+  baselineMentions?: Record<string, number>;
+}
+
+export interface QuestionBaseline {
+  week: string;
+  answers: number;
+  sugar: number;
+  kcal: number;
+  sodium: number;
+  sweetener: number;
+  origin: number;
 }
 
 interface Props {
   catalog: Record<string, CatalogEntry>;
   week: string;
   siteUrl: string;
+  /** v8.2 — /api 조회가 실패해도 기준 주 통계로 비교할 수 있게 서버에서 넘긴다 */
+  questionBaseline?: Record<string, QuestionBaseline>;
 }
 
 const SOURCE_LABEL = { live: '실시간 조회', cache: '최근 정상 조회', snapshot: '스냅샷 기준일' } as const;
 
 /** 장바구니 — localStorage에만 저장 (계정 없음). 읽기 실패 시 [다시 시도] 안내. */
-export function BasketView({ catalog, week, siteUrl }: Props) {
+export function BasketView({ catalog, week, siteUrl, questionBaseline = {} }: Props) {
   const [items, setItems] = useState<BasketItem[] | null>(null);
   const [readError, setReadError] = useState(false);
   const [status, setStatus] = useState<string>('');
   const [live, setLive] = useState<Record<string, WeeklyApiResult | null>>({});
   const [attempt, setAttempt] = useState(0);
+  const [recheckLoading, setRecheckLoading] = useState<Record<string, boolean>>({});
 
   const load = useCallback(() => {
     try {
@@ -125,6 +154,140 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
     }
   };
 
+  /** v8.2 — 「이번 주, 내 선택 다시 뒤집기」: /api/genrank/{slug} 를 그대로 호출해 같은 기준으로 다시 대조한다. */
+  const runRecheck = async (it: BasketItem) => {
+    const entry = catalog[it.slug];
+    const qSlug = it.questionSlug ?? entry?.questionSlug ?? '';
+    setRecheckLoading((prev) => ({ ...prev, [it.slug]: true }));
+    let livePayload: WeeklyApiResult | null = null;
+    let fetchError: RecheckFetchError = null;
+    if (!qSlug) {
+      fetchError = 'http';
+    } else {
+      const abort = new AbortController();
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        abort.abort();
+      }, 8000);
+      try {
+        const r = await fetch('/api/genrank/' + encodeURIComponent(qSlug), { signal: abort.signal, cache: 'no-store' });
+        if (r.status === 429) fetchError = 'limited';
+        else if (!r.ok) fetchError = 'http';
+        else livePayload = (await r.json()) as WeeklyApiResult;
+      } catch {
+        fetchError = timedOut ? 'timeout' : 'http';
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const base =
+      livePayload?.baseline ??
+      questionBaseline[qSlug] ?? {
+        week: it.baselineWeek ?? it.savedWeek ?? week,
+        answers: 0,
+        sugar: 0,
+        kcal: 0,
+        sodium: 0,
+        sweetener: 0,
+        origin: 0,
+      };
+    const pairSlugs = it.pairSlugs;
+    const ca = pairSlugs ? catalog[pairSlugs[0]] : undefined;
+    const cb = pairSlugs ? catalog[pairSlugs[1]] : undefined;
+    const comparable =
+      pairSlugs && ca && cb
+        ? Boolean(
+            ca.verified &&
+              cb.verified &&
+              ca.dbMatch === 'exact' &&
+              cb.dbMatch === 'exact' &&
+              ca.dbBasis &&
+              cb.dbBasis &&
+              ca.dbBasis === cb.dbBasis,
+          )
+        : null;
+    const baselineMentions =
+      pairSlugs && ca && cb && ca.baselineMentions?.[qSlug] !== undefined && cb.baselineMentions?.[qSlug] !== undefined
+        ? { a: ca.baselineMentions[qSlug] ?? 0, b: cb.baselineMentions[qSlug] ?? 0 }
+        : null;
+
+    const result = recheckDecision({
+      item: {
+        slug: it.slug,
+        name: it.name,
+        criterion: it.criterion,
+        savedWeek: it.savedWeek,
+        baselineWeek: it.baselineWeek,
+        questionSlug: qSlug,
+        pairSlugs,
+        dbSourceDate: it.dbSourceDate,
+      },
+      pair: {
+        aName: ca?.name ?? pairSlugs?.[0] ?? '',
+        bName: cb?.name ?? pairSlugs?.[1] ?? '',
+        comparable,
+        dbSourceDate: ca?.dbSourceDate ?? cb?.dbSourceDate ?? entry?.dbSourceDate ?? null,
+        baselineMentions,
+      },
+      baseline: base,
+      live: livePayload
+        ? { week: livePayload.week, source: livePayload.source, reason: livePayload.reason, rows: livePayload.rows ?? [], baseline: livePayload.baseline }
+        : null,
+      fetchError,
+      checkedAt: new Date().toISOString(),
+    });
+
+    try {
+      setItems(
+        setBasketCheck(it.slug, {
+          lastCheckedWeek: result.checkedWeek,
+          lastCheckedAt: result.checkedAt,
+          lastCheckOutcome: result.outcome,
+          lastCheckSummary: result.headline,
+          lastCheckDetail: detailText(result),
+          lastCheckFingerprint: result.fingerprint,
+        }),
+      );
+      setStatus(
+        result.outcome === 'changed'
+          ? '재확인 필요 — 바뀐 근거를 보고 변경·유지·보류를 직접 저장해 주세요.'
+          : result.headline,
+      );
+    } catch {
+      setStatus('확인 결과를 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
+    } finally {
+      setRecheckLoading((prev) => {
+        const next = { ...prev };
+        delete next[it.slug];
+        return next;
+      });
+    }
+  };
+
+  /** v8.2 — 재확인에서 사용자가 직접 고른 결정을 저장 (이유·확인일 보존, 새로고침 유지). */
+  const applyRecheckDecision = (it: BasketItem, choice: BasketDecision) => {
+    try {
+      setItems(
+        updateBasketDecision(it.slug, choice, {
+          at: new Date().toISOString(),
+          checkedWeek: it.lastCheckedWeek,
+        }),
+      );
+      setStatus(`${it.name}: ‘${DECISION_LABEL[choice]}’로 저장했어요. 이 브라우저에 유지됩니다.`);
+    } catch {
+      setStatus('결정을 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
+    }
+  };
+
+  const otherName = (it: BasketItem): string => {
+    const pair = it.pairSlugs;
+    if (!pair) return '반대 후보';
+    const other = pair[0] === it.slug ? pair[1] : pair[0];
+    return catalog[other]?.name ?? other;
+  };
+
   if (readError) {
     return (
       <div className="empty-box" role="alert" data-testid="basket-read-error">
@@ -138,7 +301,11 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
   }
 
   if (items === null) {
-    return <p className="muted" data-testid="basket-loading">이 브라우저에 저장된 장바구니를 확인하고 있어요.</p>;
+    return (
+      <p className="muted" data-testid="basket-loading">
+        이 브라우저에 저장된 장바구니를 확인하고 있어요.
+      </p>
+    );
   }
 
   if (items.length === 0) {
@@ -183,6 +350,14 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
           const view = entry ? live[entry.questionSlug] : null;
           const changes: ChangeNote[] = view ? diffFromBaseline(view.baseline, view.rows) : [];
           const freshWeek = view && it.savedWeek && view.week !== it.savedWeek ? view.week : null;
+          const baselineWeek = it.baselineWeek ?? it.savedWeek ?? week;
+          const dbDate =
+            it.dbSourceDate ??
+            (it.pairSlugs ? catalog[it.pairSlugs[0]]?.dbSourceDate ?? catalog[it.pairSlugs[1]]?.dbSourceDate : null) ??
+            entry?.dbSourceDate ??
+            null;
+          const checkedWeek = it.lastCheckedWeek ?? (it.decision ? view?.week : null) ?? null;
+          const loading = Boolean(recheckLoading[it.slug]);
           return (
             <li className="basket-item basket-item--v7" key={it.slug}>
               <div className="b-main">
@@ -198,6 +373,7 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
                         {it.decision ? (
                           <span className="v8-decision-chip" data-testid="basket-decision">
                             {DECISION_LABEL[it.decision]}
+                            {it.decidedAgainAt ? ' ✓' : ''}
                           </span>
                         ) : null}
                         {it.criterion ? (
@@ -212,24 +388,98 @@ export function BasketView({ catalog, week, siteUrl }: Props) {
                           직접 촬영 필요 {entry.scanNeeded}
                         </span>
                       </span>
-                      <span className="v7-chip v7-chip--recheck" data-testid="basket-recheck">
-                        매주 GenRank 새 측정일 기준 재확인 · 다음 {nextWeek}
-                      </span>
-                      {freshWeek ? (
-                        <span className="v7-chip v7-chip--changed" data-testid="basket-new-week">
-                          새 측정 {freshWeek} 도착 — 다시 확인
-                        </span>
-                      ) : view ? (
-                        changes.length ? (
-                          <span className="v7-chip v7-chip--changed" data-testid="basket-change">
-                            변경 {changes.length}건 · {changes.map((c) => `${c.label} ${c.before}→${c.after}`).join(' · ')}
+                      {it.decision ? (
+                        /* v8.2 — 저장 결정 카드: 세 날짜 분리 + 「이번 주 다시 확인」 */
+                        <div className="v82-recheck" data-testid={`recheck-panel-${it.slug}`}>
+                          <p className="v82-recheck-dates" data-testid={`basket-dates-${it.slug}`}>
+                            비교 기준 주 {baselineWeek} GenRank 비교 · 식약처 DB 기준일 {dbDate ?? '미표기'} · 이번 주 API {checkedWeek ?? '확인 전'}
+                          </p>
+                          <button
+                            type="button"
+                            className="v82-recheck-btn"
+                            data-testid={`recheck-${it.slug}`}
+                            onClick={() => void runRecheck(it)}
+                            disabled={loading}
+                            aria-busy={loading}
+                          >
+                            {loading ? '이번 주 다시 확인 중…' : '이번 주 다시 확인'}
+                          </button>
+                          {it.lastCheckSummary ? (
+                            <div
+                              className="v82-recheck-result"
+                              data-testid={`recheck-result-${it.slug}`}
+                              data-outcome={it.lastCheckOutcome ?? ''}
+                              role="status"
+                            >
+                              <b className="v82-recheck-headline" data-testid={`recheck-headline-${it.slug}`}>
+                                {it.lastCheckSummary}
+                              </b>
+                              {detailLines(it.lastCheckDetail).length ? (
+                                <ul data-testid={`recheck-detail-${it.slug}`}>
+                                  {detailLines(it.lastCheckDetail).map((line, idx) => (
+                                    <li key={idx}>{line}</li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                              <p className="v82-recheck-date">
+                                확인 시각 {kstStamp(it.lastCheckedAt ?? '')} KST · 기준 주 {baselineWeek} 유지 · 결론 자동 변경 없음
+                              </p>
+                              {it.lastCheckOutcome === 'changed' ? (
+                                <div className="v82-recheck-actions" data-testid={`recheck-actions-${it.slug}`}>
+                                  <p>결론은 자동으로 바뀌지 않았습니다. 직접 저장하세요.</p>
+                                  <div className="v82-recheck-actions-btns">
+                                    <button
+                                      type="button"
+                                      data-choice="change"
+                                      data-testid={`recheck-change-${it.slug}`}
+                                      onClick={() => applyRecheckDecision(it, 'change')}
+                                    >
+                                      변경 → {otherName(it)}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-choice="keep"
+                                      data-testid={`recheck-keep-${it.slug}`}
+                                      onClick={() => applyRecheckDecision(it, 'keep')}
+                                    >
+                                      유지 → {it.name}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-choice="hold"
+                                      data-testid={`recheck-hold-${it.slug}`}
+                                      onClick={() => applyRecheckDecision(it, 'hold')}
+                                    >
+                                      보류
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <>
+                          <span className="v7-chip v7-chip--recheck" data-testid="basket-recheck">
+                            매주 GenRank 새 측정일 기준 재확인 · 다음 {nextWeek}
                           </span>
-                        ) : (
-                          <span className="v7-chip v7-chip--same" data-testid="basket-change">
-                            ✓ 기준 주({view.baseline.week}) 대비 변경 없음 · {SOURCE_LABEL[view.source]} {view.week}
-                          </span>
-                        )
-                      ) : null}
+                          {freshWeek ? (
+                            <span className="v7-chip v7-chip--changed" data-testid="basket-new-week">
+                              새 측정 {freshWeek} 도착 — 다시 확인
+                            </span>
+                          ) : view ? (
+                            changes.length ? (
+                              <span className="v7-chip v7-chip--changed" data-testid="basket-change">
+                                변경 {changes.length}건 · {changes.map((c) => `${c.label} ${c.before}→${c.after}`).join(' · ')}
+                              </span>
+                            ) : (
+                              <span className="v7-chip v7-chip--same" data-testid="basket-change">
+                                ✓ 기준 주({view.baseline.week}) 대비 변경 없음 · {SOURCE_LABEL[view.source]} {view.week}
+                              </span>
+                            )
+                          ) : null}
+                        </>
+                      )}
                     </div>
 
                     <div className="v7-reason">

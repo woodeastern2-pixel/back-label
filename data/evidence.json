@@ -1,0 +1,23 @@
+{
+  "version": "v8.2",
+  "title": "v8.2 — 이번 주, 내 선택 다시 뒤집기 · 출처 및 검증 1클릭",
+  "appCommit": "PENDING",
+  "docsCommit": "PENDING",
+  "previousAppCommit": "99d70d0",
+  "previousDocsCommit": "a1446bb",
+  "testCount": 133,
+  "staticPages": 13,
+  "node": "24.24.0",
+  "npm": "11.x",
+  "demoVideoUrl": "https://www.youtube.com/watch?v=KwFqqsm3wBo",
+  "demoSeconds": 52.4,
+  "demoVersion": "v8.1",
+  "liveUrl": "https://back-label.amplify.app",
+  "liveCommit": "99d70d0",
+  "liveDeploymentId": "gk3bltukba",
+  "liveStatus": "v8.1 라이브 · v8.2 GitHub 푸시 완료 · AWS 배포는 로그인(MFA) 대기",
+  "genrankQuestionUrl": "https://www.genrank.com/ko-kr/q/food-frozen-best-general",
+  "baselineWeek": "2026-12-20",
+  "dbSourceDate": "2026-12-23",
+  "apiWeek": "2026-12-27"
+}

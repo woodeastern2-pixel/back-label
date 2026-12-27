@@ -1,10 +1,54 @@
 # 뒷면 스티커
 
-**뒤집으면, 내 선택이 달라진다.** 「뒷면 스티커」는 마트에서 아이 간식을 고르기 직전, AI 추천 간식 두 개의 뒷면 빈칸을 뒤집어 AI가 말하지 않은 식약처 공개값과 GenRank 원문을 확인하고, 기준 하나를 바꿔 후보를 직접 정해 이유와 함께 장바구니에 저장하는 웹앱입니다.
+**뒤집으면, 내 선택이 달라진다.** 「뒷면 스티커」는 마트에서 아이 간식을 고르기 직전, AI 추천 간식 두 개의 뒷면 빈칸을 뒤집어 AI가 말하지 않은 식약처 공개값과 GenRank 원문을 확인하고, 기준 하나를 바꿔 후보를 직접 정해 이유와 함께 장바구니에 저장하고, 다음 주에 「이번 주 다시 확인」으로 근거 변화를 대조하는 웹앱입니다.
 
-[서비스 열기](https://back-label.amplify.app/) · [제출 문서와 2,000자 설명](docs/submission-v8_1.md) · [v8.1 캡처](docs/screenshots-v8_1/) · [v8.1 52초 시연 영상](https://www.youtube.com/watch?v=KwFqqsm3wBo)
+## 바로 실행 (Node.js 24.24.0 · npm 11.x, engines >=20.9.0)
 
-[출처: GenRank.com](https://www.genrank.com/ko-kr) · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · 이번 주 2026-12-27 실시간 조회 · AI 6곳 · 질문 57개 · 답변 342개 · 제품명 1,413개 · 식약처 공개 DB 350,238행 대조
+```sh
+npm ci
+npm test
+npm run build
+npm start
+# → http://localhost:3000
+```
+
+`GENRANK_API_KEY`는 서버 환경변수 전용(선택) — 키 없이도 `data/snapshot.json` 기준 주(2026-12-20) 스냅샷으로 모든 흐름이 동작합니다. 빈 clone 실행 로그 요약: `git clone` → `npm ci` exit 0 → `npm test` 133/133 pass → `npm run build` 정적 13페이지 → `npm start` http://localhost:3000 200 ([전체 로그](docs/run-log-v8_2.txt)). 타입 검사 `npm run typecheck` · 42뷰포트 `npm run verify:v8.2` · 캡처 `node scripts/capture-v8_2-evidence.mjs`.
+
+[서비스 열기](https://back-label.amplify.app/) · [출처 및 검증](/verify) · [상태 안내 7종](/states) · [제출 문서와 2,000자 설명](docs/submission-v8_2.md) · [v8.2 캡처](docs/screenshots-v8_2/) · [52초 시연 영상](https://www.youtube.com/watch?v=KwFqqsm3wBo)
+
+[출처: GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · 이번 주 2026-12-27 실시간 조회 · AI 6곳 · 질문 57개 · 답변 342개 · 제품명 1,413개 · 식약처 공개 DB 350,238행 대조
+
+## 증빙 표 (v8.2 — 1클릭 진입)
+
+| 증빙 | 값 · 링크 |
+| --- | --- |
+| 라이브 서비스 | https://back-label.amplify.app/ · AWS Amplify Gen3 `back-label`/production · 라이브 배포 `gk3bltukba` · 라이브 커밋 `99d70d0` |
+| 출처 및 검증 페이지 | 홈 footer 「출처 및 검증」 → [`/verify`](app/verify/page.tsx) (원문·실행·/states·커밋·테스트·영상) |
+| 버전 · 커밋 | v8.2 · 앱 `PENDING-APP` · 문서 `PENDING-DOCS` (이전 v8.1 앱 `99d70d0`) |
+| 테스트 | `npm test` **133/133** · `tsc --noEmit` 통과 · `npm run build` 정적 13페이지 · `npm run verify:v8.2` 42뷰포트 |
+| GenRank 원문 (대표) | https://www.genrank.com/ko-kr/q/food-frozen-best-general — 수치/비교 카드 바로 옆 가시 절대 URL |
+| 실행 | `npm ci → npm test → npm run build → npm start → http://localhost:3000` · Node.js 24.24.0 · 키 없이 스냅샷 동작 |
+| 상태 안내 7종 | [`/states`](app/states/page.tsx) — 정상·빈 검색·지연·API 실패(429)·키 없음·카메라 권한 거부·손상 OCR 문구·캡처·재현법 |
+| 찾아낸 사실 | [`/facts`](app/facts/page.tsx) · 공개 DB 350,238행 대조 · 253 exact · 제품 1,413개 |
+| 시연 영상 (52.4초) | https://www.youtube.com/watch?v=KwFqqsm3wBo (v8.1 라이브 녹화 · 기존 영상 보존) |
+| 캡처 · 증빙 | [`docs/screenshots-v8_2/`](docs/screenshots-v8_2/) · `work/genrank-2027/evidence/v8_2-*.png` · [빈 clone 실행 로그](docs/run-log-v8_2.txt) |
+
+## v8.2 — 「이번 주, 내 선택 다시 뒤집기 · 출처 및 검증 1클릭」
+
+4자 회의(루미·피클·메타뮤즈·제미나이) 최종 합의의 P0 5개 + P1 1개만 반영했습니다. 만점 동결 항목(검색 · `/p` 1,413 링크 · 253 exact · JS-off SSR · 선택/저장 · OCR · 기존 52초 영상)은 그대로입니다.
+
+| # | 항목 | v8.2에서 바꾼 것 |
+| --- | --- | --- |
+| P0-1 | GenRank 연결 | 비교 카드(`comparable-line`) 바로 옆에 앵커의 가시 절대 URL `https://www.genrank.com/ko-kr/q/food-frozen-best-general` 추가(`hero-genrank-url`), 발견 블록 원문 링크·제출문 첫 300자에도 같은 URL. 기존 `GenRank 원문 질문 보기 ↗` 앵커·href 유지(JS-off 첫 HTML에 검증). |
+| P0-2 | README 실행법 | 매몰(79%)되어 있던 실행법을 제목 직후 첫 20줄 Quickstart로 이동, 증빙 표를 앞 1/3에 배치, 빈 clone 실행 로그([docs/run-log-v8_2.txt](docs/run-log-v8_2.txt)) 요약. 기존 세부 섹션 유지. |
+| P0-3 | 상태 안내 7종 | SSR 도움말 [`/states`](app/states/page.tsx) 신설(7종 문구·이어서 할 것·개별 캡처·재현법) + 홈 footer 접기 `<details>` 링크. 정상 홈 HTML에 오류·로딩 문구 0건. `verify:v8.2`가 로컬 프로덕션에서 빈 검색·7초 지연→다시 조회 복구·요청 중단·429·키 없음 서버·카메라 없음·손상 OCR을 실제 재현. |
+| P0-4 | 디자인·모바일 실측 | 7경로 × 6크기(320·360·390·430·1280·1440) = 42뷰포트 재실측(가로 넘침·첫 폴드·터치 높이 실측값·대비·키보드). 실패 지점만 최소 수정. 터치는 44px 전수라고 주장하지 않고 실측값 그대로 기록(`results.json`). |
+| P0-5 | 버전·증거 1클릭 | 홈 footer **`출처 및 검증`** → SSR [`/verify`](app/verify/page.tsx): `/facts` · 원문 URL · 실행 명령 · `/states` · 커밋 SHA · 테스트 수 · 시연 영상. 메타는 `data/evidence.json` 단일 출처. |
+| P1 | 이번 주, 내 선택 다시 뒤집기 | 기존 `/basket` 저장 카드에 선택 필드만 추가(`questionSlug`·`pairSlugs`·`baselineWeek`·`dbSourceDate`·`lastCheckedWeek`·`lastCheckOutcome`·`lastCheckDetail`·`lastCheckFingerprint` 등) — 구형 저장 데이터 손실 0. 「이번 주 다시 확인」이 `/api/genrank/{slug}`를 그대로 호출: 같은 근거(충분한 표본 6/6) → `변경 없음 · 확인 시각` / 근거·후보 언급 변화 → 모델·원문·`질문 수준 0/6 → 2/6(제품별 영양성분 변화 아님)`와 **`재확인 필요`**(자동 결론 변경 금지, 사용자가 직접 `변경/유지/보류` 저장) / 부분·빈·지연·429·오류·단위 불일치·감미료(DB 미수록) → **`비교 불가, 기준 주 유지 / 포장 확인`**. 날짜 3분리(`12/20` GenRank 비교 · `12/23` 식약처 DB · `12/27` API). |
+
+- 재확인 규칙은 [`lib/recheck.ts`](lib/recheck.ts) 순수 함수, 저장은 [`lib/basket.ts`](lib/basket.ts), 화면은 [`components/BasketView.tsx`](components/BasketView.tsx). 새 DB·계정·알림·SNS·랭킹 없음.
+- 첫 카피 보강 후보 `"앞면은 AI가 말한 것, 뒷면은 AI가 말하지 않은 것"`은 footer·`/verify`·제출문에 넣고, 390×844 첫 폴드 압축을 지키려고 기존 v8.1 히어로 문구(`V81_COPY`)는 그대로 두었습니다.
+- 실측 예시(2026-12-27 API): 빠삐코↔라라스윗 저당 멜론바 · 당류 기준 · 기준 주 2026-12-20. 질문 수준 당류 언급 0/6 → 2/6(Claude Haiku 5.5·GPT-6 Luna 원문), 제품 언급 빠삐코 1/6 → 0/6 · 라라스윗 1/6 → 1/6, 함께 언급 0/6 → 두 제품 비교는 기준 주(2026-12-20) 유지.
 
 ## v8.1 — 「기준을 바꾸면 유리한 후보가 바뀝니다 — AI 추천이 아니라 내 기준 값 비교」
 

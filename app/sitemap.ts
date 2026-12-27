@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/p`, lastModified, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITE_URL}/basket`, lastModified, changeFrequency: 'monthly', priority: 0.2 },
     { url: `${SITE_URL}/scan`, lastModified, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE_URL}/states`, lastModified, changeFrequency: 'weekly', priority: 0.6 },
+    { url: `${SITE_URL}/verify`, lastModified, changeFrequency: 'weekly', priority: 0.6 },
   ];
   const products: MetadataRoute.Sitemap = snapshot.products.map((p) => ({
     url: `${SITE_URL}${productPath(p.slug)}`,
