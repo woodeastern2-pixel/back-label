@@ -93,14 +93,23 @@ export function missingItemLabels(stated: string[]): string[] {
   return DISCOVERY_ITEMS.filter((it) => !stated.includes(it.stated)).map((it) => it.short);
 }
 
-/** 한 줄 발견 문장 — 분자/분모를 그대로 적는다. */
+/** 한 줄 발견 문장 — 분자/분모를 그대로 적는다. 말한 항목은 모두 빠짐없이 적는다. */
 export function discoveryHeadline(d: DiscoverySummary): string {
   if (!d.total) return '';
   const parts: string[] = [];
   if (d.allMissing.length) {
     parts.push(`${d.allMissing.map((i) => i.short).join('·')} 말한 답변 0/${d.total}`);
   }
-  if (d.split) parts.push(`${d.split.short} ${d.split.statedCount}/${d.total}`);
+  const splits = d.items.filter((i) => i.statedCount > 0 && i.statedCount < d.total);
+  const byCount = new Map<number, string[]>();
+  for (const it of splits) {
+    const arr = byCount.get(it.statedCount) ?? [];
+    arr.push(it.short);
+    byCount.set(it.statedCount, arr);
+  }
+  for (const count of [...byCount.keys()].sort((a, b) => b - a)) {
+    parts.push(`${byCount.get(count)!.join('·')} ${count}/${d.total}`);
+  }
   if (d.allStated.length) parts.push(`${d.allStated.map((i) => i.short).join('·')} ${d.total}/${d.total}`);
   return `AI ${d.total}곳 중 — ${parts.join(' · ')}`;
 }
@@ -271,4 +280,129 @@ export function diffFromBaseline(
     if (it.statedCount !== before[it.key]) out.push({ key: it.key, label: it.short, before: before[it.key], after: it.statedCount });
   }
   return out;
+}
+
+/* ==========================================================================
+   v8.1 — 실시간 발견 블록의 「지난 주 → 이번 주」 변화와 정직 사례.
+   모든 수치는 rows에서 다시 세고, 모델 이름과 원문 근거 문장이 함께 확인되는 항목만 내보낸다.
+   ========================================================================== */
+
+export interface ChangeEvidence {
+  key: DiscoveryKey;
+  label: string;
+  short: string;
+  before: number;
+  after: number;
+  total: number;
+  models: string[];
+  quotes: { model: string; text: string }[];
+}
+
+/**
+ * 지난 주(스냅샷 기준 주) 대비 이번 주 실시간 응답에서 달라진 항목.
+ * '말했다'고센 모델마다 원문 근거 문장(snippets)이 있어야만 내보낸다 — 근거 없는 수치 변화는 표시하지 않는다.
+ */
+export function changeEvidence(
+  rows: LiveRowLike[],
+  baseline: { answers: number; kcal: number; sugar: number; sodium: number; sweetener: number; origin: number },
+): ChangeEvidence[] {
+  const now = discoveryFromRows(rows);
+  const before: Record<DiscoveryKey, number> = {
+    kcal: baseline.kcal,
+    sugar: baseline.sugar,
+    sodium: baseline.sodium,
+    sweetener: baseline.sweetener,
+    origin: baseline.origin,
+  };
+  const out: ChangeEvidence[] = [];
+  for (const it of now.items) {
+    const prev = before[it.key] ?? 0;
+    if (it.statedCount === prev) continue;
+    const hit = rows.filter((r) => (r.stated ?? []).includes(it.stated));
+    const quotes = hit
+      .map((r) => ({ model: r.model, text: r.snippets?.[it.key] ?? '' }))
+      .filter((q) => q.text.trim().length > 0);
+    // 모델·원문 근거가 모두 확인될 때만 변화로 표시한다.
+    if (!hit.length || quotes.length !== hit.length) continue;
+    out.push({
+      key: it.key,
+      label: it.label,
+      short: it.short,
+      before: prev,
+      after: it.statedCount,
+      total: it.total,
+      models: hit.map((r) => r.model),
+      quotes,
+    });
+  }
+  return out;
+}
+
+export interface HonestMeta {
+  name: string;
+  /** 식약처 공개 DB(영양성분)에 이 제품 이름의 수치 행이 있는지 */
+  db: boolean;
+}
+
+/**
+ * v8.1 — AI가 이번 주 응답에서 수치를 말했는데 식약처 공개 DB에는 없는 제품.
+ * 지어내지 않고 'AI 말함 · 식약처 DB 미수록 · 직접 촬영 필요'로만 표시한다.
+ */
+export interface HonestCase {
+  slug: string;
+  name: string;
+  model: string;
+  serving: string | null;
+  sugar: string | null;
+  kcal: string | null;
+  quote: string;
+}
+
+function clipQuote(s: string, max = 120): string {
+  const t = stripMarkdown(s).replace(/\s+/g, ' ').trim();
+  return t.length > max ? `${t.slice(0, max).trimEnd()}…` : t;
+}
+
+/** 원문 문장에서 '1개(150mL)당 당류는 3g, 열량은 150kcal' 같은 표기만 그대로 읽는다. */
+export function parseStatedNumbers(text: string): { serving: string | null; sugar: string | null; kcal: string | null } {
+  const t = stripMarkdown(text ?? '').replace(/\s+/g, ' ');
+  const servingMatch = t.match(/(?:1개|한 개)\(?[^()]{0,10}\)?\s*(?:당|기준)/) ?? t.match(/1개\(([^)]+)\)\s*당/);
+  const serving = servingMatch ? (servingMatch[1] ? `1개(${servingMatch[1]})` : servingMatch[0].replace(/\s*당$/, '').trim()) : null;
+  const sugarMatch = t.match(/당류(?:는|가)?\s*([\d.]+)\s*g/i);
+  const kcalMatch = t.match(/(?:열량(?:은|이)?\s*)?([\d.]+)\s*kcal/i);
+  return {
+    serving,
+    sugar: sugarMatch ? `${sugarMatch[1]}g` : null,
+    kcal: kcalMatch ? `${kcalMatch[1]}kcal` : null,
+  };
+}
+
+export function honestCases(
+  rows: (LiveRowLike & { entityMeta?: Record<string, HonestMeta>; quotes?: Record<string, string> })[] | null | undefined,
+): HonestCase[] {
+  if (!rows?.length) return [];
+  const seen = new Set<string>();
+  const out: HonestCase[] = [];
+  for (const r of rows) {
+    const meta = r.entityMeta ?? {};
+    const stated = r.stated ?? [];
+    if (!stated.includes('당류') && !stated.includes('열량')) continue;
+    for (const [slug, m] of Object.entries(meta)) {
+      if (m.db || seen.has(slug)) continue;
+      const quote = r.quotes?.[slug] ?? '';
+      if (!quote) continue;
+      const nums = parseStatedNumbers(quote);
+      if (!nums.sugar && !nums.kcal) continue;
+      seen.add(slug);
+      out.push({ slug, name: m.name, model: r.model, serving: nums.serving, sugar: nums.sugar, kcal: nums.kcal, quote: clipQuote(quote) });
+    }
+  }
+  return out;
+}
+
+/** v8.1 — 출처 라인: 이번 주 실시간 조회 / 최근 정상 조회 / 기준 주 스냅샷을 측정 주와 함께 적는다. */
+export function sourceLine(source: 'live' | 'cache' | 'snapshot', week: string): string {
+  if (source === 'live') return `이번 주 ${week} 실시간 조회 · GenRank.com API`;
+  if (source === 'cache') return `이번 주 ${week} 최근 정상 조회 · GenRank.com API`;
+  return `기준 주 ${week} 스냅샷 · GenRank.com API`;
 }

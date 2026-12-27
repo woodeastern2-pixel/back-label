@@ -18,15 +18,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const rows = result.rows.map(({ text, ...row }) => {
     const quotes: Record<string, string> = {};
     const entities: string[] = [];
+    const entityMeta: Record<string, { name: string; db: boolean }> = {};
     for (const id of row.entities) {
       const local = catalog.get(id);
       if (!local) continue;
       entities.push(local);
-      const name = productMap.get(local)?.name ?? id;
+      const product = productMap.get(local);
+      const name = product?.name ?? id;
+      entityMeta[local] = { name, db: Boolean(product?.mfds.nutrition) };
       const quote = findMentionQuote(text, name);
       if (quote) quotes[local] = quote;
     }
-    return { ...row, entities, quotes, snippets: evidenceSnippets(text) };
+    return { ...row, entities, entityMeta, quotes, snippets: evidenceSnippets(text) };
   });
   // Do not let a cached response labelled as a fresh request cross the next Korean Sunday.
   const sunday = Date.parse(result.week + 'T00:00:00+09:00') + 7 * 86400000;

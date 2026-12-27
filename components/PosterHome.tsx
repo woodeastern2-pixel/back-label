@@ -4,16 +4,17 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GroupKey } from '@/lib/types';
 import type { ShelfProduct } from '@/lib/snapshot';
+import type { WeeklyApiResult } from '@/lib/genrankApi';
 import type { FactLine, ShelfTabKey } from '@/lib/aisle';
 import type { SafetyTotals } from '@/lib/parentCheck';
 import { pickPartner } from '@/lib/safetyPin';
-import { buildDecisionPair } from '@/lib/decision';
+import { V81_COPY, buildDecisionPair } from '@/lib/decision';
 import type { DiscoveryInitial } from '@/lib/liveDiscovery';
 import { genrankQuestionUrl } from '@/lib/slug';
 import { HomeSearch, type Review } from './HomeSearch';
 import { AisleShelf } from './AisleShelf';
 import { DecisionSticker } from './DecisionSticker';
-import { LiveDiscovery, type DiscoveryFallback } from './LiveDiscovery';
+import { LiveDiscovery, type DiscoveryFallback, type LiveDiscoveryState } from './LiveDiscovery';
 
 export interface PinQuestion {
   text: string;
@@ -27,6 +28,8 @@ export interface PosterHomeProps {
   factsByGroup: Record<GroupKey, FactLine>;
   totals: { models: number; questions: number; answers: number };
   dbNote: string;
+  /** v8.1 — 식약처 공개 DB 영양성분 기준일 (snapshot 제품의 sourceDate) */
+  dbSourceDate?: string | null;
   examples: { slug: string; short: string }[];
   questions: Record<string, PinQuestion>;
   /** 질문별 제품 순서(GenRank 응답 순) — A의 비교 상대(B)를 같은 질문 안에서 고르는 데 쓴다 */
@@ -55,6 +58,7 @@ export function PosterHome({
   factsByGroup,
   totals,
   dbNote,
+  dbSourceDate,
   examples,
   questions,
   questionProducts,
@@ -66,7 +70,17 @@ export function PosterHome({
 }: PosterHomeProps) {
   const [aSlug, setASlug] = useState(examples[0]?.slug ?? products[0]?.slug ?? '');
   const [bSlug, setBSlug] = useState<string | null>(null);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const ticketWrap = useRef<HTMLDivElement>(null);
+
+  // 데스크톱은 첫 화면에 공간이 있어 검색·예시를 펼쳐 둔다. 모바일은 접힌 채로 시작(토글 44px).
+  useEffect(() => {
+    try {
+      if (window.matchMedia('(min-width: 1081px)').matches) setToolsOpen(true);
+    } catch {
+      /* noop */
+    }
+  }, []);
 
   // 공유 링크(?a=&b=)로 들어오면 그 짝을 그대로 연다.
   useEffect(() => {
@@ -98,6 +112,40 @@ export function PosterHome({
     origin: 0,
   };
 
+  // v8.1 — 이번 주 실시간 응답은 홈에서 한 번만 조회해 발견 블록과 결정 스티커가 같이 쓴다.
+  const [live, setLive] = useState<WeeklyApiResult | null>(null);
+  const [liveFailed, setLiveFailed] = useState('');
+  const [liveAttempt, setLiveAttempt] = useState(0);
+  useEffect(() => {
+    if (!questionSlug) return;
+    const abort = new AbortController();
+    let active = true;
+    setLiveFailed('');
+    const timer = setTimeout(() => abort.abort(), 7000);
+    fetch('/api/genrank/' + encodeURIComponent(questionSlug), { signal: abort.signal })
+      .then(async (r) => {
+        if (!r.ok) throw new Error();
+        const payload: WeeklyApiResult = await r.json();
+        if (payload.slug !== questionSlug || !payload.rows?.length) throw new Error();
+        if (active) setLive(payload);
+      })
+      .catch(() => {
+        if (active) setLiveFailed(abort.signal.aborted ? 'timeout' : 'unavailable');
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      active = false;
+      abort.abort();
+      clearTimeout(timer);
+    };
+  }, [questionSlug, liveAttempt]);
+
+  const liveState: LiveDiscoveryState = useMemo(
+    () => ({ live, failed: liveFailed, retry: () => setLiveAttempt((n) => n + 1) }),
+    [live, liveFailed],
+  );
+  const liveForQuestion = live && live.slug === questionSlug ? live : null;
+
   const pair = useMemo(
     () => (b ? buildDecisionPair({ a, b, week, questionSlug, questionText, genrankUrl }) : null),
     [a, b, week, questionSlug, questionText, genrankUrl],
@@ -114,14 +162,23 @@ export function PosterHome({
       ticketWrap.current?.scrollIntoView({ block: 'nearest' });
     });
   };
+  const closeToolsIfMobile = () => {
+    try {
+      if (window.matchMedia('(max-width: 1080px)').matches) setToolsOpen(false);
+    } catch {
+      /* noop */
+    }
+  };
   const pickResult = (p: ShelfProduct) => {
     setASlug(p.slug);
     setBSlug(null);
+    closeToolsIfMobile();
     revealTicket();
   };
   const pickExample = (slug: string) => {
     setASlug(slug);
     setBSlug(null);
+    closeToolsIfMobile();
     revealTicket();
   };
   const swap = () => {
@@ -132,59 +189,87 @@ export function PosterHome({
   };
 
   return (
-    <div className="v8-home v5-home" data-testid="v5-home">
+    <div className="v8-home v5-home v81-home" data-testid="v5-home">
       <section className="v8-hero" data-testid="v5-hero" aria-labelledby="v5-hero-title">
         <div className="v8-paper">
           <div className="v8-lead">
-            <p className="v8-overline">장보기 선택 · 출처: GenRank.com {week} 측정 · 식약처 공개 DB 대조</p>
+            <p className="v8-overline">
+              GenRank.com {week} 측정 · 식약처 DB{dbSourceDate ? ` 기준일 ${dbSourceDate}` : ''}
+            </p>
             <h1 className="v8-title" id="v5-hero-title" data-testid="v5-hero-title">
-              뒤집으면,
-              <br />
+              뒤집으면,{' '}
+              <br className="v81-br" />
               내 선택이 달라진다
             </h1>
-            <p className="v8-sub" data-testid="v5-hero-sub">
-              AI 추천 간식 두 개의 <b>뒷면 빈칸</b>을 뒤집어, AI가 말하지 않은 식약처 공개값과 GenRank 원문을 확인하고 <b>살 걸 정하세요.</b>
+            <p className="v8-sub v81-copy" data-testid="v5-hero-sub">
+              {V81_COPY}
             </p>
-            <HomeSearch products={products} review={review} onPick={pickResult} />
-            <div className="v8-examples" data-testid="example-chips" role="group" aria-label="검증된 예시 간식 — 눌러서 비교">
-              <span className="v8-examples-k">검증된 예시</span>
-              {examples.map((p) => (
-                <button
-                  key={p.slug}
-                  type="button"
-                  data-testid={`hero-pick-${p.slug}`}
-                  aria-pressed={p.slug === a.slug}
-                  className={`v8-ex-chip${p.slug === a.slug ? ' is-on' : ''}`}
-                  onClick={() => pickExample(p.slug)}
-                >
-                  {p.short}
-                </button>
-              ))}
-            </div>
-            <ol className="v8-how" data-testid="hero-steps" aria-label="뒷면 스티커로 고르는 순서">
-              <li>
-                <span className="v8-step-no">1</span> 기준 하나 고르기
-              </li>
-              <li>
-                <span className="v8-step-no">2</span> 빈칸 눌러 뒤집기
-              </li>
-              <li>
-                <span className="v8-step-no">3</span> 후보 변경 · 유지 · 확인 보류
-              </li>
-            </ol>
-            <div className="v8-lead-links">
-              <Link href="/scan" className="v8-lead-cta" data-testid="v5-hero-cta">
-                내 간식 뒷면 찍기
-              </Link>
-              <a href="#shelf" className="v8-lead-link">
-                {products.length.toLocaleString()}개 매대 보기 <ArrowDown />
-              </a>
-            </div>
+
+            {/* v8.1 — 390×844 첫 폴드에는 설명 한 줄·기준 탭·빈칸 둘·결정 CTA만. 검색·예시는 접기(토글 44px) */}
+            <details
+              className="v81-more"
+              data-testid="more-tools"
+              open={toolsOpen}
+              onToggle={(e) => setToolsOpen(e.currentTarget.open)}
+            >
+              <summary className="v81-more-toggle" data-testid="more-toggle">
+                <span className="v81-more-label">
+                  다른 간식 찾기 <i>검색 · 예시 {examples.length}개 · 매대 {products.length.toLocaleString()}개</i>
+                </span>
+                <span className="v81-more-caret" aria-hidden="true">
+                  ▾
+                </span>
+              </summary>
+              <div className="v81-more-body">
+                <HomeSearch products={products} review={review} onPick={pickResult} />
+                <div className="v8-examples" data-testid="example-chips" role="group" aria-label="검증된 예시 간식 — 눌러서 비교">
+                  <span className="v8-examples-k">검증된 예시</span>
+                  {examples.map((p) => (
+                    <button
+                      key={p.slug}
+                      type="button"
+                      data-testid={`hero-pick-${p.slug}`}
+                      aria-pressed={p.slug === a.slug}
+                      className={`v8-ex-chip${p.slug === a.slug ? ' is-on' : ''}`}
+                      onClick={() => pickExample(p.slug)}
+                    >
+                      {p.short}
+                    </button>
+                  ))}
+                </div>
+                <ol className="v8-how" data-testid="hero-steps" aria-label="뒷면 스티커로 고르는 순서">
+                  <li>
+                    <span className="v8-step-no">1</span> 기준 하나 고르기
+                  </li>
+                  <li>
+                    <span className="v8-step-no">2</span> 빈칸 눌러 뒤집기
+                  </li>
+                  <li>
+                    <span className="v8-step-no">3</span> 후보 변경 · 유지 · 확인 보류
+                  </li>
+                </ol>
+                <div className="v8-lead-links">
+                  <Link href="/scan" className="v8-lead-cta" data-testid="v5-hero-cta">
+                    내 간식 뒷면 찍기
+                  </Link>
+                  <a href="#shelf" className="v8-lead-link">
+                    {products.length.toLocaleString()}개 매대 보기 <ArrowDown />
+                  </a>
+                </div>
+              </div>
+            </details>
           </div>
 
           <div className="v8-ticket-wrap" ref={ticketWrap} tabIndex={-1}>
             {pair ? (
-              <DecisionSticker pair={pair} week={week} siteUrl={siteUrl} onSwap={swap} />
+              <DecisionSticker
+                pair={pair}
+                week={week}
+                siteUrl={siteUrl}
+                onSwap={swap}
+                live={liveForQuestion}
+                liveFailed={Boolean(liveFailed)}
+              />
             ) : (
               <p className="v8-empty">비교할 제품을 찾지 못했습니다. 위에서 다른 간식을 검색해 보세요.</p>
             )}
@@ -202,6 +287,7 @@ export function PosterHome({
             fallback={fallback}
             initial={discoveryInitial}
             pinProducts={b ? [a, b] : [a]}
+            liveState={liveState}
           />
         </div>
       </div>

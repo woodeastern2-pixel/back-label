@@ -4,16 +4,20 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { WeeklyApiResult } from '@/lib/genrankApi';
 import {
+  changeEvidence,
   contrastQuotes,
   discoveryFromBaseline,
   discoveryFromRows,
   discoveryHeadline,
   evidenceLines,
+  honestCases,
+  sourceLine,
   type DiscoveryInitial,
   type DiscoverySummary,
+  type HonestMeta,
 } from '@/lib/liveDiscovery';
 import { pinCell, type PinProductLike } from '@/lib/safetyPin';
-import { productPath, questionPath } from '@/lib/slug';
+import { productPath, questionPath, scanPath } from '@/lib/slug';
 import './live.css';
 
 export interface DiscoveryFallback {
@@ -23,6 +27,14 @@ export interface DiscoveryFallback {
   sodium: number;
   sweetener: number;
   origin: number;
+}
+
+/** PosterHome 이 한 번만 조회해서 결정 스티커와 함께 쓰는 실시간 조회 상태 (v8.1) */
+export interface LiveDiscoveryState {
+  live: WeeklyApiResult | null;
+  /** '' | 'timeout' | 'unavailable' */
+  failed: string;
+  retry: () => void;
 }
 
 interface Props {
@@ -40,6 +52,8 @@ interface Props {
   pinProducts?: PinProductLike[];
   productSlug?: string;
   compact?: boolean;
+  /** v8.1 — 부모가 조회를 맡길 때 넘긴다(홈). 없으면 이 컴포넌트가 직접 조회한다. */
+  liveState?: LiveDiscoveryState;
 }
 
 const SOURCE_TEXT = {
@@ -59,32 +73,46 @@ const REASON_TEXT: Record<string, string> = {
 };
 
 /**
- * v8 「이 서비스 아니면 알 수 없는 발견」 — 스냅샷 기준 주 데이터를 SSR로 먼저 그리고,
- * 클라이언트에서 /api/genrank 실시간 응답으로 갱신한다. 출처(스냅샷 / 최근 정상 조회 / 실시간)와 측정 주를 항상 함께 적는다.
+ * v8.1 「이 서비스 아니면 알 수 없는 발견」 — 스냅샷 기준 주 데이터를 SSR로 먼저 그리고,
+ * 클라이언트에서 /api/genrank 실시간 응답으로 갱신한다.
+ * 출처(스냅샷 / 최근 정상 조회 / 실시간)와 측정 주를 항상 함께 적고,
+ * 지난 주 → 이번 주 변화는 모델·원문 근거가 확인된 항목만 표시한다.
  */
-export function LiveDiscovery({ questionSlug, questionText, genrankUrl, week, fallback, initial, pinProducts, productSlug, compact }: Props) {
-  const [live, setLive] = useState<WeeklyApiResult | null>(null);
-  const [failed, setFailed] = useState('');
+export function LiveDiscovery({
+  questionSlug,
+  questionText,
+  genrankUrl,
+  week,
+  fallback,
+  initial,
+  pinProducts,
+  productSlug,
+  compact,
+  liveState,
+}: Props) {
+  const controlled = Boolean(liveState);
+  const [innerLive, setInnerLive] = useState<WeeklyApiResult | null>(null);
+  const [innerFailed, setInnerFailed] = useState('');
   const [attempt, setAttempt] = useState(0);
 
   // v8 — 첫 렌더(SSR 포함)에는 서버에서 넘어온 스냅샷 행을 그대로 쓴다. 대기 문구 없음.
   const snap = useMemo<DiscoveryInitial | null>(() => (initial && initial.slug === questionSlug ? initial : null), [initial, questionSlug]);
 
   useEffect(() => {
-    if (!questionSlug) return;
+    if (controlled || !questionSlug) return;
     const abort = new AbortController();
     let active = true;
-    setFailed('');
+    setInnerFailed('');
     const timer = setTimeout(() => abort.abort(), 7000);
     fetch('/api/genrank/' + encodeURIComponent(questionSlug), { signal: abort.signal })
       .then(async (r) => {
         if (!r.ok) throw new Error();
         const payload: WeeklyApiResult = await r.json();
         if (payload.slug !== questionSlug || !payload.rows?.length) throw new Error();
-        if (active) setLive(payload);
+        if (active) setInnerLive(payload);
       })
       .catch(() => {
-        if (active) setFailed(abort.signal.aborted ? REASON_TEXT.timeout : REASON_TEXT.unavailable);
+        if (active) setInnerFailed(abort.signal.aborted ? 'timeout' : 'unavailable');
       })
       .finally(() => clearTimeout(timer));
     return () => {
@@ -92,7 +120,11 @@ export function LiveDiscovery({ questionSlug, questionText, genrankUrl, week, fa
       abort.abort();
       clearTimeout(timer);
     };
-  }, [questionSlug, attempt]);
+  }, [questionSlug, attempt, controlled]);
+
+  const live = controlled ? liveState!.live : innerLive;
+  const failed = controlled ? liveState!.failed : innerFailed;
+  const retry = () => (controlled ? liveState!.retry() : setAttempt((n) => n + 1));
 
   const view = live?.slug === questionSlug ? live : null;
   const rows = view ? view.rows : snap ? snap.rows : null;
@@ -110,18 +142,62 @@ export function LiveDiscovery({ questionSlug, questionText, genrankUrl, week, fa
     [rows, discovery],
   );
   const evidence = useMemo(() => (rows ? evidenceLines(rows, discovery) : []), [rows, discovery]);
+
+  // v8.1 — 지난 주(스냅샷 기준 주) → 이번 주(실시간 응답) 변화. 모델·원문 근거가 확인된 항목만.
+  const baselineWeek = view?.baseline?.week ?? week;
+  const baselineCounts = view?.baseline ?? fallback;
+  const changes = useMemo(() => {
+    if (!view || !rows || shownWeek === baselineWeek) return [];
+    return changeEvidence(rows, baselineCounts);
+  }, [view, rows, shownWeek, baselineWeek, baselineCounts]);
+
+  // v8.1 — AI는 말했지만 식약처 공개 DB에 없는 제품(정직 사례)
+  const honest = useMemo(
+    () =>
+      view && rows
+        ? honestCases(rows as unknown as Parameters<typeof honestCases>[0])
+        : [],
+    [view, rows],
+  );
+
   const shownProducts = (pinProducts ?? []).slice(0, compact ? 2 : 3);
   const headline = discoveryHeadline(discovery);
-  const reasonNote = failed || (view && view.source === 'snapshot' && view.reason ? REASON_TEXT[view.reason] : '');
+  const reasonNote = failed
+    ? REASON_TEXT[failed] ?? REASON_TEXT.unavailable
+    : view && view.source === 'snapshot' && view.reason
+      ? REASON_TEXT[view.reason]
+      : '';
+  const apiLine = view ? sourceLine(source, shownWeek) : `기준 주 ${shownWeek} 스냅샷 · GenRank.com API`;
 
   return (
-    <section className="v7-disc v8-disc" id="discovery" data-testid="discovery" aria-label="이 서비스 아니면 알 수 없는 발견">
+    <section className="v7-disc v8-disc v81-disc" id="discovery" data-testid="discovery" aria-label="이 서비스 아니면 알 수 없는 발견">
       <div className="v7-disc-top">
         <h2 className="v7-disc-kicker">이 서비스 아니면 알 수 없는 발견</h2>
         <span className="v7-live-badge" data-source={source} data-testid="discovery-live" data-week={shownWeek}>
           {SOURCE_TEXT[source]} {shownWeek}
         </span>
       </div>
+
+      {/* v8.1 — 세 날짜 분리: 기준 주 스냅샷 / 이번 주 실시간 조회 / (스티커의) 식약처 DB 기준일 */}
+      <p className="v81-source-line" data-testid="discovery-source-line" data-source={source} data-week={shownWeek}>
+        {apiLine}
+      </p>
+
+      {/* v8.1 — 실패·지연·키 없음 안내는 블록 맨 위에서 바로 보이게 */}
+      {reasonNote ? (
+        <p className="v8-disc-note v81-disc-note" data-testid="discovery-note" role="status">
+          {reasonNote}{' '}
+          <button type="button" onClick={retry}>
+            다시 조회
+          </button>
+        </p>
+      ) : null}
+
+      {view && view.source !== 'snapshot' && view.week !== week ? (
+        <p className="v8-disc-note v81-disc-note" data-testid="discovery-newer">
+          기준 주 스냅샷({week})보다 새 측정 {view.week}이(가) 도착해 실시간 응답 기준으로 표시합니다.
+        </p>
+      ) : null}
 
       <p className="v7-disc-q">
         <span className="v5-hc-q-k">Q.</span>
@@ -150,6 +226,71 @@ export function LiveDiscovery({ questionSlug, questionText, genrankUrl, week, fa
               </li>
             ))}
           </ol>
+
+          {changes.length > 0 ? (
+            <div className="v81-change" data-testid="discovery-change" data-week={shownWeek}>
+              <p className="v81-change-k">
+                지난 주({baselineWeek}) → 이번 주({shownWeek}) 변화 · 응답 원문에서 다시 센 값 · 모델·근거 문장 확인됨
+              </p>
+              <ul>
+                {changes.map((c) => (
+                  <li key={c.key} data-key={c.key} data-testid={`change-${c.key}`}>
+                    <div className="v81-change-head">
+                      <span className="v81-change-name">{c.label}</span>
+                      <b className="v81-change-num">
+                        지난 주 {c.before}/{c.total} → 이번 주 {c.after}/{c.total}
+                      </b>
+                    </div>
+                    <div className="v81-change-models">말한 모델: {c.models.join(' · ')}</div>
+                    <ul className="v81-change-quotes">
+                      {c.quotes.map((q) => (
+                        <li key={q.model}>
+                          <em>{q.model}</em> “{q.text}”
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {honest.length > 0 ? (
+            <div className="v81-honest" data-testid="discovery-honest">
+              <p className="v81-honest-k">이번 주 AI 답변에 수치가 나왔지만 식약처 공개 DB에는 없는 제품 — 확인된 척하지 않습니다</p>
+              <ul>
+                {honest.map((h) => (
+                  <li key={h.slug} data-slug={h.slug} data-testid={`honest-${h.slug}`}>
+                    <div className="v81-honest-head">
+                      <Link href={productPath(h.slug)} className="v7-disc-db-name" prefetch={false}>
+                        {h.name}
+                      </Link>
+                      <span className="v81-honest-values">
+                        {h.serving ? <i>{h.serving} 기준</i> : null}
+                        {h.sugar ? <b>당류 {h.sugar}</b> : null}
+                        {h.kcal ? <b>열량 {h.kcal}</b> : null}
+                      </span>
+                    </div>
+                    <div className="v81-honest-badges">
+                      <span className="v81-badge" data-kind="ai">
+                        AI 말함 · {h.model}
+                      </span>
+                      <span className="v81-badge" data-kind="db">
+                        식약처 DB 미수록
+                      </span>
+                      <span className="v81-badge" data-kind="scan">
+                        직접 촬영 필요
+                      </span>
+                    </div>
+                    <p className="v81-honest-quote">“{h.quote}”</p>
+                    <Link href={scanPath(h.slug)} className="v8-scan-link" data-testid={`honest-scan-${h.slug}`}>
+                      {h.name} 뒷면 찍어 확인 → /scan
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           <div className="v8-ev" data-testid="discovery-evidence">
             <p className="v8-ev-k">응답 원문에서 찾은 근거 문장 — 규칙으로 다시 센 값의 원문</p>
@@ -233,21 +374,6 @@ export function LiveDiscovery({ questionSlug, questionText, genrankUrl, week, fa
           이 질문의 응답에서 읽을 수 있는 값이 없습니다.
         </p>
       )}
-
-      {reasonNote ? (
-        <p className="v8-disc-note" data-testid="discovery-note" role="status">
-          {reasonNote}{' '}
-          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-            다시 조회
-          </button>
-        </p>
-      ) : null}
-
-      {view && view.source !== 'snapshot' && view.week !== week ? (
-        <p className="v8-disc-note" data-testid="discovery-newer">
-          기준 주 스냅샷({week})보다 새 측정 {view.week}이(가) 도착해 실시간 응답 기준으로 표시합니다.
-        </p>
-      ) : null}
 
       {shownProducts.length > 0 ? (
         <div className="v7-disc-db" data-testid="discovery-db">

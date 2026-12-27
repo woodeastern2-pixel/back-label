@@ -246,17 +246,186 @@ export function defaultReason(pair: DecisionPair, choice: DecisionChoice, initia
   return `${def.short} ${value} 확인 · ${suffix}`.slice(0, 80);
 }
 
-/** 두 제품이 같은 질문·같은 측정 주·같은 기준량·정확 일치인지 사람이 읽는 한 줄 */
+/** 두 제품의 식약처 DB 기준일 — 둘 다 같은 날짜일 때만 그 날짜를 적는다. */
+export function dbDateOf(pair: DecisionPair): string | null {
+  const dates = [pair.cells.sugar.a.dbSourceDate, pair.cells.sugar.b.dbSourceDate];
+  return dates[0] && dates[1] && dates[0] === dates[1] ? dates[0] : null;
+}
+
+/** 두 제품이 같은 질문·같은 측정 주·같은 기준량·정확 일치인지 사람이 읽는 한 줄 (+ 식약처 DB 기준일 라벨) */
 export function comparableLine(pair: DecisionPair): string {
+  const dbDate = dbDateOf(pair);
   if (pair.comparable) {
-    return `같은 질문 · GenRank.com ${pair.week} 측정 · 식약처 공개 DB 정확 일치 · ${pair.basis ?? '기준량'} 기준`;
+    return `같은 질문 · GenRank.com ${pair.week} 측정 · 식약처 공개 DB 정확 일치 · ${pair.basis ?? '기준량'} 기준${dbDate ? ` · 식약처 DB 기준일 ${dbDate}` : ''}`;
   }
   const bits = [`같은 질문 · GenRank.com ${pair.week} 측정`];
   const bases = [pair.cells.sugar.a.dbBasis, pair.cells.sugar.b.dbBasis].filter(Boolean);
   if (bases.length === 2 && bases[0] === bases[1]) bits.push(`${bases[0]} 기준`);
   else if (bases.length) bits.push(`기준량 ${bases.join(' / ')}`);
   bits.push('식약처 공개 DB 값은 제품별로 확인 필요');
+  if (dbDate) bits.push(`식약처 DB 기준일 ${dbDate}`);
   return bits.join(' · ');
+}
+
+/* ==========================================================================
+   v8.1 — 「기준을 바꾸면 유리한 후보가 바뀝니다 — AI 추천이 아니라 내 기준 값 비교」
+   같은 기준 안에서 두 제품의 공개 DB 값을 숫자로만 비교해 '수치가 낮은 쪽'을 표시한다.
+   영양·품질의 우열을 판정하지 않는다. 비교할 수 없으면 아무 쪽도 표시하지 않는다.
+   ========================================================================== */
+
+export const V81_COPY = '기준을 바꾸면 유리한 후보가 바뀝니다 — AI 추천이 아니라 내 기준 값 비교.';
+
+/** 값 문자열에서 첫 숫자(범위면 최솟값)만 읽는다 — '17.69~20g' → 17.69, '123~125kcal' → 123 */
+export function numericMin(text: string | null | undefined): number | null {
+  if (!text) return null;
+  const m = String(text).match(/\d+(?:\.\d+)?/);
+  if (!m) return null;
+  const n = Number(m[0]);
+  return Number.isFinite(n) ? n : null;
+}
+
+export interface LowerSideInfo {
+  side: Side;
+  name: string;
+  value: string;
+  otherName: string;
+  otherValue: string;
+  basis: string | null;
+  criterionLabel: string;
+  criterionShort: string;
+}
+
+/**
+ * 지금 기준에서 두 제품 모두 식약처 공개 DB 수치가 있고 같은 기준량일 때만 '수치가 낮은 쪽'을 돌려준다.
+ * 값이 같거나, AI 값뿐이거나, 감미료처럼 공개 DB에 없는 기준이면 null (우열을 말하지 않는다).
+ */
+export function lowerSide(pair: DecisionPair, key: CriterionKey): LowerSideInfo | null {
+  const def = criterionDef(key);
+  const cur = pair.cells[key];
+  const a = cur.a;
+  const b = cur.b;
+  if (!a.dbValue || !b.dbValue) return null;
+  if (!a.dbBasis || !b.dbBasis || a.dbBasis !== b.dbBasis) return null;
+  if (a.dbMatch !== 'exact' || b.dbMatch !== 'exact') return null;
+  if (!a.dbExact || !b.dbExact) return null;
+  const av = numericMin(a.dbValue);
+  const bv = numericMin(b.dbValue);
+  if (av === null || bv === null || av === bv) return null;
+  const low = av < bv ? a : b;
+  const high = av < bv ? b : a;
+  return {
+    side: low.side,
+    name: low.name,
+    value: low.dbValue as string,
+    otherName: high.name,
+    otherValue: high.dbValue as string,
+    basis: low.dbBasis,
+    criterionLabel: def.label,
+    criterionShort: def.short,
+  };
+}
+
+/** 지금 기준의 한 줄 — "당류 기준 수치가 낮은 쪽 → B · 라라스윗 저당 멜론바 (4.29g vs 17.69~20g)" */
+export function lowerLine(pair: DecisionPair, key: CriterionKey): string {
+  const low = lowerSide(pair, key);
+  if (!low) return '두 제품의 공개 DB 수치가 같거나 비교할 수 없어 수치가 낮은 쪽을 표시하지 않습니다.';
+  return `${low.criterionShort} 기준 수치가 낮은 쪽 → ${low.side} · ${low.name} (${low.value} vs ${low.otherValue}${low.basis ? ` · ${low.basis}` : ''})`;
+}
+
+/**
+ * 기준을 바꿨을 때 '수치가 낮은 쪽'이 실제로 뒤집히면 그 사실을 그대로 적는다.
+ * 뒤집히지 않았거나 비교할 수 없으면 null.
+ */
+export function reversalText(pair: DecisionPair, fromKey: CriterionKey, toKey: CriterionKey): string | null {
+  if (fromKey === toKey) return null;
+  const from = lowerSide(pair, fromKey);
+  const to = lowerSide(pair, toKey);
+  if (!from || !to || from.side === to.side) return null;
+  return `기준을 바꾸면 유리한 후보가 바뀝니다 — ${from.criterionShort}: ${from.side} ${from.name} ${from.value}(낮음) → ${to.criterionShort}: ${to.side} ${to.name} ${to.value}(낮음)`;
+}
+
+/** 기준 하나의 숫자 비교가 건강·품질 우열이 아님을 밝히는 고정 문구 */
+export const LOWER_DISCLAIMER = '영양·품질 우열 판정이 아니라 내 기준 숫자 하나만 비교합니다.';
+
+/* ==========================================================================
+   v8.1 — 날짜 3분리: 비교 기준 주(스냅샷)·이번 주 실시간 조회·식약처 DB 기준일을 섞지 않는다.
+   ========================================================================== */
+
+export interface LiveRowsLike {
+  entities?: string[];
+}
+
+export interface LiveWeekSummary {
+  week: string;
+  total: number;
+  countA: number;
+  countB: number;
+  together: number;
+}
+
+export function liveEntitySummary(week: string, rows: LiveRowsLike[], aSlug: string, bSlug: string): LiveWeekSummary {
+  const list = rows ?? [];
+  let countA = 0;
+  let countB = 0;
+  let together = 0;
+  for (const r of list) {
+    const ents = Array.isArray(r.entities) ? r.entities : [];
+    const hasA = ents.includes(aSlug);
+    const hasB = ents.includes(bSlug);
+    if (hasA) countA += 1;
+    if (hasB) countB += 1;
+    if (hasA && hasB) together += 1;
+  }
+  return { week, total: list.length, countA, countB, together };
+}
+
+function shortEntityName(name: string): string {
+  return name.length > 8 && name.includes(' ') ? name.split(' ')[0] : name;
+}
+
+/**
+ * 비교 스티커의 '이번 주' 한 줄 — 기준 주(스냅샷)와 이번 주 실시간 응답을 분리해서 적는다.
+ *  - live 있고 다른 주: 이번 주 응답 엔티티에서 두 제품 언급 횟수(분모 = 응답 수)를 그대로 적는다
+ *  - live 없음(첫 HTML·조회 전): 기준 주 비교 유지 + 이번 주는 실시간 조회로 확인
+ *  - 실패: 기준 주 비교 유지 + 이번 주 응답 불러오지 못함
+ */
+export function nextWeekLine(
+  pair: DecisionPair,
+  live: { week: string; rows: LiveRowsLike[] } | null,
+  failed: boolean,
+): { text: string; state: 'same' | 'no-together' | 'together' | 'pending' | 'failed' } {
+  const nameA = shortEntityName(pair.a.name);
+  const nameB = shortEntityName(pair.b.name);
+  if (live && live.rows?.length) {
+    const s = liveEntitySummary(live.week, live.rows, pair.a.slug, pair.b.slug);
+    const mmdd = live.week.slice(5);
+    if (live.week === pair.week) {
+      return {
+        state: 'same',
+        text: `비교 기준 주 ${pair.week} · 이번 주(${mmdd}) 응답에서 ${nameA} ${s.countA}/${s.total} · ${nameB} ${s.countB}/${s.total} 언급`,
+      };
+    }
+    if (s.together === 0) {
+      return {
+        state: 'no-together',
+        text: `비교 기준 주 ${pair.week} · 이번 주(${mmdd})엔 두 제품 함께 언급 없음(${nameA} ${s.countA}/${s.total} · ${nameB} ${s.countB}/${s.total}) → 기준 주 비교 유지`,
+      };
+    }
+    return {
+      state: 'together',
+      text: `비교 기준 주 ${pair.week} · 이번 주(${mmdd})엔 두 제품 함께 언급 ${s.together}/${s.total}(${nameA} ${s.countA}/${s.total} · ${nameB} ${s.countB}/${s.total}) → 비교는 기준 주 ${pair.week} 유지`,
+    };
+  }
+  if (failed) {
+    return {
+      state: 'failed',
+      text: `비교 기준 주 ${pair.week} · 이번 주 응답을 불러오지 못해 기준 주 비교 유지`,
+    };
+  }
+  return {
+    state: 'pending',
+    text: `비교 기준 주 ${pair.week} · 이번 주 응답 언급은 실시간 조회로 확인 → 기준 주 비교 유지`,
+  };
 }
 
 /** 배지 문구 — safetyPin 4상태 문구 그대로 (색 외에 문구를 항상 병기) */

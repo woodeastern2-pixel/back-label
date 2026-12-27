@@ -1,0 +1,538 @@
+{
+  "base": "http://127.0.0.1:3187",
+  "capturedAt": "2026-12-27T02:34:55.683Z",
+  "views": [
+    {
+      "path": "/",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 218,
+      "toggleHeight": 44,
+      "searchBottom": 265,
+      "toolsOpen": false,
+      "critMinHeight": 44
+    },
+    {
+      "path": "/",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 205,
+      "toggleHeight": 44,
+      "searchBottom": 252,
+      "toolsOpen": false,
+      "critMinHeight": 44
+    },
+    {
+      "path": "/",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 191,
+      "toggleHeight": 44,
+      "searchBottom": 238,
+      "toolsOpen": false,
+      "critMinHeight": 44
+    },
+    {
+      "path": "/",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 191,
+      "toggleHeight": 44,
+      "searchBottom": 238,
+      "toolsOpen": false,
+      "critMinHeight": 44
+    },
+    {
+      "path": "/",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 316,
+      "toggleHeight": 40,
+      "searchBottom": 366,
+      "toolsOpen": true,
+      "critMinHeight": 38
+    },
+    {
+      "path": "/",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 318,
+      "toggleHeight": 40,
+      "searchBottom": 368,
+      "toolsOpen": true,
+      "critMinHeight": 38
+    },
+    {
+      "path": "/scan",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    }
+  ],
+  "images": [
+    {
+      "path": "/",
+      "image": "/opengraph-image?ebd4cc67e81d2c25",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/scan",
+      "image": "/api/og?type=scan",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/facts",
+      "image": "/api/og?type=facts",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/p",
+      "image": "/api/og?type=catalog",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "image": "/api/og?type=product&slug=%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "image": "/api/og?type=question&slug=food-frozen-best-general",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/basket",
+      "image": "/api/og?type=basket",
+      "width": 1200,
+      "height": 630
+    }
+  ],
+  "checks": [
+    "주간 조회 live · 2026-12-27 · 6",
+    "/ · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "홈 첫 HTML SSR — 기준 주 2026-12-20 스냅샷 · 식약처 DB 기준일 2026-12-23 · 기준 역전 카피 · 결정 카드 빈 상태",
+    "/scan · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "/facts · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "질문 원문 57개",
+    "/p · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "제품별 실제 질문 링크 1413개",
+    "/p/불닭볶음면 · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "/q/food-frozen-best-general · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "/basket · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "390×844 첫 폴드(뒤집기 전) — 설명 한 줄 · 기준 탭 3개 · 빈칸 2개 · 결정 CTA 전부 화면 안(hold bottom 700)",
+    "v8.1 — 빈칸 뒤집기: 17.69~20g vs 4.29g · 수치 낮은 쪽 B 강조 · 뒤집은 뒤 결정 CTA 첫 폴드 안(hold bottom 793)",
+    "v8.1 — 열량 탭: 123~125kcal vs 143kcal · 낮은 쪽 B→A 역전 배너 · 뒤집힘 유지 · CTA 첫 폴드 안(hold bottom 829)",
+    "v8.1 — 감미료 기준: 직접 촬영 필요 → /scan?product= · 비교 불가(낮은 쪽 표시 안 함)",
+    "v8.1 — 후보 변경·이유 저장 → 내 결정 카드 첫 화면(bottom 346) → 새로고침 유지",
+    "v8.1 — 이번 주 2026-12-27: 출처 라인 · 지난 주 0/6 → 이번 주 2/6 (열량·당류, 모델·원문) · 빙그레 붕어싸만코 저당 정직 사례",
+    "v8.1 — 미매칭 제품 죠스바 제로: AI 빠뜨림 · 지어낸 수치 0 · 짝 돼지바 저당",
+    "v8.1 — 회귀: 빈 검색 · 죠스바 제로 · 불닭볶음면 100g 379kcal·5g·914mg · 기기 내 OCR · 장바구니 저장·재방문",
+    "v8.1 — 제품 상세(실시간 인용 · GenRank 원문 링크) · 질문 화면(발견 SSR)",
+    "v8.1 — /scan 카메라 권한 안내 · 그림자 보정 기본 꺼짐 · 손그림자 160kcal·귀리",
+    "v8.1 — API 실패 시 스냅샷 기준일 배지 + 오류 안내 + 다시 조회 + SSR 값 유지 · 스티커 기준 주 유지",
+    "42개 화면(7경로×6크기) 가로 넘침 0 · 외부 요청, POST, 콘솔 오류 0"
+  ],
+  "ok": true
+}
