@@ -24,7 +24,7 @@ npm start
 | --- | --- |
 | 라이브 서비스 | https://back-label.amplify.app/ · AWS Amplify Gen3 `back-label`/production · 라이브 배포 `gk3bltukba` · 라이브 커밋 `99d70d0` |
 | 출처 및 검증 페이지 | 홈 footer 「출처 및 검증」 → [`/verify`](app/verify/page.tsx) (원문·실행·/states·커밋·테스트·영상) |
-| 버전 · 커밋 | v8.2 · 앱 `PENDING-APP` · 문서 `PENDING-DOCS` (이전 v8.1 앱 `99d70d0`) |
+| 버전 · 커밋 | v8.2 · 앱 `8956e17` · 문서 `PENDING-DOCS` (이전 v8.1 앱 `99d70d0`) |
 | 테스트 | `npm test` **133/133** · `tsc --noEmit` 통과 · `npm run build` 정적 13페이지 · `npm run verify:v8.2` 42뷰포트 |
 | GenRank 원문 (대표) | https://www.genrank.com/ko-kr/q/food-frozen-best-general — 수치/비교 카드 바로 옆 가시 절대 URL |
 | 실행 | `npm ci → npm test → npm run build → npm start → http://localhost:3000` · Node.js 24.24.0 · 키 없이 스냅샷 동작 |

@@ -1,0 +1,91 @@
+{
+  "base": "http://127.0.0.1:3190",
+  "noKeyBase": "http://127.0.0.1:3191",
+  "note": "물리폰 미검증 · 390×844 viewport · 합성 라벨",
+  "at": "2026-12-27T16:52:25.155Z",
+  "shots": [
+    "v8_2-home-390",
+    "v8_2-flipped-390",
+    "v8_2-kcal-reversal-390",
+    "v8_2-saved-card-390",
+    "v8_2-basket-saved-390",
+    "v8_2-recheck-changed-390",
+    "v8_2-recheck-after-keep-390",
+    "v8_2-recheck-same-390",
+    "v8_2-recheck-incomparable-390",
+    "v8_2-states-page-390",
+    "v8_2-verify-page-390",
+    "v8_2-footer-390",
+    "v8_2-firstfold-ssr-390",
+    "v8_2-home-1280",
+    "v8_2-home-320",
+    "v8_2-home-430",
+    "state-normal",
+    "state-empty",
+    "state-delay",
+    "state-api-error",
+    "state-no-key",
+    "state-camera-denied",
+    "state-ocr-fail",
+    "v8_2-states-390"
+  ],
+  "states": {
+    "normal": "최근 정상 조회 2026-12-27",
+    "empty": "일치하는 제품이 없어요. 이름을 줄이거나 뒷면을 찍어 보세요. 뒷면 사진으로 확인하기 →",
+    "delay": "응답이 늦어 기준 주 스냅샷으로 표시합니다. 다시 조회",
+    "apiError": "GenRank.com 응답을 불러오지 못해 기준 주 스냅샷으로 표시합니다. 다시 조회",
+    "noKey": "서버에 조회 키가 없어 기준 주 스냅샷으로 표시합니다. 다시 조회",
+    "cameraDenied": "카메라 권한이 거부되었거나 카메라가 없으면 사진 파일 선택 또는 샘플 라벨로 바로 체험으로 같은 흐름을 이어서 확인할 수 있습니다.",
+    "ocrFail": "사진을 읽지 못했습니다. 선택한 파일이 사진(JPG·PNG)이 아니거나 손상되어 OCR이 읽지 못했습니다. 카메라 권한이 거부되었거나 사진이 흐리면 사진 파일 선택으로 다른 사진을 넣거나 샘플 라벨로 바로 체험을 눌러 흐름을 이어서 볼 수 있어요. 사진은 서버로 보내지 않았습니다. 다시"
+  },
+  "home": {
+    "overflow": 0,
+    "urlLine": "GenRank 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general"
+  },
+  "recheckChanged": {
+    "headline": "재확인 필요 · 질문 수준 당류 0/6 → 2/6 · 제품 언급 변화",
+    "detail": "질문 수준 집계(제품별 영양성분 변화 아님): 당류 말한 답변 기준 주(2026-12-20) 0/6 → 이번 주(12-27) 2/6\n말한 모델: Claude Haiku 5.5 · GPT-6 Luna\nClaude Haiku 5.5 “당류를 낮추기 위해 저당통팥시럽과 알룰로오스를 활용했고, 1개(150mL)당 당류는 3g, 열량은 150kcal이며 식이섬유도 6g 들어 있습니다.”\nGPT-6 Luna “- 시판 제품 중엔 셀렉션 딸기맛 미니: 한 개가 50mL라 양이 작고, 표시된 영양정보 기준 당류 8g·77kcal예요.”\n제품 언급: 빠삐코 1/6 → 0/6 · 라라스윗 저당 멜론바 1/6 → 1/6\n이번 주(12-27) 두 제품 함께 언급 없음 → 비교는 기준 주(2026-12-20) 유지\nAI 숫자는 검증 영양값이 아니라 답변 언급이며, 건강·품질 우열 판단이 아닙니다.\n결론은 자동으로 바꾸지 않았습니다. 변경 / 유지 / 보류 중 직접 고르세요."
+  },
+  "savedItem": {
+    "slug": "라라스윗-저당-멜론바",
+    "name": "라라스윗 저당 멜론바",
+    "addedAt": "2026-12-27T16:52:28.917Z",
+    "reason": "당류 4.29g(100ml) 보고 바꿈",
+    "savedWeek": "2026-12-20",
+    "decision": "keep",
+    "criterion": "sugar",
+    "questionSlug": "food-frozen-best-general",
+    "pairSlugs": [
+      "빠삐코",
+      "라라스윗-저당-멜론바"
+    ],
+    "baselineWeek": "2026-12-20",
+    "dbSourceDate": "2026-12-23",
+    "lastCheckedWeek": "2026-12-27",
+    "lastCheckedAt": "2026-12-27T16:52:30.014Z",
+    "lastCheckOutcome": "changed",
+    "lastCheckSummary": "재확인 필요 · 질문 수준 당류 0/6 → 2/6 · 제품 언급 변화",
+    "lastCheckDetail": "질문 수준 집계(제품별 영양성분 변화 아님): 당류 말한 답변 기준 주(2026-12-20) 0/6 → 이번 주(12-27) 2/6\n말한 모델: Claude Haiku 5.5 · GPT-6 Luna\nClaude Haiku 5.5 “당류를 낮추기 위해 저당통팥시럽과 알룰로오스를 활용했고, 1개(150mL)당 당류는 3g, 열량은 150kcal이며 식이섬유도 6g 들어 있습니다.”\nGPT-6 Luna “- 시판 제품 중엔 셀렉션 딸기맛 미니: 한 개가 50mL라 양이 작고, 표시된 영양정보 기준 당류 8g·77kcal예요.”\n제품 언급: 빠삐코 1/6 → 0/6 · 라라스윗 저당 멜론바 1/6 → 1/6\n이번 주(12-27) 두 제품 함께 언급 없음 → 비교는 기준 주(2026-12-20) 유지\nAI 숫자는 검증 영양값이 아니라 답변 언급이며, 건강·품질 우열 판단이 아닙니다.\n결론은 자동으로 바꾸지 않았습니다. 변경 / 유지 / 보류 중 직접 고르세요.",
+    "lastCheckFingerprint": "2026-12-27|sugar|q0>2/6|a1>0|b1>1",
+    "decidedAgainAt": "2026-12-27T16:52:30.515Z"
+  },
+  "v8_2-recheck-same-390": {
+    "headline": "변경 없음 · 2026-12-28 01:52 확인",
+    "outcome": "same"
+  },
+  "v8_2-recheck-incomparable-390": {
+    "headline": "비교 불가, 기준 주 유지 / 포장 확인",
+    "outcome": "incomparable"
+  },
+  "ssrHtmlHas": {
+    "noLoadingText": true,
+    "visibleUrl": true,
+    "snapshotLine": true,
+    "dbDate": true,
+    "value": true,
+    "headline": true,
+    "footerVerify": true,
+    "footerStates": true
+  },
+  "sheetNote": "물리폰 미검증 · 390×844 viewport · 합성 라벨"
+}
