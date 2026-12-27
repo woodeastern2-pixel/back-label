@@ -1,0 +1,1204 @@
+{
+  "ok": true,
+  "base": "http://127.0.0.1:3188",
+  "capturedAt": "2026-12-27T16:55:29.898Z",
+  "views": 42,
+  "touchSummary": {
+    "total": 378,
+    "lt42": 156,
+    "lt44": 202,
+    "home390Key": {
+      "more-toggle": 44,
+      "criterion-sugar": 44,
+      "criterion-kcal": 44,
+      "criterion-sweetener": 44,
+      "blank-a": 66,
+      "blank-b": 66,
+      "decision-change": 44,
+      "decision-keep": 42,
+      "decision-hold": 42,
+      "footer-states-toggle": 44,
+      "hero-genrank-url": 10
+    }
+  },
+  "contrastSummary": {
+    "checked": 318,
+    "fails": 0,
+    "min": 4.83
+  },
+  "keyboard": {
+    "detailsEnter": true,
+    "escapeClosesSearch": true,
+    "blankEnter": true,
+    "tabNext": "criterion-kcal",
+    "outline": "2px"
+  },
+  "recheck": {
+    "changed": {
+      "outcome": "changed",
+      "headline": "재확인 필요 · 질문 수준 당류 0/6 → 2/6 · 제품 언급 변화",
+      "detail": "질문 수준 집계(제품별 영양성분 변화 아님): 당류 말한 답변 기준 주(2026-12-20) 0/6 → 이번 주(12-27) 2/6\n말한 모델: Claude Haiku 5.5 · GPT-6 Luna\nClaude Haiku 5.5 “당류를 낮추기 위해 저당통팥시럽과 알룰로오스를 활용했고, 1개(150mL)당 당류는 3g, 열량은 150kcal이며 식이섬유도 6g 들어 있습니다.”\nGPT-6 Luna “- 시판 제품 중엔 셀렉션 딸기맛 미니: 한 개가 50mL라 양이 작고, 표시된 영양정보 기준 당류 8g·77kcal예요.”\n제품 언급: 빠삐코 1/6 → 0/6 · 라라스윗 저당 멜론바 1/6 → 1/6\n이번 주(12-27) 두 제품 함께 언급 없음 → 비교는 기준 주(2026-12-20) 유지\nAI 숫자는 검",
+      "dates": "비교 기준 주 2026-12-20 GenRank 비교 · 식약처 DB 기준일 2026-12-23 · 이번 주 API 2026-12-27"
+    },
+    "same": {
+      "outcome": "same",
+      "headline": "변경 없음 · 2026-12-28 01:56 확인"
+    },
+    "incomparable": {
+      "outcome": "incomparable",
+      "headline": "비교 불가, 기준 주 유지 / 포장 확인"
+    }
+  },
+  "states": {
+    "statesPage": 200,
+    "cards": 7,
+    "captureStatus": 200,
+    "compositeStatus": 200,
+    "empty": "일치하는 제품이 없어요. 이름을 줄이거나 뒷면을 찍어 보세요. 뒷면 사진으로 확인하기 →",
+    "delay": "응답이 늦어 기준 주 스냅샷으로 표시합니다. 다시 조회",
+    "apiError": "GenRank.com 응답을 불러오지 못해 기준 주 스냅샷으로 표시합니다. 다시 조회",
+    "limited": "조회 한도에 도달해 잠시 후 다시 갱신합니다. 다시 조회",
+    "noKey": "서버에 조회 키가 없어 기준 주 스냅샷으로 표시합니다. 다시 조회",
+    "cameraDenied": "카메라 권한이 거부되었거나 카메라가 없으면 사진 파일 선택 또는 샘플 라벨로 바로 체험으로 같은 흐름을 이어서 확인할 수 있습니다.",
+    "ocrFail": "사진을 읽지 못했습니다. 선택한 파일이 사진(JPG·PNG)이 아니거나 손상되어 OCR이 읽지 못했습니다. 카메라 권한이 거부되었거나 사진이 흐리면 사진 파일 선택으로 다른 사진을 넣거나 샘플 라벨로 바로 체험을 눌러 흐름을 이어서 볼 수 있어요. 사진은 서버로 보내지 않았습니다. 다시",
+    "normal": "실시간/최근 정상 조회 2026-12-27"
+  },
+  "checks": [
+    "주간 조회 live · 2026-12-27 · 6",
+    "P0-1/P0-5 홈 SSR — 가시 절대 URL(hero-genrank-url) · 대표 href 6회 · footer 출처 및 검증/상태 7종 접기 · 오류·로딩 문구 0건",
+    "P0-3 /states SSR — 7종 문구·7카드·개별/합본 캡처 200",
+    "P0-5 /verify SSR — /facts·원문·실행·/states·커밋 8956e17·테스트 133·시연 영상",
+    "/ · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "홈 첫 HTML SSR — 기준 주 2026-12-20 스냅샷 · 식약처 DB 기준일 2026-12-23 · 가시 절대 URL · 253 exact · footer 증빙",
+    "/scan · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "/facts · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "질문 원문 57개",
+    "/p · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "제품별 실제 질문 링크 1413개",
+    "/p/불닭볶음면 · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "/q/food-frozen-best-general · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "/basket · SSR 출처, canonical, 1200×630 PNG, 첫 HTML에 불러오는 중 0건",
+    "P0-4 터치 실측(42뷰포트 합) — 대상 378개 · 44px 미만 202개(그중 42px 미만 156개, 보조 텍스트 링크 포함) · 390 홈 1차 조작: 기준탭 44px·토글 44px·후보변경 44px·유지 42px·보류 42px · \"44px 전수\" 아님",
+    "P0-4 대비 실측(42뷰포트) — 검사 318개(주요 텍스트 18종×42) · 최소 4.83:1 · AA 미달 0개",
+    "P0-4 키보드 — details Enter · 검색 Escape(입력 유지) · 빈칸 Enter · 기준 탭 Tab/Space · focus-visible 윤곽선 2px",
+    "390×844 첫 폴드(뒤집기 전) — 설명·기준 탭·빈칸 2·결정 CTA·가시 URL 전부 화면 안(hold bottom 702)",
+    "v8.2 — 빈칸 뒤집기: 17.69~20g vs 4.29g · 수치 낮은 쪽 B 강조 · 뒤집은 뒤 결정 CTA 첫 폴드 안(hold bottom 791) · 가시 URL 유지",
+    "v8.2 — 열량 탭: 123~125kcal vs 143kcal · 낮은 쪽 B→A 역전 배너 · 뒤집힘 유지 · CTA 첫 폴드 안(hold bottom 825)",
+    "v8.2 — 감미료 기준: 직접 촬영 필요 → /scan?product= · 비교 불가",
+    "v8.2 — 후보 변경·이유 저장 → 내 결정 카드 첫 화면(bottom 346) → 새로고침 유지 · 새 선택 필드(questionSlug·pairSlugs·baselineWeek·dbSourceDate) 저장",
+    "P1 — /basket 「이번 주 다시 확인」: 재확인 필요(질문 수준 당류 0/6→2/6·모델 원문·제품 언급) · 자동 결론 변경 0 → 사용자 유지 저장 → 새로고침 유지",
+    "P1 — 같은 주 같은 근거 → 「변경 없음 · 2026-12-28 01:56 확인」 (충분한 표본 6/6, 결정 버튼 없음)",
+    "P1 — 429/한도 스냅샷 폴백 → 「비교 불가, 기준 주 유지 / 포장 확인」 · 결정 유지",
+    "P1 — 구형 v8.0 저장 항목 마이그레이션 — 손실 0 · 질문 수준으로만 재확인",
+    "v8.2 — 이번 주 2026-12-27: 출처 라인 · 지난 주 0/6 → 이번 주 2/6(질문 수준) · 정직 사례 유지",
+    "P0-1/P0-3/P0-5 화면 — /states 7카드 · /verify 테스트 133·원문 URL · footer 접기→링크 · footer 「출처 및 검증」 1클릭 → /verify",
+    "v8.2 회귀 — 미매칭 제품 죠스바 제로: AI 빠뜨림 · 지어낸 수치 0 · 짝 돼지바 저당",
+    "v8.2 회귀 — 빈 검색 · 죠스바 제로 · 불닭볶음면 100g 379kcal·5g·914mg · 기기 내 OCR · 장바구니 저장·재방문",
+    "v8.2 회귀 — 제품 상세 · 질문 화면(발견 SSR + 가시 URL)",
+    "상태 delay 재현·복구 — 7초 타임아웃 · role=status · 다시 조회 → 실시간 조회 복구 · 검색 입력 유지",
+    "상태 api-error 재현 — 스냅샷 기준일 배지 + 사유 + 다시 조회 + SSR 값 유지 · 스티커 기준 주 유지",
+    "상태 429(한도) 재현 — 「조회 한도에 도달해 잠시 후 다시 갱신합니다.」 + 스냅샷 기준일",
+    "상태 no-key 재현 — 키 없는 서버: 「서버에 조회 키가 없어 기준 주 스냅샷으로 표시합니다.」",
+    "상태 camera-denied 재현 — /scan 카메라 권한 안내 + 사진 파일 선택·샘플 라벨 대체 경로 · 보정 기본 꺼짐",
+    "상태 ocr-fail 재현·복구 — 「사진을 읽지 못했습니다.」 role=alert → 샘플 라벨로 바로 체험 → OCR 결과 단계 복구",
+    "v8.2 회귀 — /scan 그림자 보정 손그림자 사진 160kcal·귀리",
+    "손상 OCR 재현 중 의도된 콘솔 오류 1건(오류 상태 검증용)",
+    "42개 화면(7경로×6크기=42뷰포트) 가로 넘침 0 · 외부 요청, POST, 콘솔 오류 0"
+  ],
+  "images": [
+    {
+      "path": "/",
+      "image": "/opengraph-image?ebd4cc67e81d2c25",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/scan",
+      "image": "/api/og?type=scan",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/facts",
+      "image": "/api/og?type=facts",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/p",
+      "image": "/api/og?type=catalog",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "image": "/api/og?type=product&slug=%EB%B6%88%EB%8B%AD%EB%B3%B6%EC%9D%8C%EB%A9%B4",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "image": "/api/og?type=question&slug=food-frozen-best-general",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "/basket",
+      "image": "/api/og?type=basket",
+      "width": 1200,
+      "height": 630
+    },
+    "v8_2-flipped-390",
+    "v8_2-kcal-reversal-390",
+    "v8_2-saved-card-390",
+    "v8_2-saved-reload-390",
+    "v8_2-basket-saved-390",
+    "v8_2-recheck-changed-390",
+    "v8_2-recheck-after-keep-390",
+    "v8_2-recheck-same-390",
+    "v8_2-recheck-incomparable-390",
+    "v8_2-home-390",
+    "v8_2-states-page-390",
+    "v8_2-verify-page-390",
+    "v8_2-footer-390",
+    "v8_2-home-1280",
+    "v8_2-home-320",
+    "v8_2-home-430",
+    "v8_2-state-delay-390",
+    "v8_2-state-api-error-390",
+    "v8_2-state-no-key-390",
+    "v8_2-state-camera-denied-390",
+    "v8_2-state-ocr-fail-390"
+  ],
+  "viewsDetail": [
+    {
+      "path": "/",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 218,
+      "toggleHeight": 44,
+      "searchBottom": 265,
+      "toolsOpen": false,
+      "critMinHeight": 44
+    },
+    {
+      "path": "/",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 205,
+      "toggleHeight": 44,
+      "searchBottom": 252,
+      "toolsOpen": false,
+      "critMinHeight": 44
+    },
+    {
+      "path": "/",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 191,
+      "toggleHeight": 44,
+      "searchBottom": 238,
+      "toolsOpen": false,
+      "critMinHeight": 44
+    },
+    {
+      "path": "/",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 191,
+      "toggleHeight": 44,
+      "searchBottom": 238,
+      "toolsOpen": false,
+      "critMinHeight": 44
+    },
+    {
+      "path": "/",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 316,
+      "toggleHeight": 40,
+      "searchBottom": 366,
+      "toolsOpen": true,
+      "critMinHeight": 38
+    },
+    {
+      "path": "/",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 318,
+      "toggleHeight": 40,
+      "searchBottom": 368,
+      "toolsOpen": true,
+      "critMinHeight": 38
+    },
+    {
+      "path": "/scan",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/scan",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/facts",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 320,
+      "h": 720,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 360,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 390,
+      "h": 844,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 430,
+      "h": 932,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 1280,
+      "h": 800,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    },
+    {
+      "path": "/basket",
+      "w": 1440,
+      "h": 900,
+      "overflow": 0,
+      "toggleBottom": 0,
+      "toggleHeight": 0,
+      "searchBottom": 0,
+      "toolsOpen": false,
+      "critMinHeight": 0
+    }
+  ],
+  "touchDetail": [
+    {
+      "path": "/",
+      "w": 320,
+      "h": 720,
+      "total": 45,
+      "lt42": 23,
+      "lt44": 25,
+      "min": 16,
+      "key": {
+        "more-toggle": 44,
+        "criterion-sugar": 44,
+        "criterion-kcal": 44,
+        "criterion-sweetener": 44,
+        "blank-a": 73,
+        "blank-b": 73,
+        "decision-change": 44,
+        "decision-keep": 42,
+        "decision-hold": 42,
+        "footer-states-toggle": 44,
+        "hero-genrank-url": 20
+      }
+    },
+    {
+      "path": "/",
+      "w": 360,
+      "h": 800,
+      "total": 45,
+      "lt42": 23,
+      "lt44": 25,
+      "min": 16,
+      "key": {
+        "more-toggle": 44,
+        "criterion-sugar": 44,
+        "criterion-kcal": 44,
+        "criterion-sweetener": 44,
+        "blank-a": 62,
+        "blank-b": 73,
+        "decision-change": 44,
+        "decision-keep": 42,
+        "decision-hold": 42,
+        "footer-states-toggle": 44,
+        "hero-genrank-url": 20
+      }
+    },
+    {
+      "path": "/",
+      "w": 390,
+      "h": 844,
+      "total": 45,
+      "lt42": 23,
+      "lt44": 25,
+      "min": 16,
+      "key": {
+        "more-toggle": 44,
+        "criterion-sugar": 44,
+        "criterion-kcal": 44,
+        "criterion-sweetener": 44,
+        "blank-a": 66,
+        "blank-b": 66,
+        "decision-change": 44,
+        "decision-keep": 42,
+        "decision-hold": 42,
+        "footer-states-toggle": 44,
+        "hero-genrank-url": 10
+      }
+    },
+    {
+      "path": "/",
+      "w": 430,
+      "h": 932,
+      "total": 45,
+      "lt42": 23,
+      "lt44": 25,
+      "min": 16,
+      "key": {
+        "more-toggle": 44,
+        "criterion-sugar": 44,
+        "criterion-kcal": 44,
+        "criterion-sweetener": 44,
+        "blank-a": 66,
+        "blank-b": 66,
+        "decision-change": 44,
+        "decision-keep": 42,
+        "decision-hold": 42,
+        "footer-states-toggle": 44,
+        "hero-genrank-url": 10
+      }
+    },
+    {
+      "path": "/",
+      "w": 1280,
+      "h": 800,
+      "total": 45,
+      "lt42": 19,
+      "lt44": 30,
+      "min": 17,
+      "key": {
+        "more-toggle": 40,
+        "criterion-sugar": 38,
+        "criterion-kcal": 38,
+        "criterion-sweetener": 38,
+        "blank-a": 98,
+        "blank-b": 98,
+        "decision-change": 42,
+        "decision-keep": 42,
+        "decision-hold": 42,
+        "footer-states-toggle": 44,
+        "hero-genrank-url": 11
+      }
+    },
+    {
+      "path": "/",
+      "w": 1440,
+      "h": 900,
+      "total": 45,
+      "lt42": 19,
+      "lt44": 30,
+      "min": 17,
+      "key": {
+        "more-toggle": 40,
+        "criterion-sugar": 38,
+        "criterion-kcal": 38,
+        "criterion-sweetener": 38,
+        "blank-a": 98,
+        "blank-b": 98,
+        "decision-change": 42,
+        "decision-keep": 42,
+        "decision-hold": 42,
+        "footer-states-toggle": 44,
+        "hero-genrank-url": 11
+      }
+    },
+    {
+      "path": "/scan",
+      "w": 320,
+      "h": 720,
+      "total": 3,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/scan",
+      "w": 360,
+      "h": 800,
+      "total": 3,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/scan",
+      "w": 390,
+      "h": 844,
+      "total": 3,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/scan",
+      "w": 430,
+      "h": 932,
+      "total": 3,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/scan",
+      "w": 1280,
+      "h": 800,
+      "total": 3,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/scan",
+      "w": 1440,
+      "h": 900,
+      "total": 3,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/facts",
+      "w": 320,
+      "h": 720,
+      "total": 6,
+      "lt42": 3,
+      "lt44": 5,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/facts",
+      "w": 360,
+      "h": 800,
+      "total": 6,
+      "lt42": 3,
+      "lt44": 5,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/facts",
+      "w": 390,
+      "h": 844,
+      "total": 6,
+      "lt42": 3,
+      "lt44": 5,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/facts",
+      "w": 430,
+      "h": 932,
+      "total": 6,
+      "lt42": 3,
+      "lt44": 5,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/facts",
+      "w": 1280,
+      "h": 800,
+      "total": 6,
+      "lt42": 3,
+      "lt44": 5,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/facts",
+      "w": 1440,
+      "h": 900,
+      "total": 6,
+      "lt42": 3,
+      "lt44": 5,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p",
+      "w": 320,
+      "h": 720,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p",
+      "w": 360,
+      "h": 800,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p",
+      "w": 390,
+      "h": 844,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p",
+      "w": 430,
+      "h": 932,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p",
+      "w": 1280,
+      "h": 800,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p",
+      "w": 1440,
+      "h": 900,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 320,
+      "h": 720,
+      "total": 5,
+      "lt42": 2,
+      "lt44": 2,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 360,
+      "h": 800,
+      "total": 5,
+      "lt42": 2,
+      "lt44": 2,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 390,
+      "h": 844,
+      "total": 5,
+      "lt42": 2,
+      "lt44": 2,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 430,
+      "h": 932,
+      "total": 5,
+      "lt42": 2,
+      "lt44": 2,
+      "min": 40,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 1280,
+      "h": 800,
+      "total": 5,
+      "lt42": 0,
+      "lt44": 2,
+      "min": 42,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/p/불닭볶음면",
+      "w": 1440,
+      "h": 900,
+      "total": 5,
+      "lt42": 0,
+      "lt44": 2,
+      "min": 42,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 320,
+      "h": 720,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 360,
+      "h": 800,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 390,
+      "h": 844,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 430,
+      "h": 932,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 1280,
+      "h": 800,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/q/food-frozen-best-general",
+      "w": 1440,
+      "h": 900,
+      "total": 1,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/basket",
+      "w": 320,
+      "h": 720,
+      "total": 2,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/basket",
+      "w": 360,
+      "h": 800,
+      "total": 2,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/basket",
+      "w": 390,
+      "h": 844,
+      "total": 2,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/basket",
+      "w": 430,
+      "h": 932,
+      "total": 2,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/basket",
+      "w": 1280,
+      "h": 800,
+      "total": 2,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    },
+    {
+      "path": "/basket",
+      "w": 1440,
+      "h": 900,
+      "total": 2,
+      "lt42": 0,
+      "lt44": 0,
+      "min": 44,
+      "key": {
+        "footer-states-toggle": 44
+      }
+    }
+  ],
+  "contrastFails": []
+}
