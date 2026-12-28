@@ -21,7 +21,7 @@ interface Props {
   modelCount: number;
 }
 
-const SOURCE_LABEL = { live: '실시간 조회', cache: '최근 정상 조회', snapshot: '스냅샷 기준일' } as const;
+const SOURCE_LABEL = { live: '실시간 조회', cache: '최근 정상 조회', edition: '최근 정상 조회', snapshot: '스냅샷 기준일' } as const;
 
 /**
  * v7 — 제품 상세 히어로의 AI 답변·모델명·측정일·누락 항목을 /api/genrank/[slug] 실시간 응답으로 갱신한다.
@@ -78,7 +78,7 @@ export function ProductLive({
   const date = view ? view.week : genrankDate;
   const missing = row ? missingItemLabels(row.stated).join(' · ') || '없음' : missingText;
   const mentioned = row ? ['당류', '열량', '나트륨', '감미료 이름', '원산지'].filter((x) => row.stated.includes(x)).join(' · ') : mentionedText;
-  const liveUsed = Boolean(view && row && (view.source === 'live' || view.source === 'cache'));
+  const liveUsed = Boolean(view && row && (view.source === 'live' || view.source === 'cache' || view.source === 'edition'));
   const stage = view ? `${SOURCE_LABEL[view.source]} ${view.week}` : failed ? `스냅샷 기준일 ${week}` : null;
 
   return (

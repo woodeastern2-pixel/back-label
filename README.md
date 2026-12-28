@@ -1,6 +1,6 @@
-# 뒷면 스티커
+# 뒷면 스티커 — v9 「AI 추천에도 뒷면이 있다」
 
-**뒤집으면, 내 선택이 달라진다.** 「뒷면 스티커」는 마트에서 아이 간식을 고르기 직전, AI 추천 간식 두 개의 뒷면 빈칸을 뒤집어 AI가 말하지 않은 식약처 공개값과 GenRank 원문을 확인하고, 기준 하나를 바꿔 후보를 직접 정해 이유와 함께 장바구니에 저장하고, 다음 주에 「이번 주 다시 확인」으로 근거 변화를 대조하는 웹앱입니다.
+**AI 추천에도 뒷면이 있다.** GenRank.com API v2의 2026-12-27 판(방법론 7.3) 응답이 첫 화면을 직접 만듭니다. 0~1초에 빠삐코의 **아이스크림 노출 순위 96위 / 556**(영양·품질 순위 아님)을 거대 숫자로 보여 주고, **[뒷면 떼기]** 한 번으로 ① AI 6곳이 이 제품을 말했는지 ② 선택한 모델의 짧은 원문·인용 링크 ③ 식약처 공개 DB exact 값·단위와 "포장 확인" 항목을 펼칩니다. **[다른 AI 답변 보기]** 한 탭이면 같은 질문의 다른 모델 후보·근거로 바뀝니다. 출처: GenRank.com · 식약처 DB 기준일 2026-12-23.
 
 ## 바로 실행 (Node.js 24.24.0 · npm 11.x, engines >=20.9.0)
 
@@ -12,26 +12,103 @@ npm start
 # → http://localhost:3000
 ```
 
-`GENRANK_API_KEY`는 서버 환경변수 전용(선택) — 키 없이도 `data/snapshot.json` 기준 주(2026-12-20) 스냅샷으로 모든 흐름이 동작합니다. 빈 clone 실행 로그 요약: `git clone` → `npm ci` exit 0 → `npm test` 133/133 pass → `npm run build` 정적 13페이지 → `npm start` http://localhost:3000 200 ([전체 로그](docs/run-log-v8_2.txt)). 타입 검사 `npm run typecheck` · 42뷰포트 `npm run verify:v8.2` · 캡처 `node scripts/capture-v8_2-evidence.mjs`.
+`GENRANK_API_KEY`는 서버 환경변수 전용(선택)입니다. 키가 없어도 배포에 포함된 **2026-12-27 GenRank API v2 판별 JSON**(`data/v9-editions/2026-12-27/`)으로 첫 화면 전체가 동작하고, 그 판이 없으면 기준 주 **2026-12-20 스냅샷**(`data/snapshot.json`)으로 폴백합니다. 빈 clone 실행 로그: [`docs/run-log-v9.txt`](docs/run-log-v9.txt). 타입 검사 `npm run typecheck` · v9 검증 `npm run verify:v9`.
 
-[서비스 열기](https://back-label.amplify.app/) · [출처 및 검증](/verify) · [상태 안내 7종](/states) · [제출 문서와 2,000자 설명](docs/submission-v8_2.md) · [v8.2 캡처](docs/screenshots-v8_2/) · [52초 시연 영상](https://www.youtube.com/watch?v=KwFqqsm3wBo)
+## GenRank API v2 호출 계약 (최상단 표)
 
-[출처: GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · 이번 주 2026-12-27 실시간 조회 · AI 6곳 · 질문 57개 · 답변 342개 · 제품명 1,413개 · 식약처 공개 DB 350,238행 대조
+서버는 아래 `GET https://www.genrank.com/api/v2/...`만 호출합니다. 키(`Authorization: Bearer <GENRANK_API_KEY>`)는 서버 런타임 전용이며 브라우저로 나가지 않습니다. `language=ko` 고정, `week`를 생략하면 GenRank가 가장 최근에 측정을 끝낸 주를 돌려줍니다.
 
-## 증빙 표 (v8.2 — 1클릭 진입)
+| 화면 · 내부 route | 호출하는 GenRank API v2 (GET) | 캐시 키(판별) | 실패 · 한도 폴백 |
+| --- | --- | --- | --- |
+| 첫 화면 앞면(순위·추이) · `app/api/genrank/entity/[slug]` | `GET https://www.genrank.com/api/v2/entities/{id}/overview?language=ko` | `v9-edition-1\|ko\|national\|entity-overview\|/entities/{id}/overview\|language=ko\|2026-12-27\|7.3\|roster-independent` | 무키·429·503·stale·schema 오류 → 날짜 찍힌 2026-12-27 판 → 없으면 `matched:false`(비슷한 이름 자동 연결 없음) |
+| 첫 화면 뒷면(모델·원문·인용) · `app/api/genrank/[slug]` | `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` | `v9-edition-1\|ko\|national\|question-results\|/questions/{slug}/results\|language=ko\|2026-12-27\|7.3\|c37012c9` | 무키·429·503·stale·schema 오류·이전 주 → 마지막 정상 API 판 → 12-20 스냅샷(`data/snapshot.json`) |
+| 질문별 4주 history | `GET https://www.genrank.com/api/v2/questions/{slug}/history?language=ko&entity={id}&weeks=4` | `...\|question-history\|/questions/{slug}/history\|entity={id}&language=ko&weeks=4\|...` | 같은 폴백(없는 정보는 미확인) |
+| 제품별 history | `GET https://www.genrank.com/api/v2/entities/{id}/history?language=ko&weeks=4` | `...\|entity-history\|/entities/{id}/history\|language=ko&weeks=4\|...` | 같은 폴백 |
+| 제품 ID 확인 | `GET https://www.genrank.com/api/v2/entities/search?q={name}&language=ko` | `...\|entity-search\|/entities/search\|language=ko&q={name}\|...` | `exact`·확인된 alias 완전일치만 확정. sound·semantic·부분 `name`은 자동 연결 금지 |
+| 완료판 감지 · 배치 갱신 | `GET https://www.genrank.com/api/v2/runs?language=ko` | `...\|runs\|/runs\|language=ko\|...` | 00시 발행을 단정하지 않고 실제 `completed` 판만 인정 |
+| (P1) 카테고리 인용 분석 | `GET https://www.genrank.com/api/v2/categories/{key}/citations?language=ko&week=YYYY-MM-DD` | `...\|-\|/categories/{key}/citations\|language=ko&week=...\|...` | 별도 distinct answer 분석 — v9 첫 화면 뉴스는 `/results` citations로 직접 계산 |
+
+```http
+GET https://www.genrank.com/api/v2/questions/food-frozen-best-general/results?language=ko
+Authorization: Bearer <서버 환경변수 GENRANK_API_KEY>
+Accept: application/json
+```
+
+- **판별 캐시 키**: `schema\|language\|scope\|kind\|path\|params\|week\|methodology\|rosterHash` (구분자 `|`, `v9-edition-1|ko|national|…`). 응답의 `models[].model_id`를 정렬해 만든 `rosterHash`가 6모델 판(`c37012c9`)과 8모델 판을 다른 판으로 갈라 놓습니다. `cells_4w`는 파서에만 보존하고 의미 검증 전에는 화면·브라우저 응답에 내보내지 않습니다.
+- **쿼터 안전 가드**: GenRank 발급 한도 10/분·100/일·1,000/월 안쪽의 앱 상한 **8/분 · 80/일 · 800/월**(`DEFAULT_QUOTA`). 서버가 `x-ratelimit-remaining-*` 헤더를 주면 그쪽을 우선합니다. **방문자 요청은 캐시 우선**(배포 포함 판이 현재 주면 업스트림 0회), 같은 키 동시 요청은 singleflight로 업스트림 1회, 강제 갱신은 `refresh()`(배치·주간)만. 12-27 판 구축에 쓴 실측 호출은 4콜뿐입니다.
+- **실패·한도 폴백**: `429`·`503` `Retry-After` 동안 전체 일시 정지 · `X-GenRank-Stale` 응답 거부 · `ETag`/`If-None-Match` **304**면 저장된 판 유지 · 잘못된 `schema`/이전 주는 거부 → **사유를 붙여 날짜 찍힌 마지막 API 판**(`data/v9-editions/2026-12-27/`, `capturedAt 2026-12-29T00:41:00+09:00`) → 없으면 **12-20 스냅샷**. 검증을 통과한 판만 저장소를 원자적으로 교체합니다.
+- **내부 route**: `GET /api/genrank/{slug}`(기존 응답에 `modelId`·`status`·`citations`·`candidates`·`entityRanks`·`methodology`·`roster`·`failed` 추가, 원문 전체 `text`·`cells4w`는 미전송) · `GET /api/genrank/entity/{slug}`(아이스크림 노출 순위·추이) · `GET /api/og?type=v9&model=<modelId>`(공유 PNG 1200×630). 등록하지 않은 질문·제품은 외부 호출 없이 404입니다.
+
+## 증빙 표 (v9 — 1클릭 진입)
 
 | 증빙 | 값 · 링크 |
 | --- | --- |
-| 라이브 서비스 | https://back-label.amplify.app/ · AWS Amplify Gen3 `back-label`/production · 라이브 배포 `7e7wihazus` · 라이브 커밋 `8956e17` (v8.1 이전 배포 `gk3bltukba` · `99d70d0`) |
-| 출처 및 검증 페이지 | 홈 footer 「출처 및 검증」 → [`/verify`](app/verify/page.tsx) (원문·실행·/states·커밋·테스트·영상) |
-| 버전 · 커밋 | v8.2 · 앱 `8956e17` · 문서 `22f0d00` (이전 v8.1 앱 `99d70d0`) |
-| 테스트 | `npm test` **133/133** · `tsc --noEmit` 통과 · `npm run build` 정적 13페이지 · `npm run verify:v8.2` 42뷰포트 |
-| GenRank 원문 (대표) | https://www.genrank.com/ko-kr/q/food-frozen-best-general — 수치/비교 카드 바로 옆 가시 절대 URL |
-| 실행 | `npm ci → npm test → npm run build → npm start → http://localhost:3000` · Node.js 24.24.0 · 키 없이 스냅샷 동작 |
-| 상태 안내 7종 | [`/states`](app/states/page.tsx) — 정상·빈 검색·지연·API 실패(429)·키 없음·카메라 권한 거부·손상 OCR 문구·캡처·재현법 |
-| 찾아낸 사실 | [`/facts`](app/facts/page.tsx) · 공개 DB 350,238행 대조 · 253 exact · 제품 1,413개 |
-| 시연 영상 (52.4초) | https://www.youtube.com/watch?v=KwFqqsm3wBo (v8.1 라이브 녹화 · 기존 영상 보존) |
-| 캡처 · 증빙 | [`docs/screenshots-v8_2/`](docs/screenshots-v8_2/) · `work/genrank-2027/evidence/v8_2-*.png` · [빈 clone 실행 로그](docs/run-log-v8_2.txt) |
+| 첫 화면 | 빠삐코 **96위 / 556** · `GenRank 아이스크림 노출 순위 · 영양/품질 순위 아님` · `2026-12-27 측정 · 방법론 7.3` · 추이 `145 → 103 → 96`(3회 관측 · 분모 555→528→556 · 방법론 7.1→7.2→7.3) |
+| 뒷면 ① | 같은 질문 응답 6곳 중 빠삐코를 말한 답변 **0/6** — 미언급이 위험이나 품질 나쁨을 뜻하지 않습니다 · 실패 응답은 `failed`로 분리 |
+| 뒷면 ② | 모델 6곳의 서로 다른 짧은 원문·후보·인용(총 26건, 4/7/2/0/7/6건). 인용은 **질문 전체 답변의 인용**이며 특정 제품의 근거로 귀속하지 않습니다. 등장 순번 ≠ 선호 |
+| 뒷면 ③ | 식약처 공개 DB exact(2026-12-23 · 100ml 기준 · DB 3건 · 범위): 열량 **123~125 kcal** · 당류 **17.69~20 g** · 나트륨 **19 mg** · 감미료 DB 미수록 → **포장 확인** |
+| 모델 전환 | `[다른 AI 답변 보기]` 한 탭 → Claude Haiku 5.5 → Gemini 3.5 Flash-Lite → GPT-6 Luna → Google AI Overviews → Naver AI Tab → Naver AI Briefing (후보·원문·인용이 실제로 바뀜) |
+| 뉴스 인사이트 | `아이스크림 추천 AI 답변, 인용 항목 약 10건 중 7건이 쇼핑·포털` — 26건 중 쇼핑 9·포털 9 = 18건(**69.2%**) · 공공 1건(**3.8%**) · 네이버 쇼핑 7+블로그 6 = 13건(**50%**) · 질문 1개·판 1개 한정 |
+| 공유 PNG | `/api/og?type=v9&model=<modelId>` 1200×630 — 질문·판·모델·제품·출처·DB 날짜 |
+| 테스트 · 빌드 | `npm test` **163/163** · `tsc --noEmit` 통과 · `npm run build` 정적 13페이지 · `npm run verify:v9` |
+| 캡처 | `docs/screenshots-v9/v9-home-390.png` · `v9-peeled-390.png` · `v9-model-switch-390.png` · `v9-home-1280.png` · `v9-home-320.png` · `v9-home-1440.png` · `v9-og.png` · `v9-verify-390.png` · `v9-states-390.png` |
+| 제출 문서 (초안) | [`docs/submission-v9.md`](docs/submission-v9.md) — DESC1 1,605자(≤2,000) |
+| 출처 | [GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 식약처 DB 기준일 2026-12-23 |
+
+## v9에서 바꾼 것 — 「서류 덧칠」이 아니라 첫 화면·소스·API 구조 개편
+
+v8.2는 62.6/80(만점 3: 핵심 기능·검색 노출·GenRank 연결 / 감점: 독창성 5.5·디자인 5.5·데이터 새 쓰임 6.6·안정성 7.5). v9는 5자 회의(루미·피클·메타뮤즈·제미나이·클로드, 2026-12-29 00:45~01:01 KST) 최종 결론의 P0를 구현한 것입니다.
+
+| # | 항목 | v9 구현 |
+| --- | --- | --- |
+| P0-1 | 첫 화면 와이어 | 종이 `#F5F1E8` · 먹 `#171713` · 인주 `#A52C20`, 괘선·절취선, 카드 격자·그라데이션·로딩 위장 없음, `tabular-nums`, 제품명 26px, 거대 숫자 76~88px, 본문 14~16px. `components/RankSticker.tsx` `AnswerStrip.tsx` `EvidenceFold.tsx` `PosterHome.tsx` `app/v9.css` |
+| P0-2 | [뒷면 떼기] | 한 번 누르면 0.4~0.5초 전환(`prefers-reduced-motion` 시 즉시) → ① 모델별 언급/미언급/실패 ② 짧은 원문·인용 링크 ③ 식약처 exact 값·단위·"포장 확인". 미언급 ≠ 위험 |
+| P0-3 | 모델 전환 | `[다른 AI 답변 보기]` 한 탭으로 다음 모델(후보·원문·인용 실측 차이). 모델 칩 6개 직접 선택도 가능. 순서 ≠ 선호 |
+| P0-4 | 뉴스 1개 | 위 표의 12-27 `food-frozen-best-general` 인용 26건 집계를 응답 citations에서 직접 계산(`aggregateCitations`). 질문 1개·판 한정 문구 고정 |
+| P0-5 | 공유 PNG | `lib/og.tsx` `V9Og` + `app/api/og/route.tsx?type=v9&model=` — 질문·판·모델·제품·출처·DB 날짜. 1200×630 실측 캡처 |
+| P0-6 | API v2 확장 | `lib/genrankApi.ts` parser가 citations·`entities[].rank`·`cells_4w`(UI 숨김)·실패 행·방법론·roster 보존. `/api/genrank/{slug}` additive |
+| P0-7 | 판별 캐시 | `lib/v9-edition-cache.ts` — `data/v9-editions/2026-12-27/` 4종(결과·overview·history·esearch) + `manifest.json`(sha256) + 메모리 L2 + 쿼터 가드 + ETag/304·Retry-After·stale |
+| P0-8 | 엔티티 순위 | `lib/entityRank.ts` + `app/api/genrank/entity/[slug]/route.ts` + `data/entity-index.json`(스냅샷 1,413 슬러그 + 실측 ID 30건 + exact 표본 1건) |
+| P0-9 | 렌즈 | `lib/v9-answer-lens.ts` — 순수 함수. 모델별 언급, 후보(등장 순번), 인용, 식약처 필드, 추이·뉴스 문구, 폴백 |
+| P0-10 | 재확인 강화 | `lib/recheck.ts` — `modelIds` 집합·`methodology`·`basis`(단위)·week 검증. 같은 수 다른 roster·6→8 모델·방법론 7.3→8.0 → `비교 불가, 기준 주 유지 / 포장 확인` |
+| P0-11 | 미매칭 안내 | `ScanStudio` — 미매칭 이름을 지어내지 않고 비슷한 이름 자동 연결 금지 안내 보강 |
+| 보존 | 기존 기능 | `/p` 1,413 · canonical/sitemap · 253 exact · `/scan` `/basket` `/facts` `/states` `/verify` · 기존 133 테스트 전부 통과 |
+
+### v9 데이터의 정직성
+
+- `data/v9-editions/2026-12-27/`의 4개 JSON은 **2026-12-29 00:40 KST 서버 측 실측 GenRank API v2 응답 그대로**입니다(회의 단계 4콜). 이번 작업에서 `GENRANK_API_KEY`가 없어 새 업스트림 호출은 **0회**이며, 모든 수치·인용·순위는 이 응답과 `data/snapshot.json`의 식약처 공개 DB에서만 읽습니다.
+- `data/entity-index.json`: 제품 1,413개의 GenRank 엔티티 슬러그는 1,413/1,413 보존. 엔티티 ID는 12-27 판 응답에 포함된 30건 + `/entities/search` exact 1건(빠삐코, score 1)만 확인했습니다. **전체 매핑 실패율은 전수 호출 금지로 미측정**이며 표본 1건(0/1 실패)만 기록합니다 — 추정하지 않습니다.
+- 순위는 **GenRank 아이스크림(products-food-frozen) 카테고리 노출 순위**이며 영양·품질 순위가 아닙니다. 추이 145→103→96은 세 번의 관측이고 분모(555→528→556)와 방법론(7.1→7.2→7.3)이 달라 "3주 연속 개선" 같은 표현을 쓰지 않습니다.
+- 같은 질문 응답의 인용 26건은 **질문 전체 답변의 인용**입니다. 특정 제품(빠삐코)의 근거로 귀속하지 않으며, 구매 원인·소비자 반응·부작용의 증거가 아닙니다.
+- 뉴스 인사이트 수치는 `food-frozen-best-general` 1개 질문 · 2026-12-27 판 · 응답 6개 한정입니다. 다른 질문·판에 일반화하지 않습니다.
+- "미언급 ≠ 위험": 빠삐코가 12-27 답변 6곳에서 언급되지 않았다는 사실은 위험이나 품질 나쁨을 뜻하지 않습니다.
+
+## v9 수치 검증 요약
+
+| 검증 | 실측 |
+| --- | --- |
+| 파서 | 12-27 결과: 6모델·citations 26건·`entities[].rank`·`cells_4w` 438셀·방법론 7.3·실패 0 |
+| overview | 빠삐코 `products-food-frozen` **96위 / 556** · 식품및음료 1,673/7,226 · 제품 12,144/54,869 · 4주 48회 중 2회 언급(4.2%) · 질문 2개 |
+| 뉴스 | 인용 26 = 쇼핑 9 + 포털 9 + 소셜 3 + 기타 2 + 미디어 1 + 커뮤니티 1 + 공공 1 → 쇼핑·포털 18/26 **69.2%** · 공공 1/26 **3.8%** · 네이버 쇼핑 7 + 블로그 6 = 13/26 **50%** |
+| 식약처 | 빠삐코 exact 3행(100ml): 열량 123~125 kcal · 당류 17.69~20 g · 나트륨 19 mg · 기준일 2026-12-23 |
+| 테스트 | 기존 133 + v9 30 = **163/163** (`npm test`) |
+| 화면 | 390×844 · 1280×800 · 320×568 · 1440×900 캡처, 가로 넘침 0, 대비 ≥4.5:1, 키보드·JS-off 확인 (`scripts/verify-v9.mjs`) |
+
+## v9 캡처 (Playwright viewport · 물리폰 미검증)
+
+| 화면 | 파일 |
+| --- | --- |
+| 첫 화면 앞면 390×844 | [`docs/screenshots-v9/v9-home-390.png`](docs/screenshots-v9/v9-home-390.png) |
+| [뒷면 떼기] 뒤 390×844 | [`docs/screenshots-v9/v9-peeled-390.png`](docs/screenshots-v9/v9-peeled-390.png) |
+| [다른 AI 답변 보기] 전환 후 390×844 | [`docs/screenshots-v9/v9-model-switch-390.png`](docs/screenshots-v9/v9-model-switch-390.png) |
+| 1280×800 · 320×568 · 1440×900 | [`v9-home-1280.png`](docs/screenshots-v9/v9-home-1280.png) · [`v9-home-320.png`](docs/screenshots-v9/v9-home-320.png) · [`v9-home-1440.png`](docs/screenshots-v9/v9-home-1440.png) |
+| 공유 PNG · /verify · /states | [`v9-og.png`](docs/screenshots-v9/v9-og.png) · [`v9-verify-390.png`](docs/screenshots-v9/v9-verify-390.png) · [`v9-states-390.png`](docs/screenshots-v9/v9-states-390.png) |
+| 검증 로그 | [`docs/screenshots-v9/results.json`](docs/screenshots-v9/results.json) · [`verify-v9-log.txt`](docs/screenshots-v9/verify-v9-log.txt) |
+
+---
+
+
+## 이전 버전 기록 (v8.2 이하)
 
 ## v8.2 — 「이번 주, 내 선택 다시 뒤집기 · 출처 및 검증 1클릭」
 

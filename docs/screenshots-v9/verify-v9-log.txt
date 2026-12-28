@@ -1,0 +1,18 @@
+보존 회귀 — 기존 8개 경로 200 · /p 제품 링크 1413 · sitemap URL 1477 · canonical 1개
+API /api/genrank/food-frozen-best-general — 2026-12-27 · 7.3 · 6모델 · 26인용 · additive(modelId/status/citations/candidates/entityRanks/methodology/roster) · text·cells4w 미전송
+API /api/genrank/entity/빠삐코 — 96위/556 · 145→103→96 · source edition(업스트림 0) · 면책 문구
+API /api/genrank/entity/라라스윗-저당-멜론바 — matched:false · no-edition (비슷한 이름 자동 연결 없음)
+API 미등록 질문·제품 404
+SSR 홈 — 96위/556 · 면책 · 2026-12-27/7.3 · 추이 · 0/6 · 식약처 exact · 뉴스 26건 · noscript · 로딩 위장 0 · 과장 0
+390×844 앞면 — 96위/556 · 숫자 82px · 제품명 26px · [뒷면 떼기] bottom 555 · 공유 PNG 52px · 가로 넘침 0
+[뒷면 떼기] 1탭 — 전환 0.5s(v9-peel-in) · ① 0/6·모델 6 · ② 인용 4건+후보 · ③ 123~125 kcal/17.69~20 g/19 mg/DB 미수록→포장 확인 · 터치 {"v9-peel":57,"v9-share-png":54,"v9-model-switch":48,"v9-model-chip-0":54,"v9-fold":44,"v9-scan-link":46}
+[다른 AI 답변 보기] 1탭 — Claude Haiku 5.5 → Gemini 3.5 Flash-Lite · 원문·후보(네니아…)·인용 4→7 실제 변경
+모델 칩 직접 선택(Naver AI Tab) · Enter 전환 · focus-visible 3px · 앞면 되돌리기·Enter 재떼기
+키보드·모션 — focus-visible 3px · reduced-motion 애니메이션 none / transition 0s
+1280×800 — 가로 넘침 0 · [뒷면 떼기] bottom 524 · 캡처 v9-home-1280.png
+1440×900 — 가로 넘침 0 · [뒷면 떼기] bottom 524 · 캡처 v9-home-1440.png
+320×568 — 가로 넘침 0 · [뒷면 떼기] bottom 564 · 캡처 v9-home-320.png
+공유 PNG /api/og?type=v9&model=serpapi/naver-ai-mode — 200 · 1200×630
+/verify · /states 390×844 캡처
+JS-off — noscript 뒷면 요약(96위/556·면책·추이·0/6·식약처 값·포장 확인) · 가로 넘침 0 · 캡처
+대비 실측 — 앞면 27종(최소 6.25:1) · 뒷면 58종(최소 6.25:1) · AA 미달 0

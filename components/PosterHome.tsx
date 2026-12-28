@@ -1,328 +1,173 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { GroupKey } from '@/lib/types';
-import type { ShelfProduct } from '@/lib/snapshot';
-import type { WeeklyApiResult } from '@/lib/genrankApi';
-import type { FactLine, ShelfTabKey } from '@/lib/aisle';
-import type { SafetyTotals } from '@/lib/parentCheck';
-import { pickPartner } from '@/lib/safetyPin';
-import { V81_COPY, buildDecisionPair } from '@/lib/decision';
-import type { DiscoveryInitial } from '@/lib/liveDiscovery';
-import { genrankQuestionUrl } from '@/lib/slug';
-import { HomeSearch, type Review } from './HomeSearch';
-import { AisleShelf } from './AisleShelf';
-import { DecisionSticker } from './DecisionSticker';
-import { LiveDiscovery, type DiscoveryFallback, type LiveDiscoveryState } from './LiveDiscovery';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { defaultModelId, nextModelId, type V9Lens } from '@/lib/v9-answer-lens';
+import { RankSticker } from './RankSticker';
+import { AnswerStrip } from './AnswerStrip';
+import { EvidenceFold } from './EvidenceFold';
 
-export interface PinQuestion {
-  text: string;
-  genrankUrl: string;
+export interface V9CatalogInfo {
+  products: number;
+  dbMatched: number;
+  questions: number;
+  answers: number;
+  week: string;
 }
 
 export interface PosterHomeProps {
-  products: ShelfProduct[];
-  tabCounts: Record<ShelfTabKey, number>;
-  week: string;
-  factsByGroup: Record<GroupKey, FactLine>;
-  totals: { models: number; questions: number; answers: number };
-  dbNote: string;
-  /** v8.1 — 식약처 공개 DB 영양성분 기준일 (snapshot 제품의 sourceDate) */
-  dbSourceDate?: string | null;
-  examples: { slug: string; short: string }[];
-  questions: Record<string, PinQuestion>;
-  /** 질문별 제품 순서(GenRank 응답 순) — A의 비교 상대(B)를 같은 질문 안에서 고르는 데 쓴다 */
-  questionProducts: Record<string, string[]>;
-  /** 질문별 스냅샷 집계 — 기준 주 스냅샷 폴백 표기용 */
-  questionStats: Record<string, DiscoveryFallback>;
-  /** v8 — 첫 HTML(SSR)에 바로 그릴 스냅샷 기준 주 발견 데이터 (기본 질문) */
-  discoveryInitial: DiscoveryInitial | null;
-  siteUrl: string;
-  review: Review;
-  safetyTotals: SafetyTotals;
+  lens: V9Lens;
+  catalog: V9CatalogInfo;
 }
 
-function ArrowDown() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M10 3v13M4.5 10.5L10 16l5.5-5.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
+/**
+ * v9 「AI 추천에도 뒷면이 있다」 홈.
+ * 0~1초: 거대 숫자(96위 / 556) 앞면 → [뒷면 떼기] 1번 → ① 모델별 언급 ② 짧은 원문·인용 ③ 식약처 값·포장 확인
+ * → [다른 AI 답변 보기] 한 탭으로 모델 전환. 값은 전부 서버에서 GenRank API v2 판과 식약처 DB로 만든 lens에서 온다.
+ */
+export function PosterHome({ lens, catalog }: PosterHomeProps) {
+  const [peeled, setPeeled] = useState(false);
+  const [modelId, setModelId] = useState<string>(() => defaultModelId(lens));
+  const backRef = useRef<HTMLDivElement>(null);
 
-export function PosterHome({
-  products,
-  tabCounts,
-  week,
-  factsByGroup,
-  totals,
-  dbNote,
-  dbSourceDate,
-  examples,
-  questions,
-  questionProducts,
-  questionStats,
-  discoveryInitial,
-  siteUrl,
-  review,
-  safetyTotals,
-}: PosterHomeProps) {
-  const [aSlug, setASlug] = useState(examples[0]?.slug ?? products[0]?.slug ?? '');
-  const [bSlug, setBSlug] = useState<string | null>(null);
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const ticketWrap = useRef<HTMLDivElement>(null);
-
-  // 데스크톱은 첫 화면에 공간이 있어 검색·예시를 펼쳐 둔다. 모바일은 접힌 채로 시작(토글 44px).
+  // lens가 바뀌면(판 교체 등) 선택 모델을 기본값으로 되돌린다.
   useEffect(() => {
-    try {
-      if (window.matchMedia('(min-width: 1081px)').matches) setToolsOpen(true);
-    } catch {
-      /* noop */
-    }
+    setModelId(defaultModelId(lens));
+  }, [lens]);
+
+  const peel = useCallback(() => {
+    setPeeled(true);
+    requestAnimationFrame(() => {
+      try {
+        backRef.current?.scrollIntoView({ block: 'nearest' });
+      } catch {
+        /* noop */
+      }
+      const heading = backRef.current?.querySelector<HTMLElement>('h2');
+      heading?.focus?.({ preventScroll: true });
+    });
   }, []);
 
-  // 공유 링크(?a=&b=)로 들어오면 그 짝을 그대로 연다.
-  useEffect(() => {
-    const sp = new URLSearchParams(window.location.search);
-    const qa = sp.get('a');
-    const qb = sp.get('b');
-    if (qa && products.some((p) => p.slug === qa)) {
-      setASlug(qa);
-      setBSlug(qb && qb !== qa && products.some((p) => p.slug === qb) ? qb : null);
-    }
-  }, [products]);
-
-  const a = products.find((p) => p.slug === aSlug) ?? products[0];
-  const b = useMemo(() => {
-    const picked = bSlug ? products.find((p) => p.slug === bSlug && p.slug !== a.slug) ?? null : null;
-    return picked ?? pickPartner(products, a, questionProducts);
-  }, [products, a, bSlug, questionProducts]);
-
-  const questionSlug = a.quote?.questionSlug ?? a.questions[0] ?? '';
-  const qInfo = questions[questionSlug];
-  const questionText = qInfo?.text ?? a.quote?.questionText ?? '질문 원문 없음';
-  const genrankUrl = qInfo?.genrankUrl ?? (questionSlug ? genrankQuestionUrl(questionSlug) : '');
-  const fallback: DiscoveryFallback = questionStats[questionSlug] ?? {
-    answers: totals.answers,
-    kcal: 0,
-    sugar: 0,
-    sodium: 0,
-    sweetener: 0,
-    origin: 0,
-  };
-
-  // v8.1 — 이번 주 실시간 응답은 홈에서 한 번만 조회해 발견 블록과 결정 스티커가 같이 쓴다.
-  const [live, setLive] = useState<WeeklyApiResult | null>(null);
-  const [liveFailed, setLiveFailed] = useState('');
-  const [liveAttempt, setLiveAttempt] = useState(0);
-  useEffect(() => {
-    if (!questionSlug) return;
-    const abort = new AbortController();
-    let active = true;
-    setLiveFailed('');
-    const timer = setTimeout(() => abort.abort(), 7000);
-    fetch('/api/genrank/' + encodeURIComponent(questionSlug), { signal: abort.signal })
-      .then(async (r) => {
-        if (!r.ok) throw new Error();
-        const payload: WeeklyApiResult = await r.json();
-        if (payload.slug !== questionSlug || !payload.rows?.length) throw new Error();
-        if (active) setLive(payload);
-      })
-      .catch(() => {
-        if (active) setLiveFailed(abort.signal.aborted ? 'timeout' : 'unavailable');
-      })
-      .finally(() => clearTimeout(timer));
-    return () => {
-      active = false;
-      abort.abort();
-      clearTimeout(timer);
-    };
-  }, [questionSlug, liveAttempt]);
-
-  const liveState: LiveDiscoveryState = useMemo(
-    () => ({ live, failed: liveFailed, retry: () => setLiveAttempt((n) => n + 1) }),
-    [live, liveFailed],
-  );
-  const liveForQuestion = live && live.slug === questionSlug ? live : null;
-
-  const pair = useMemo(
-    () => (b ? buildDecisionPair({ a, b, week, questionSlug, questionText, genrankUrl }) : null),
-    [a, b, week, questionSlug, questionText, genrankUrl],
-  );
-
-  const reasons = Object.values(review);
-  const candidates = reasons.filter((reason) => reason === 'candidate').length;
-  const unmatched = products.length - tabCounts.db;
-  const guardExample = products.find((p) => p.slug === '죠스바-제로' && !p.mfds.nutrition);
-
-  const revealTicket = () => {
+  const fold = useCallback(() => {
+    setPeeled(false);
     requestAnimationFrame(() => {
-      ticketWrap.current?.focus({ preventScroll: true });
-      ticketWrap.current?.scrollIntoView({ block: 'nearest' });
+      const btn = document.querySelector<HTMLButtonElement>('[data-testid="v9-peel"]');
+      btn?.focus({ preventScroll: true });
     });
-  };
-  const closeToolsIfMobile = () => {
-    try {
-      if (window.matchMedia('(max-width: 1080px)').matches) setToolsOpen(false);
-    } catch {
-      /* noop */
-    }
-  };
-  const pickResult = (p: ShelfProduct) => {
-    setASlug(p.slug);
-    setBSlug(null);
-    closeToolsIfMobile();
-    revealTicket();
-  };
-  const pickExample = (slug: string) => {
-    setASlug(slug);
-    setBSlug(null);
-    closeToolsIfMobile();
-    revealTicket();
-  };
-  const swap = () => {
-    if (!b) return;
-    const next = b.slug;
-    setASlug(next);
-    setBSlug(a.slug);
-  };
+  }, []);
+
+  const switchModel = useCallback(() => {
+    setModelId((cur) => nextModelId(lens, cur));
+  }, [lens]);
+
+  const shareHref = useMemo(
+    () => `/api/og?type=v9&model=${encodeURIComponent(modelId || '')}`,
+    [modelId],
+  );
 
   return (
-    <div className="v8-home v5-home v81-home" data-testid="v5-home">
-      <section className="v8-hero" data-testid="v5-hero" aria-labelledby="v5-hero-title">
-        <div className="v8-paper">
-          <div className="v8-lead">
-            <p className="v8-overline">
-              GenRank.com {week} 측정 · 식약처 DB{dbSourceDate ? ` 기준일 ${dbSourceDate}` : ''}
-            </p>
-            <h1 className="v8-title" id="v5-hero-title" data-testid="v5-hero-title">
-              뒤집으면,{' '}
-              <br className="v81-br" />
-              내 선택이 달라진다
-            </h1>
-            <p className="v8-sub v81-copy" data-testid="v5-hero-sub">
-              {V81_COPY}
-            </p>
-
-            {/* v8.1 — 390×844 첫 폴드에는 설명 한 줄·기준 탭·빈칸 둘·결정 CTA만. 검색·예시는 접기(토글 44px) */}
-            <details
-              className="v81-more"
-              data-testid="more-tools"
-              open={toolsOpen}
-              onToggle={(e) => setToolsOpen(e.currentTarget.open)}
-            >
-              <summary className="v81-more-toggle" data-testid="more-toggle">
-                <span className="v81-more-label">
-                  다른 간식 찾기 <i>검색 · 예시 {examples.length}개 · 매대 {products.length.toLocaleString()}개</i>
-                </span>
-                <span className="v81-more-caret" aria-hidden="true">
-                  ▾
-                </span>
-              </summary>
-              <div className="v81-more-body">
-                <HomeSearch products={products} review={review} onPick={pickResult} />
-                <div className="v8-examples" data-testid="example-chips" role="group" aria-label="검증된 예시 간식 — 눌러서 비교">
-                  <span className="v8-examples-k">검증된 예시</span>
-                  {examples.map((p) => (
-                    <button
-                      key={p.slug}
-                      type="button"
-                      data-testid={`hero-pick-${p.slug}`}
-                      aria-pressed={p.slug === a.slug}
-                      className={`v8-ex-chip${p.slug === a.slug ? ' is-on' : ''}`}
-                      onClick={() => pickExample(p.slug)}
-                    >
-                      {p.short}
-                    </button>
-                  ))}
-                </div>
-                <ol className="v8-how" data-testid="hero-steps" aria-label="뒷면 스티커로 고르는 순서">
-                  <li>
-                    <span className="v8-step-no">1</span> 기준 하나 고르기
-                  </li>
-                  <li>
-                    <span className="v8-step-no">2</span> 빈칸 눌러 뒤집기
-                  </li>
-                  <li>
-                    <span className="v8-step-no">3</span> 후보 변경 · 유지 · 확인 보류
-                  </li>
-                </ol>
-                <div className="v8-lead-links">
-                  <Link href="/scan" className="v8-lead-cta" data-testid="v5-hero-cta">
-                    내 간식 뒷면 찍기
-                  </Link>
-                  <a href="#shelf" className="v8-lead-link">
-                    {products.length.toLocaleString()}개 매대 보기 <ArrowDown />
-                  </a>
-                </div>
-              </div>
-            </details>
-          </div>
-
-          <div className="v8-ticket-wrap" ref={ticketWrap} tabIndex={-1}>
-            {pair ? (
-              <DecisionSticker
-                pair={pair}
-                week={week}
-                siteUrl={siteUrl}
-                onSwap={swap}
-                live={liveForQuestion}
-                liveFailed={Boolean(liveFailed)}
-              />
-            ) : (
-              <p className="v8-empty">비교할 제품을 찾지 못했습니다. 위에서 다른 간식을 검색해 보세요.</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <div className="v8-discovery-band">
-        <div className="home-weekly v8-weekly">
-          <LiveDiscovery
-            questionSlug={questionSlug}
-            questionText={questionText}
-            genrankUrl={genrankUrl}
-            week={week}
-            fallback={fallback}
-            initial={discoveryInitial}
-            pinProducts={b ? [a, b] : [a]}
-            liveState={liveState}
-          />
-        </div>
-      </div>
-
-      <section className="v5-shelf v8-shelf" id="shelf" aria-labelledby="v5-shelf-title">
-        <div className="v5-shelf-head">
-          <h2 className="v5-shelf-title" id="v5-shelf-title">
-            매대에서 골라 보세요
-          </h2>
-          <p className="v5-shelf-sub" data-testid="shelf-sub">
-            식약처 DB와 이름이 일치한 <b data-testid="shelf-sub-db">{tabCounts.db.toLocaleString()}개</b>에만 확인 배지를 붙였어요. 나머지{' '}
-            {unmatched.toLocaleString()}개는 영양 수치를 비워 두었습니다.
+    <div className="v9-home" data-testid="v9-home" data-week={lens.week} data-methodology={lens.methodology}>
+      <div className="v9-sheet">
+        <header className="v9-top">
+          <p className="v9-kicker">
+            <span className="v9-kicker-mark">AI 추천에도 뒷면이 있다</span>
+            <span className="v9-kicker-src">출처: GenRank.com</span>
           </p>
-          <div className="home-coverage">
-            <span>유사한 이름 {candidates}개</span>
-            <span>두 글자 이하 {reasons.length - candidates}개</span>
-            <span>일치하는 이름 없음 {(unmatched - reasons.length).toLocaleString()}개</span>
-            {guardExample && (
-              <button type="button" onClick={() => pickResult(guardExample)}>
-                죠스바 제로에 일반 죠스바 수치를 쓰지 않은 이유 →
-              </button>
-            )}
+          <p className="v9-q" data-testid="v9-question">
+            <span className="v9-q-mark">Q.</span> “{lens.question.text}”
+          </p>
+          <p className="v9-src" data-testid="v9-source-line">
+            {lens.sourceLine} · 식약처 공개 DB 기준일 {lens.product.dbDate}
+          </p>
+        </header>
+
+        <section className="v9-stage" aria-label="제품 뒷면 스티커">
+          <RankSticker lens={lens} peeled={peeled} onPeel={peel} onFold={fold} shareHref={shareHref} />
+
+          {!peeled ? (
+            <p className="v9-peek-hint" data-testid="v9-peek-hint">
+              스티커의 <b>뒷면 떼기</b>를 누르면 AI {lens.models.length}곳의 답변·인용과 식약처 공개 DB 값을 한 번에 봅니다.
+            </p>
+          ) : null}
+
+          <div
+            className={`v9-back${peeled ? ' is-open' : ''}`}
+            id="v9-back"
+            data-testid="v9-back"
+            ref={backRef}
+            hidden={!peeled}
+            tabIndex={-1}
+          >
+            <AnswerStrip lens={lens} modelId={modelId} onSelect={setModelId} onSwitch={switchModel} />
+            <EvidenceFold lens={lens} />
           </div>
-        </div>
-        <AisleShelf
-          embedded
-          products={products}
-          tabCounts={tabCounts}
-          week={week}
-          factsByGroup={factsByGroup}
-          totals={totals}
-          dbNote={dbNote}
-          safetyTotals={safetyTotals}
-        />
-      </section>
+        </section>
+
+        <section className="v9-news" data-testid="v9-news" aria-labelledby="v9-news-title">
+          <p className="v9-news-kicker">뉴스 인사이트 · 질문 1개 · {lens.week} 판 한정</p>
+          <h2 className="v9-news-headline" id="v9-news-title" data-testid="v9-news-headline">
+            {lens.news.headline}
+          </h2>
+          <p className="v9-news-detail" data-testid="v9-news-detail">
+            {lens.news.detail}
+          </p>
+          <div className="v9-news-bar" aria-hidden="true">
+            <span className="v9-news-bar-shop" style={{ width: `${lens.news.total ? (lens.news.shopping / lens.news.total) * 100 : 0}%` }} />
+            <span className="v9-news-bar-portal" style={{ width: `${lens.news.total ? (lens.news.portal / lens.news.total) * 100 : 0}%` }} />
+            <span className="v9-news-bar-rest" style={{ width: `${lens.news.total ? (1 - lens.news.shoppingPortal / lens.news.total) * 100 : 100}%` }} />
+          </div>
+          <p className="v9-news-legend">
+            <span>■ 쇼핑 {lens.news.shopping}</span> <span>▨ 포털 {lens.news.portal}</span> <span>□ 그 밖 {lens.news.total - lens.news.shoppingPortal}</span>{' '}
+            <span>· 공공 {lens.news.public}건({lens.news.publicPct}%)</span>
+          </p>
+          <p className="v9-news-scope" data-testid="v9-news-scope">
+            {lens.news.scopeNote}
+          </p>
+          <p className="v9-news-src">
+            <a href={lens.question.url} target="_blank" rel="noopener noreferrer" data-testid="v9-question-url">
+              GenRank 원문 질문 · {lens.question.url} ↗
+            </a>
+          </p>
+        </section>
+
+        <nav className="v9-links" aria-label="더 보기">
+          <Link href="/scan" className="v9-links-main">
+            내 간식 뒷면 찍기
+          </Link>
+          <Link href="/p">전체 제품 {catalog.products.toLocaleString()}개</Link>
+          <Link href="/facts">찾아낸 사실</Link>
+          <Link href="/basket">내 장바구니</Link>
+          <Link href="/verify">출처 및 검증</Link>
+          <span className="v9-links-meta">
+            식약처 DB 이름 일치 {catalog.dbMatched}개 · 질문 {catalog.questions}개 · 답변 {catalog.answers}개
+          </span>
+        </nav>
+
+        <noscript>
+          <div className="v9-noscript" data-testid="v9-noscript">
+            <h2>뒷면 요약 (JavaScript 없이)</h2>
+            <p>
+              {`${lens.product.name} · GenRank 아이스크림 노출 순위 ${lens.rank?.rank ?? '—'}위 / ${lens.rank?.total ?? '—'} · ${lens.week} 측정 · 방법론 ${lens.methodology} · 영양/품질 순위 아님`}
+            </p>
+            <p>
+              {`추이 ${lens.rank?.trendArrow ?? '—'} (${lens.rank?.trendNote ?? ''})`}
+            </p>
+            <p>
+              {`이 질문 응답 ${lens.models.length}곳 중 ${lens.product.name}를 말한 답변 ${lens.mentionSummary.mentioned}/${lens.models.length} — 미언급이 위험이나 품질 나쁨을 뜻하지 않습니다.`}
+            </p>
+            <p>
+              {`식약처 공개 DB(${lens.product.dbDate}, ${lens.product.dbBasis || '기준량 미상'} 기준): `}
+              {lens.dbFields
+                .filter((f) => f.key !== 'sweetener' && f.key !== 'origin' && f.value)
+                .map((f) => `${f.label} ${f.value}${f.unit ? ` ${f.unit}` : ''}`)
+                .join(' · ')}{' '}
+              — AI 답변에서 확인되지 않은 값은 포장 확인. 감미료는 라벨 원재료명 확인.
+            </p>
+            <p>{lens.news.headline}</p>
+            <p>{lens.news.detail}</p>
+          </div>
+        </noscript>
+      </div>
     </div>
   );
 }

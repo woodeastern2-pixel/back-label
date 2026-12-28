@@ -26,7 +26,8 @@
     "shots:v4": "node scripts/capture-v4.mjs",
     "ocr:stress:fixtures": "python3 scripts/build-ocr-stress-fixtures.py",
     "ocr:stress:eval": "node --import tsx scripts/ocr-stress-eval.ts",
-    "verify:v8.2": "node scripts/verify-v8_2.mjs"
+    "verify:v8.2": "node scripts/verify-v8_2.mjs",
+    "verify:v9": "node scripts/verify-v9.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

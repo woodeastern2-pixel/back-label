@@ -57,7 +57,7 @@ interface Props {
   questionBaseline?: Record<string, QuestionBaseline>;
 }
 
-const SOURCE_LABEL = { live: '실시간 조회', cache: '최근 정상 조회', snapshot: '스냅샷 기준일' } as const;
+const SOURCE_LABEL = { live: '실시간 조회', cache: '최근 정상 조회', edition: '최근 정상 조회', snapshot: '스냅샷 기준일' } as const;
 
 /** 장바구니 — localStorage에만 저장 (계정 없음). 읽기 실패 시 [다시 시도] 안내. */
 export function BasketView({ catalog, week, siteUrl, questionBaseline = {} }: Props) {
@@ -233,7 +233,16 @@ export function BasketView({ catalog, week, siteUrl, questionBaseline = {} }: Pr
       },
       baseline: base,
       live: livePayload
-        ? { week: livePayload.week, source: livePayload.source, reason: livePayload.reason, rows: livePayload.rows ?? [], baseline: livePayload.baseline }
+        ? {
+            week: livePayload.week,
+            source: livePayload.source,
+            reason: livePayload.reason,
+            rows: livePayload.rows ?? [],
+            baseline: livePayload.baseline,
+            // v9 — 방법론·모델 집합·단위 검증(6→8 모델 전환·다른 roster를 자동 비교하지 않는다)
+            modelIds: livePayload.roster?.map((m) => m.modelId),
+            methodology: livePayload.methodology,
+          }
         : null,
       fetchError,
       checkedAt: new Date().toISOString(),
