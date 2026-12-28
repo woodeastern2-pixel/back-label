@@ -22,7 +22,7 @@ npm start
 
 | 증빙 | 값 · 링크 |
 | --- | --- |
-| 라이브 서비스 | https://back-label.amplify.app/ · AWS Amplify Gen3 `back-label`/production · 라이브 배포 `gk3bltukba` · 라이브 커밋 `99d70d0` |
+| 라이브 서비스 | https://back-label.amplify.app/ · AWS Amplify Gen3 `back-label`/production · 라이브 배포 `7e7wihazus` · 라이브 커밋 `8956e17` (v8.1 이전 배포 `gk3bltukba` · `99d70d0`) |
 | 출처 및 검증 페이지 | 홈 footer 「출처 및 검증」 → [`/verify`](app/verify/page.tsx) (원문·실행·/states·커밋·테스트·영상) |
 | 버전 · 커밋 | v8.2 · 앱 `8956e17` · 문서 `22f0d00` (이전 v8.1 앱 `99d70d0`) |
 | 테스트 | `npm test` **133/133** · `tsc --noEmit` 통과 · `npm run build` 정적 13페이지 · `npm run verify:v8.2` 42뷰포트 |
