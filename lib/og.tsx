@@ -449,7 +449,7 @@ function V91Og({ model }: { model: V91HomeModel }) {
       </div>
 
       <div style={{ display: 'flex', fontSize: 54, fontWeight: 900, letterSpacing: -1.8, lineHeight: 1.16, marginTop: 16 }}>
-        {`AI ${model.totalModels}곳, 어떤 아이스크림을 말했을까?`}
+        {model.title}
       </div>
       <div style={{ display: 'flex', fontSize: 23, fontWeight: 700, color: SOFT, marginTop: 6 }}>
         AI가 말한 횟수예요. 건강 순위는 아니에요.
@@ -474,8 +474,8 @@ function V91Og({ model }: { model: V91HomeModel }) {
               </div>
               <div style={{ display: 'flex', fontSize: 16, fontWeight: 700, color: SOFT, marginTop: 2 }}>
                 {c.db.exact
-                  ? `식약처 공개 DB · ${c.db.basis ?? ''} 기준 · ${c.db.date}`
-                  : '식약처 공개 DB · 이름 정확 일치 없음'}
+                  ? `식약처 공개 DB · ${c.db.basis ?? ''}당 · 포장 1개 분량 아님 · ${c.db.date}`
+                  : '식약처 공개 DB · 이름 정확 일치 없음 · 포장 확인'}
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', width: 190, flexShrink: 0 }}>
@@ -518,7 +518,7 @@ function V91Og({ model }: { model: V91HomeModel }) {
       >
         <div style={{ display: 'flex', fontSize: 16, fontWeight: 700, color: SOFT }}>{model.question.url}</div>
         <div style={{ display: 'flex', fontSize: 16, fontWeight: 800, color: INK }}>
-          질문 1개 · {model.week} 판 한정 · 식약처 DB 기준일 {model.dbDate}
+          이 질문 {model.totalEntities}개 중 {model.cards.length}개 · {model.week} 판 한정 · 식약처 DB 기준일 {model.dbDate}
         </div>
       </div>
     </div>

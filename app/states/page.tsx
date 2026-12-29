@@ -21,7 +21,7 @@ export default function StatesPage() {
     <div className="wrap wrap--narrow v82-doc">
       <header className="page-head">
         <p className="kicker">
-          출처: GenRank.com · <time>{snapshot.meta.measuredWeek}</time> 측정 · v{EVIDENCE.version.slice(1)}
+          출처: GenRank.com · 식약처 공개 DB · v{EVIDENCE.version.slice(1)}
         </p>
         <h1 className="page-title">상태 안내 7종</h1>
         <p className="page-lead">
@@ -79,10 +79,10 @@ export default function StatesPage() {
 
       <figure className="v82-figure">
         <img
-          src="/states/v8_2-states-390.png"
+          src="/states/states-overview-390.png"
           width={1630}
           height={1856}
-          alt="뒷면 스티커 v8.2 상태별 캡처 7종 합본 — 물리폰 미검증 · 390×844 viewport · 합성 라벨"
+          alt="뒷면 스티커 상태 안내 캡처 7종 합본 — 물리폰 미검증 · 390×844 viewport · 합성 라벨"
           loading="lazy"
         />
         <figcaption>7상태 합본 · {STATE_NOTE}</figcaption>
@@ -130,7 +130,7 @@ export default function StatesPage() {
       </section>
 
       <p className="v82-note">
-        재현·복구 검사는 <code>npm run verify:v8.2</code>가 로컬 프로덕션 빌드에서 수행합니다. 캡처 원본:{' '}
+        재현·복구 검사는 <code>npm run verify:v10</code>이 로컬 프로덕션 빌드에서 수행합니다. 캡처 원본:{' '}
         <a href={`${SITE_URL}/states/state-normal.png`}>{SITE_URL}/states/state-normal.png</a> 등 · 문서:{' '}
         <Link href="/verify">출처 및 검증</Link>
       </p>

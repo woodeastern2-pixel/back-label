@@ -143,7 +143,7 @@ test('v8.2 P0-3 상태 안내 7종 — 목록·문구·캡처 파일이 실제�
 });
 
 test('v8.2 P0-5 증빙 메타 — 버전·시연 영상·실행 명령·출처 페이지가 있다', () => {
-  assert.equal(EVIDENCE.version, 'v8.2');
+  assert.match(EVIDENCE.version, /^v10\./, 'v10에서 v8.2 표기를 내리고 v10.0으로 갱신');
   assert.equal(EVIDENCE.demoVideoUrl, 'https://www.youtube.com/watch?v=KwFqqsm3wBo');
   assert.deepEqual([...RUN_COMMANDS], ['npm ci', 'npm test', 'npm run build', 'npm start']);
   assert.ok(existsSync(ROOT + '/app/verify/page.tsx'), 'verify page');

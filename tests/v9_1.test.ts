@@ -232,7 +232,8 @@ test('v9.1 제출문 docs/submission-v9_1.md — DESC1 ≤2,000자 · 첫 300자
 
 test('v9.1 첫 화면 구조 — 질문 한 줄(주인공) · 다정한 한 줄 + ⓘ details · 검색·찍기 · 카드 3개 · noscript · 12-20 제거', () => {
   const home = readFileSync(ROOT + 'components/PosterHome.tsx', 'utf8');
-  assert.match(home, /AI \{model\.totalModels\}곳, 어떤 아이스크림을 말했을까\?/, '질문 한 줄이 주인공');
+  // v10 — 질문 한 줄 제목은 model.title(동적 선정 엔진이 판별 JSON에서 만든다). 홈에서는 'AI 6곳, 어떤 아이스크림을 말했을까?'.
+  assert.match(home, /data-testid="v91-question">\s*\{model\.title\}/, '질문 한 줄이 주인공(model.title)');
   assert.match(home, /AI가 말한 횟수예요\. 건강 순위는 아니에요\./, '다정한 설명 한 줄');
   assert.match(home, /<details className="v91-info"/, 'ⓘ 토글(details) — 내용은 SSR DOM에 보존');
   assert.match(home, /data-testid="v91-info-body"/);
@@ -246,7 +247,7 @@ test('v9.1 첫 화면 구조 — 질문 한 줄(주인공) · 다정한 한 줄 
   assert.doesNotMatch(home, /측정 응답 342/);
 
   const cardSrc = readFileSync(ROOT + 'components/V91Card.tsx', 'utf8');
-  for (const needle of ['6곳 중', 'AI 답변 보기', '등장 순번은 답변 안 순서일 뿐 추천 1순위', '식약처 공개 DB', '맛별 상이 · 포장 확인', '내 목록에 담기', '내 목록 보기']) {
+  for (const needle of ['곳 중 ${card.mentionCount}곳', 'AI 답변 보기', '등장 순번은 답변 안 순서일 뿐 추천 1순위', '식약처 공개 DB', 'card.db.notExactNote', '내 목록에 담기', '내 목록 보기']) {
     assert.ok(cardSrc.includes(needle), 'V91Card: ' + needle);
   }
   const searchSrc = readFileSync(ROOT + 'components/V91Search.tsx', 'utf8');

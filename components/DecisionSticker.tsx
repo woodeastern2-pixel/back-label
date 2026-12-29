@@ -179,7 +179,7 @@ export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed 
         reason: finalReason,
         decision: choice,
         criterion,
-        // v8.2 — 「이번 주, 내 선택 다시 뒤집기」용 선택 필드 (질문·정확한 A/B·기준 주·식약처 DB 기준일)
+        // 「이번 주, 내 선택 다시 뒤집기」용 선택 필드 (질문·정확한 A/B·기준 주·식약처 DB 기준일)
         questionSlug: pair.questionSlug,
         pairSlugs: [a.slug, b.slug],
         baselineWeek: week,
@@ -329,7 +329,7 @@ export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed 
         {comparableLine(pair)}
       </p>
 
-      {/* v8.2 — 수치/비교 카드 바로 옆 가시 절대 URL (모바일 줄바꿈 유지) */}
+      {/* 수치/비교 카드 바로 옆 가시 절대 URL (모바일 줄바꿈 유지) */}
       <p className="v82-genrank-url" data-testid="hero-genrank-url">
         <span className="v82-genrank-k">GenRank 원문</span>{' '}
         <a href={genrankUrl} target="_blank" rel="noopener noreferrer">

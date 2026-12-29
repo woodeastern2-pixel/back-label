@@ -25,7 +25,7 @@ function fmt(n: number | null): string {
 }
 
 export default function BasketPage() {
-  // v8.2 — 기준 주(2026-12-20) 응답에서 제품 엔티티가 붙은 답변 수 (질문별 · 제품별).
+  // 기준 주(2026-12-20) 응답에서 제품 엔티티가 붙은 답변 수 (질문별 · 제품별).
   // 재확인에서 ‘이번 주 제품 언급’과 비교할 기준 값이다.
   const entityCounts = new Map<string, Map<string, number>>();
   for (const q of snapshot.questions) {

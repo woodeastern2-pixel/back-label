@@ -7,7 +7,7 @@ export default function NotFound() {
         <div className="err-code">404 · 찾는 제품 없음</div>
         <h1>찾는 스티커가 스냅샷에 없습니다</h1>
         <p>
-          GenRank.com이 이번 측정({`2026-12-20`})에서 추출한 제품 엔티티나 질문 목록에 그 주소가 없습니다. 없는 제품의 뒷면을 지어내지
+          GenRank.com 스냅샷에서 추출한 제품 엔티티나 질문 목록에 그 주소가 없습니다. 없는 제품의 뒷면을 지어내지
           않고, 있는 것만 보여 줍니다.
         </p>
         <p className="muted">

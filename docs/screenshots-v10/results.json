@@ -1,0 +1,336 @@
+{
+  "ok": true,
+  "base": "http://127.0.0.1:3193",
+  "at": "2026-12-29T06:05:25.916Z",
+  "checks": [
+    "보존 회귀 — 기존 8경로 + /compare + /c 6개 200 · /p 1,413 · sitemap 1,484 · canonical · entity/빠삐코 96위/556 · results 6모델·인용 26건",
+    "SSR 홈 — 24개 중 3개 · 선정 기준 · 전체 24행(3행 선택 표시) · 100ml당 · AI 경고 · 맛 묶음+버튼 · 부모용 3줄 요약 · 날짜 3종 라벨 · 12-20/v8.2 0",
+    "SSR /c/snack(49개 · 2026-12-20 판·7.2 라벨 · 49행 목록) · /verify(v10.0 · 배포 전 · 날짜 3종) · /states v8.2 잔재 0",
+    "390×844 첫 화면 — 질문 32px · 칩 6개(44px) · 「24개 중 3개를 먼저 보여 드려요」+「이름 일치 2 · 최다 언급 묶음 1」+「나머지 21개 모두 보기」 · 모델 라벨 「Claude Haiku 5.5만」등 · 100ml당 표시 · 맛 묶음 배지+버튼 · 넘침 0",
+    "나머지 21개 모두 보기 — details 펼침 시 전체 24행(선택 3행 표시) · \"총 25회 언급\" · 넘침 0 · 캡처 v10-all-open-390.png",
+    "카드 펼침(라라스윗) — AI 경고 바로 위 → 완전 문장 2개(원문 그대로) · 인용 4건/도메인 3개 · 4.29 g/143 kcal/79 mg · 100ml당 · 담기(savedWeek 2026-12-27) · 비교 담기(1/2) 44px",
+    "맛 묶음 카드(상하목장) — 중립 배지「두 맛 묶음 · 확인 필요」·「두 맛을 묶어 말했어요. 포장에서 맛을 확인해 주세요」·뒷면 찍기(/scan?product=…)·맛별 검색 → 검색창에 \"상하목장 얼려먹는 아이스크림\" 채워 결과 표시 · 숫자 0",
+    "카테고리 칩 전환(/c/snack) — 「AI 6곳, 어떤 과자를 말했을까?」 · 49개 중 3개(이름 일치 8개 중 많이 언급된 순 3) · 99칼로리칩 오리지널·죠리퐁 흑당밀크·오징어땅콩 미니 · 나머지 46개 · GenRank 판 2026-12-20 · 방법론 7.2 · 49행 · 대비 최소 5.98:1",
+    "카테고리 재전환(/c/jelly) — 「어떤 젤리를 말했을까?」 · 41개 중 3개 · 하리보 골드베렌 · 41행 · 칩으로 홈 복귀",
+    "/compare 390×844 — 라라스윗 vs 구구콘 같은 기준량 100ml당 막대 3종(당류 4.29 g vs 11.88~12.12 g …) · 내 아이 기준 저장(기준선 5g·무저당·메모 땅콩,우유) → 「낮은 쪽은 라라스윗 저당 멜론바」·「포장 확인」 안내 · 대비 최소 7.04:1 · 넘침 0",
+    "/compare — 빼기 → 1개 담김 안내 → 비교함 비어 있음 안내(빈 상태 문구 확인)",
+    "ⓘ 펼침 — 맨 위 부모용 3줄 요약(24개·3개·기준선·2026-12-23) → 출처·날짜 3종 라벨 → 주의 → 뉴스(18/26 69.2%) → 빠삐코 96위/556 · 대비 최소 5.98:1",
+    "내가 든 제품 찾기 — \"구구콘\" → /p/구구콘 링크(44px) + [비교 담기](44px) → 비교함 1/2(11.88~12.12 · 100ml) · 없는 이름 → \"일치하는 제품이 없어요\"",
+    "날짜 일치 — 홈 가시 본문에 2026-12-27·2026-12-23만, 12-20 0 · 하단 뉴스 한 줄 18/26(69.2%)",
+    "키보드·모션 — Enter로 카드 펼침/접힘 · focus-visible 3px · reduced-motion animation none",
+    "1280×800 — 가로 넘침 0 · 12-20 0 · 칩 6개 · 캡처 v10-home-1280.png",
+    "1440×900 — 가로 넘침 0 · 12-20 0 · 칩 6개 · 캡처 v10-home-1440.png",
+    "320×568 — 가로 넘침 0 · 12-20 0 · 칩 6개 · 캡처 v10-home-320.png",
+    "195×422(=390의 200% 확대 근사) — 기본·카드 펼침 가로 넘침 0",
+    "공유 PNG /api/og?type=v9 — 200 · image/png · 1200×630 · 옛 model 파라미터도 정상",
+    "JS-off — noscript 요약(24개 중 3개 · 제품 3개 · 100ml당 · 맛 묶음 안내 · 나머지 21개 이름 · 판 날짜) · 가로 넘침 0",
+    "대비 실측 — front 42종(최소 5.98:1) · card-open 58종(최소 5.98:1) · category-snack 38종(최소 5.98:1) · compare 24종(최소 7.04:1) · info-open 43종(최소 5.98:1) · AA 미달 0 · 전체 최소 5.98:1"
+  ],
+  "views": [
+    {
+      "w": 390,
+      "h": 844,
+      "mode": "front",
+      "vh": 844,
+      "scrollY": 0,
+      "overflow": 0,
+      "q": {
+        "top": 120,
+        "bottom": 199,
+        "h": 79,
+        "visible": true
+      },
+      "qText": "AI 6곳, 어떤 아이스크림을 말했을까?",
+      "qFont": 32,
+      "lede": {
+        "top": 222,
+        "bottom": 244,
+        "h": 23,
+        "visible": true
+      },
+      "infoToggle": {
+        "top": 211,
+        "bottom": 255,
+        "h": 44,
+        "visible": true
+      },
+      "chips": [
+        {
+          "key": "v10-chip-icecream",
+          "text": "아이스크림",
+          "active": true,
+          "h": 44
+        },
+        {
+          "key": "v10-chip-snack",
+          "text": "과자",
+          "active": false,
+          "h": 44
+        },
+        {
+          "key": "v10-chip-jelly",
+          "text": "젤리",
+          "active": false,
+          "h": 44
+        },
+        {
+          "key": "v10-chip-juice",
+          "text": "과일주스",
+          "active": false,
+          "h": 44
+        },
+        {
+          "key": "v10-chip-rice-snack",
+          "text": "떡뻥·쌀과자",
+          "active": false,
+          "h": 44
+        },
+        {
+          "key": "v10-chip-low-sugar",
+          "text": "저당 아이스크림",
+          "active": false,
+          "h": 44
+        }
+      ],
+      "search": {
+        "top": 410,
+        "bottom": 456,
+        "h": 46,
+        "visible": true
+      },
+      "scan": {
+        "top": 409,
+        "bottom": 457,
+        "h": 48,
+        "visible": true
+      },
+      "cardsTitle": "이 질문에서 AI가 말한 24개 중 3개를 먼저 보여 드려요",
+      "cardsSub": "이름 일치 2 · 최다 언급 묶음 1 · GenRank 판 2026-12-27 · 방법론 7.3",
+      "allToggle": "나머지 21개 모두 보기 →전체 24개",
+      "cards": [
+        {
+          "slug": "v91-card-라라스윗-저당-멜론바",
+          "exact": "1",
+          "grouped": "0",
+          "mentions": "1",
+          "dots": 6,
+          "dotsOn": 1,
+          "dotsLabel": "6곳 중 1곳 언급. 말한 모델: Claude Haiku 5.5. 언급 안 함: Gemini 3.5 Flash-Lite, GPT-6 Luna, Google AI Overviews, Naver AI Tab, Naver AI Briefing.",
+          "modelLabel": "Claude Haiku 5.5만",
+          "count": "6곳 중 1곳",
+          "name": "라라스윗 저당 멜론바",
+          "basisNote": "100ml당 · 포장 1개 분량 아님",
+          "badge": null,
+          "groupedNote": null,
+          "ctas": []
+        },
+        {
+          "slug": "v91-card-구구콘",
+          "exact": "1",
+          "grouped": "0",
+          "mentions": "1",
+          "dots": 6,
+          "dotsOn": 1,
+          "dotsLabel": "6곳 중 1곳 언급. 말한 모델: Naver AI Tab. 언급 안 함: Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, Google AI Overviews, Naver AI Briefing.",
+          "modelLabel": "Naver AI Tab만",
+          "count": "6곳 중 1곳",
+          "name": "구구콘",
+          "basisNote": "100ml당 · 포장 1개 분량 아님",
+          "badge": null,
+          "groupedNote": null,
+          "ctas": []
+        },
+        {
+          "slug": "v91-card-상하목장-얼려먹는-아이스크림-밀크-초코",
+          "exact": "0",
+          "grouped": "1",
+          "mentions": "2",
+          "dots": 6,
+          "dotsOn": 2,
+          "dotsLabel": "6곳 중 2곳 언급. 말한 모델: Google AI Overviews, Naver AI Tab. 언급 안 함: Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, Naver AI Briefing.",
+          "modelLabel": "Google AI Overviews·Naver AI Tab",
+          "count": "6곳 중 2곳",
+          "name": "상하목장 얼려먹는 아이스크림 (밀크 / 초코)",
+          "basisNote": null,
+          "badge": "두 맛 묶음 · 확인 필요",
+          "groupedNote": "두 맛을 묶어 말했어요. 포장에서 맛을 확인해 주세요",
+          "ctas": [
+            "뒷면 찍기",
+            "맛별 검색"
+          ]
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "mode": "category-snack",
+      "url": "/c/snack",
+      "overflow": 0,
+      "q": "AI 6곳, 어떤 과자를 말했을까?",
+      "title": "이 질문에서 AI가 말한 49개 중 3개를 먼저 보여 드려요",
+      "sub": "이름 일치 8개 중 많이 언급된 순 3 · GenRank 판 2026-12-20 · 방법론 7.2",
+      "all": "나머지 46개 모두 보기 →전체 49개",
+      "names": [
+        "99칼로리칩 오리지널",
+        "죠리퐁 흑당밀크",
+        "오징어땅콩 미니"
+      ],
+      "counts": [
+        "6곳 중 1곳",
+        "6곳 중 1곳",
+        "6곳 중 1곳"
+      ],
+      "rows": 49,
+      "active": [
+        "과자"
+      ],
+      "week": "2026-12-20",
+      "meth": "7.2"
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "mode": "compare",
+      "overflow": 0,
+      "items": [
+        "라라스윗 저당 멜론바",
+        "구구콘"
+      ],
+      "rows": [
+        "v10-compare-row-sugar",
+        "v10-compare-row-kcal",
+        "v10-compare-row-sodium"
+      ],
+      "basis": "같은 기준량: 100ml당 · 포장 1개 분량 아님 · 식약처 공개 DB 이름 정확 일치 · 기준일 2026-12-23",
+      "basisWarn": false,
+      "missingWarn": false,
+      "bars": [
+        100,
+        224,
+        200,
+        230,
+        283,
+        117
+      ],
+      "vals": [
+        "4.29 g",
+        "11.88~12.12 g",
+        "143 kcal",
+        "188~191 kcal",
+        "79 mg",
+        "31~36 mg"
+      ]
+    },
+    {
+      "w": 1280,
+      "h": 800,
+      "mode": "front",
+      "overflow": 0,
+      "has1220": false,
+      "chips": 6
+    },
+    {
+      "w": 1440,
+      "h": 900,
+      "mode": "front",
+      "overflow": 0,
+      "has1220": false,
+      "chips": 6
+    },
+    {
+      "w": 320,
+      "h": 568,
+      "mode": "front",
+      "overflow": 0,
+      "has1220": false,
+      "chips": 6
+    },
+    {
+      "w": 195,
+      "h": 422,
+      "mode": "zoom-proxy",
+      "overflow": 0
+    }
+  ],
+  "contrast": [
+    {
+      "mode": "front",
+      "checked": 42,
+      "fails": [],
+      "min": 5.98
+    },
+    {
+      "mode": "card-open",
+      "checked": 58,
+      "fails": [],
+      "min": 5.98
+    },
+    {
+      "mode": "category-snack",
+      "checked": 38,
+      "fails": [],
+      "min": 5.98
+    },
+    {
+      "mode": "compare",
+      "checked": 24,
+      "fails": [],
+      "min": 7.04
+    },
+    {
+      "mode": "info-open",
+      "checked": 43,
+      "fails": [],
+      "min": 5.98
+    }
+  ],
+  "captures": [
+    "v10-home-390.png",
+    "v10-home-390-full.png",
+    "v10-all-open-390.png",
+    "v10-card-open-390.png",
+    "v10-category-switch-390.png",
+    "v10-compare-390.png",
+    "v10-compare-390-full.png",
+    "v10-compare-top-390.png",
+    "v10-info-open-390.png",
+    "v10-home-1280.png",
+    "v10-home-1440.png",
+    "v10-home-320.png",
+    "v10-home-320-open.png",
+    "v10-og.png",
+    "v10-noscript-390.png"
+  ],
+  "contrastSummary": {
+    "checks": [
+      {
+        "mode": "front",
+        "checked": 42,
+        "min": 5.98
+      },
+      {
+        "mode": "card-open",
+        "checked": 58,
+        "min": 5.98
+      },
+      {
+        "mode": "category-snack",
+        "checked": 38,
+        "min": 5.98
+      },
+      {
+        "mode": "compare",
+        "checked": 24,
+        "min": 7.04
+      },
+      {
+        "mode": "info-open",
+        "checked": 43,
+        "min": 5.98
+      }
+    ],
+    "fails": 0,
+    "min": 5.98
+  }
+}
