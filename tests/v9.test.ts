@@ -666,28 +666,36 @@ test('v9 제출문 초안 ≤2,000자 · API 경로·첫 화면 숫자·출처 �
   }
 });
 
-test('v9 디자인 토큰·접근성 — 종이·먹·인주, tabular-nums, 거대 숫자 72~88px, reduced-motion, 그라데이션/로딩 위장 없음', () => {
+test('v9.1 디자인 토큰·접근성 — 종이·먹·인주, tabular-nums, 질문 한 줄, 터치 44px, reduced-motion, 그라데이션/로딩 위장·옛 포스터 제거', () => {
   const css = readFileSync(ROOT + 'app/v9.css', 'utf8');
   assert.match(css, /--v9-paper:\s*#f5f1e8/i);
   assert.match(css, /--v9-ink:\s*#171713/i);
   assert.match(css, /--v9-stamp:\s*#a52c20/i);
   assert.match(css, /tabular-nums/);
-  assert.match(css, /\.v9-rank-num\s*\{[^}]*font-size:\s*clamp\(76px,\s*21vw,\s*88px\)/s);
-  assert.match(css, /\.v9-rank-num\s*\{[^}]*font-size:\s*72px/s);
-  assert.match(css, /\.v9-product\s*\{[^}]*font-size:\s*26px/s);
+  assert.match(css, /\.v91-q\s*\{[^}]*font-size:\s*clamp\(28px,\s*8\.2vw,\s*42px\)/s);
+  assert.match(css, /\.v91-num b\s*\{[^}]*font-size:\s*25px/s);
+  assert.match(css, /min-height:\s*44px/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /focus-visible/);
   assert.doesNotMatch(css, /gradient\(/i, '그라데이션 금지');
   assert.doesNotMatch(css, /불러오는 중/);
-  const files = ['components/PosterHome.tsx', 'components/RankSticker.tsx', 'components/AnswerStrip.tsx', 'components/EvidenceFold.tsx', 'app/page.tsx'];
+  const files = ['components/PosterHome.tsx', 'components/V91Card.tsx', 'components/V91Search.tsx', 'app/page.tsx', 'lib/v91-model.ts'];
   for (const f of files) {
     const s = readFileSync(ROOT + f, 'utf8');
     assert.doesNotMatch(s, /불러오는 중/, f + ' 로딩 위장 금지');
     assert.doesNotMatch(s, /3주 연속/, f);
   }
+  for (const dead of ['components/RankSticker.tsx', 'components/AnswerStrip.tsx', 'components/EvidenceFold.tsx']) {
+    assert.equal(existsSync(ROOT + dead), false, '옛 v9 포스터 컴포넌트 제거: ' + dead);
+  }
   const page = readFileSync(ROOT + 'app/page.tsx', 'utf8');
-  assert.match(page, /buildV9HomeLens/, 'app/page.tsx SSR이 GenRank API 판에서 첫 화면을 만든다');
+  assert.match(page, /buildV91HomeModel/, 'app/page.tsx SSR이 GenRank API 판에서 첫 화면을 만든다');
   assert.match(page, /force-static/);
+  assert.doesNotMatch(page, /buildV9HomeLens/, '첫 화면은 v9.1 모델을 쓴다');
   const home = readFileSync(ROOT + 'components/PosterHome.tsx', 'utf8');
-  assert.match(home, /data-testid="v9-noscript"/, 'JS-off 기본 정보');
+  assert.match(home, /data-testid="v91-noscript"/, 'JS-off 기본 정보');
+  assert.doesNotMatch(home, /96위/, '첫 화면에 거대 순위 포스터 없음');
+  assert.doesNotMatch(home, /뒷면 떼기/);
+  assert.doesNotMatch(home, /단순 개선으로 해석하지/);
+  assert.doesNotMatch(home, /특정 제품의 근거로 귀속하지/);
 });

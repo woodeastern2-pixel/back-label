@@ -64,7 +64,6 @@ const JSON_LD = {
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
       about: { '@type': 'Organization', name: 'GenRank.com', url: 'https://www.genrank.com/ko-kr' },
-      datePublished: snapshot.meta.measuredWeek,
     },
     {
       '@type': 'Dataset',

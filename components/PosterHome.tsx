@@ -1,170 +1,191 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { defaultModelId, nextModelId, type V9Lens } from '@/lib/v9-answer-lens';
-import { RankSticker } from './RankSticker';
-import { AnswerStrip } from './AnswerStrip';
-import { EvidenceFold } from './EvidenceFold';
-
-export interface V9CatalogInfo {
-  products: number;
-  dbMatched: number;
-  questions: number;
-  answers: number;
-  week: string;
-}
+import { V91Search } from './V91Search';
+import { V91Card } from './V91Card';
+import type { V91HomeModel } from '@/lib/v91-types';
 
 export interface PosterHomeProps {
-  lens: V9Lens;
-  catalog: V9CatalogInfo;
+  model: V91HomeModel | null;
+  /** 「내가 든 제품 찾기」 이름 검색용 압축 목록 [slug, name] — 1,413개 */
+  searchIndex: [string, string][];
+}
+
+function capturedLabel(iso: string): string {
+  const m = String(iso ?? '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+  return m ? `${m[1]} ${m[2]} KST` : '';
 }
 
 /**
- * v9 「AI 추천에도 뒷면이 있다」 홈.
- * 0~1초: 거대 숫자(96위 / 556) 앞면 → [뒷면 떼기] 1번 → ① 모델별 언급 ② 짧은 원문·인용 ③ 식약처 값·포장 확인
- * → [다른 AI 답변 보기] 한 탭으로 모델 전환. 값은 전부 서버에서 GenRank API v2 판과 식약처 DB로 만든 lens에서 온다.
+ * v9.1 「AI 6곳, 어떤 아이스크림을 말했을까?」 첫 화면.
+ * 질문 한 줄(주인공) → 다정한 설명 한 줄 + ⓘ(출처·한계·뉴스) → 「내가 든 제품 찾기」 검색·뒷면 찍기
+ * → 실측 후보 제품 카드 3개(6곳 중 N곳 · 점 6개 · 식약처 당류·열량) → 카드를 누르면 AI 원문·인용·영양·내 목록 담기.
+ * 값은 전부 서버에서 GenRank API v2 2026-12-27 판과 식약처 공개 DB로 만든 model에서 온다(지어낸 값 0).
  */
-export function PosterHome({ lens, catalog }: PosterHomeProps) {
-  const [peeled, setPeeled] = useState(false);
-  const [modelId, setModelId] = useState<string>(() => defaultModelId(lens));
-  const backRef = useRef<HTMLDivElement>(null);
+export function PosterHome({ model, searchIndex }: PosterHomeProps) {
+  if (!model) {
+    return (
+      <div className="v91-home" data-testid="v9-home">
+        <div className="v91-sheet">
+          <h1 className="v91-q">AI 6곳, 어떤 아이스크림을 말했을까?</h1>
+          <p className="v91-lede">지금 표시할 2026-12-27 판 응답을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</p>
+        </div>
+      </div>
+    );
+  }
 
-  // lens가 바뀌면(판 교체 등) 선택 모델을 기본값으로 되돌린다.
-  useEffect(() => {
-    setModelId(defaultModelId(lens));
-  }, [lens]);
-
-  const peel = useCallback(() => {
-    setPeeled(true);
-    requestAnimationFrame(() => {
-      try {
-        backRef.current?.scrollIntoView({ block: 'nearest' });
-      } catch {
-        /* noop */
-      }
-      const heading = backRef.current?.querySelector<HTMLElement>('h2');
-      heading?.focus?.({ preventScroll: true });
-    });
-  }, []);
-
-  const fold = useCallback(() => {
-    setPeeled(false);
-    requestAnimationFrame(() => {
-      const btn = document.querySelector<HTMLButtonElement>('[data-testid="v9-peel"]');
-      btn?.focus({ preventScroll: true });
-    });
-  }, []);
-
-  const switchModel = useCallback(() => {
-    setModelId((cur) => nextModelId(lens, cur));
-  }, [lens]);
-
-  const shareHref = useMemo(
-    () => `/api/og?type=v9&model=${encodeURIComponent(modelId || '')}`,
-    [modelId],
-  );
+  const { question, cards, news, catalog, rankExample } = model;
+  const captured = capturedLabel(model.capturedAt);
+  const exactDb = cards.find((c) => c.db.exact)?.db ?? null;
 
   return (
-    <div className="v9-home" data-testid="v9-home" data-week={lens.week} data-methodology={lens.methodology}>
-      <div className="v9-sheet">
-        <header className="v9-top">
-          <p className="v9-kicker">
-            <span className="v9-kicker-mark">AI 추천에도 뒷면이 있다</span>
-            <span className="v9-kicker-src">출처: GenRank.com</span>
-          </p>
-          <p className="v9-q" data-testid="v9-question">
-            <span className="v9-q-mark">Q.</span> “{lens.question.text}”
-          </p>
-          <p className="v9-src" data-testid="v9-source-line">
-            {lens.sourceLine} · 식약처 공개 DB 기준일 {lens.product.dbDate}
-          </p>
+    <div
+      className="v91-home"
+      data-testid="v9-home"
+      data-variant="v9.1"
+      data-week={model.week}
+      data-methodology={model.methodology}
+    >
+      <div className="v91-sheet">
+        <header className="v91-hero">
+          <p className="v91-kicker">아이 간식 · AI 추천 관찰</p>
+          <h1 className="v91-q" data-testid="v91-question">
+            AI {model.totalModels}곳, 어떤 아이스크림을 말했을까?
+          </h1>
+          <div className="v91-lede-row">
+            <p className="v91-lede" data-testid="v91-lede">
+              AI가 말한 횟수예요. 건강 순위는 아니에요.
+            </p>
+            <details className="v91-info" data-testid="v91-info">
+              <summary data-testid="v91-info-toggle" aria-label="출처와 주의사항 보기">
+                <span className="v91-info-mark" aria-hidden="true">
+                  ⓘ
+                </span>{' '}
+                자세히
+              </summary>
+              <div className="v91-info-body" data-testid="v91-info-body">
+                <div className="v91-info-grid">
+                  <section>
+                    <h2>출처와 기준</h2>
+                    <p>
+                      GenRank.com API v2 · 질문 “{question.text}”
+                    </p>
+                    <p className="v91-info-url">
+                      <a href={question.url} target="_blank" rel="noopener noreferrer" data-testid="v91-question-url">
+                        {question.url} ↗
+                      </a>
+                    </p>
+                    <p>
+                      {model.week} 판 · 방법론 {model.methodology} · 응답 {model.okModels}개{captured ? ` · ${captured} 실측` : ''} ·
+                      출처: GenRank.com
+                    </p>
+                    <p>
+                      식약처 공개 DB(전국통합식품영양성분정보) · 기준일 {model.dbDate}
+                      {exactDb?.basis ? ` · ${exactDb.basis} 기준` : ''} · 이름이 정확히 일치할 때만 숫자로 보여 줘요.
+                    </p>
+                    {rankExample ? (
+                      <p>
+                        GenRank 노출 순위(예: {rankExample.productName} {rankExample.rank}위/{rankExample.total} ·{' '}
+                        {rankExample.categoryName})는 영양·품질 순위가 아니고, 판마다 분모와 방법론이 달라요.
+                      </p>
+                    ) : null}
+                  </section>
+
+                  <section>
+                    <h2>알아 두세요</h2>
+                    <ul>
+                      <li>
+                        숫자는 AI {model.totalModels}곳이 이 질문의 답변에서 제품 이름을 말한 횟수예요. 영양·품질·건강 순위가
+                        아니에요.
+                      </li>
+                      <li>안 나온 제품이 위험하거나 품질이 나쁘다는 뜻은 아니에요.</li>
+                      <li>등장 순번은 답변 안 순서일 뿐, 추천 1순위(선호)가 아니에요.</li>
+                      <li>인용은 질문 전체 답변에 붙은 인용이에요. 특정 제품 하나의 근거로만 보지 않아요.</li>
+                      <li>
+                        이름이 정확히 맞지 않으면(맛 묶음 등) 숫자 대신 “맛별 상이 · 포장 확인”으로 적어요.
+                      </li>
+                    </ul>
+                  </section>
+
+                  <section>
+                    <h2>뉴스 인사이트</h2>
+                    <p className="v91-info-news-head">{news.headline}</p>
+                    <p>{news.detail}</p>
+                    <p className="v91-info-scope">{news.scopeNote}</p>
+                  </section>
+                </div>
+                <p className="v91-info-foot">
+                  더 보기 — <Link href="/verify">출처 및 검증</Link> · <Link href="/states">상태 안내 7종</Link> ·{' '}
+                  <Link href="/p">전체 제품 {catalog.products.toLocaleString('ko-KR')}개</Link> ·{' '}
+                  <Link href="/facts">찾아낸 사실</Link> · 식약처 DB 이름 일치 {catalog.dbMatched}개 · 질문{' '}
+                  {catalog.questions}개 · 답변 {catalog.answers}개
+                </p>
+              </div>
+            </details>
+          </div>
         </header>
 
-        <section className="v9-stage" aria-label="제품 뒷면 스티커">
-          <RankSticker lens={lens} peeled={peeled} onPeel={peel} onFold={fold} shareHref={shareHref} />
-
-          {!peeled ? (
-            <p className="v9-peek-hint" data-testid="v9-peek-hint">
-              스티커의 <b>뒷면 떼기</b>를 누르면 AI {lens.models.length}곳의 답변·인용과 식약처 공개 DB 값을 한 번에 봅니다.
-            </p>
-          ) : null}
-
-          <div
-            className={`v9-back${peeled ? ' is-open' : ''}`}
-            id="v9-back"
-            data-testid="v9-back"
-            ref={backRef}
-            hidden={!peeled}
-            tabIndex={-1}
-          >
-            <AnswerStrip lens={lens} modelId={modelId} onSelect={setModelId} onSwitch={switchModel} />
-            <EvidenceFold lens={lens} />
-          </div>
+        <section className="v91-find" aria-label="내가 든 제품 찾기">
+          <V91Search index={searchIndex} />
         </section>
 
-        <section className="v9-news" data-testid="v9-news" aria-labelledby="v9-news-title">
-          <p className="v9-news-kicker">뉴스 인사이트 · 질문 1개 · {lens.week} 판 한정</p>
-          <h2 className="v9-news-headline" id="v9-news-title" data-testid="v9-news-headline">
-            {lens.news.headline}
-          </h2>
-          <p className="v9-news-detail" data-testid="v9-news-detail">
-            {lens.news.detail}
-          </p>
-          <div className="v9-news-bar" aria-hidden="true">
-            <span className="v9-news-bar-shop" style={{ width: `${lens.news.total ? (lens.news.shopping / lens.news.total) * 100 : 0}%` }} />
-            <span className="v9-news-bar-portal" style={{ width: `${lens.news.total ? (lens.news.portal / lens.news.total) * 100 : 0}%` }} />
-            <span className="v9-news-bar-rest" style={{ width: `${lens.news.total ? (1 - lens.news.shoppingPortal / lens.news.total) * 100 : 100}%` }} />
+        <section className="v91-cards" aria-labelledby="v91-cards-title">
+          <div className="v91-cards-head">
+            <h2 id="v91-cards-title" data-testid="v91-cards-title">
+              이 질문에서 AI가 말한 아이스크림
+            </h2>
+            <p>{cards.length}개 · 2026-12-27 판</p>
           </div>
-          <p className="v9-news-legend">
-            <span>■ 쇼핑 {lens.news.shopping}</span> <span>▨ 포털 {lens.news.portal}</span> <span>□ 그 밖 {lens.news.total - lens.news.shoppingPortal}</span>{' '}
-            <span>· 공공 {lens.news.public}건({lens.news.publicPct}%)</span>
-          </p>
-          <p className="v9-news-scope" data-testid="v9-news-scope">
-            {lens.news.scopeNote}
-          </p>
-          <p className="v9-news-src">
-            <a href={lens.question.url} target="_blank" rel="noopener noreferrer" data-testid="v9-question-url">
-              GenRank 원문 질문 · {lens.question.url} ↗
-            </a>
-          </p>
+          <ul className="v91-card-list">
+            {cards.map((c) => (
+              <li key={c.slug}>
+                <V91Card card={c} week={model.week} />
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <nav className="v9-links" aria-label="더 보기">
-          <Link href="/scan" className="v9-links-main">
-            내 간식 뒷면 찍기
-          </Link>
-          <Link href="/p">전체 제품 {catalog.products.toLocaleString()}개</Link>
+        <p className="v91-news-line" data-testid="v91-news-line">
+          <b>뉴스 인사이트</b> — 이 질문 인용 {news.total}건 중 쇼핑·포털 {news.shoppingPortal}건({news.shoppingPortalPct}%) ·
+          질문 1개 · {model.week} 판 한정
+        </p>
+
+        <nav className="v91-links" aria-label="더 보기">
+          <Link href="/p">전체 제품 {catalog.products.toLocaleString('ko-KR')}개</Link>
           <Link href="/facts">찾아낸 사실</Link>
-          <Link href="/basket">내 장바구니</Link>
+          <Link href="/basket">내 목록</Link>
           <Link href="/verify">출처 및 검증</Link>
-          <span className="v9-links-meta">
-            식약처 DB 이름 일치 {catalog.dbMatched}개 · 질문 {catalog.questions}개 · 답변 {catalog.answers}개
-          </span>
+          <a href="/api/og?type=v9" data-testid="v91-share-png" download="back-label-v9_1.png">
+            공유 이미지
+          </a>
         </nav>
 
         <noscript>
-          <div className="v9-noscript" data-testid="v9-noscript">
-            <h2>뒷면 요약 (JavaScript 없이)</h2>
+          <div className="v91-noscript" data-testid="v91-noscript">
+            <h2>AI {model.totalModels}곳이 말한 아이스크림 (JavaScript 없이)</h2>
             <p>
-              {`${lens.product.name} · GenRank 아이스크림 노출 순위 ${lens.rank?.rank ?? '—'}위 / ${lens.rank?.total ?? '—'} · ${lens.week} 측정 · 방법론 ${lens.methodology} · 영양/품질 순위 아님`}
+              {`AI ${model.totalModels}곳, 어떤 아이스크림을 말했을까? — AI가 말한 횟수예요. 건강 순위는 아니에요.`}
             </p>
             <p>
-              {`추이 ${lens.rank?.trendArrow ?? '—'} (${lens.rank?.trendNote ?? ''})`}
+              {`질문: ${question.text} · ${question.url} · ${model.week} 판 · 방법론 ${model.methodology} · 출처: GenRank.com`}
+            </p>
+            <ul>
+              {cards.map((c) => (
+                <li key={c.slug}>
+                  {`${c.name} — ${c.totalModels}곳 중 ${c.mentionCount}곳`}
+                  {c.mentions.length ? ` (${c.mentions.map((m) => m.modelName).join(' · ')})` : ''}
+                  {c.db.exact
+                    ? ` · 식약처 공개 DB ${c.db.basis ?? ''} 기준 · 당류 ${c.db.sugar} g · 열량 ${c.db.kcal} kcal · 나트륨 ${c.db.sodium} mg (기준일 ${c.db.date})`
+                    : ` · 식약처 공개 DB 정확 일치 없음 · 당류·열량 ${c.db.notExactNote ?? '포장 확인'}`}
+                </li>
+              ))}
+            </ul>
+            <p>
+              {`뉴스 인사이트: ${news.headline} — ${news.detail} ${news.scopeNote}`}
             </p>
             <p>
-              {`이 질문 응답 ${lens.models.length}곳 중 ${lens.product.name}를 말한 답변 ${lens.mentionSummary.mentioned}/${lens.models.length} — 미언급이 위험이나 품질 나쁨을 뜻하지 않습니다.`}
+              {`식약처 공개 DB 기준일 ${model.dbDate} · ${model.week} 판 한정 · 뒷면 스티커`}
             </p>
-            <p>
-              {`식약처 공개 DB(${lens.product.dbDate}, ${lens.product.dbBasis || '기준량 미상'} 기준): `}
-              {lens.dbFields
-                .filter((f) => f.key !== 'sweetener' && f.key !== 'origin' && f.value)
-                .map((f) => `${f.label} ${f.value}${f.unit ? ` ${f.unit}` : ''}`)
-                .join(' · ')}{' '}
-              — AI 답변에서 확인되지 않은 값은 포장 확인. 감미료는 라벨 원재료명 확인.
-            </p>
-            <p>{lens.news.headline}</p>
-            <p>{lens.news.detail}</p>
           </div>
         </noscript>
       </div>

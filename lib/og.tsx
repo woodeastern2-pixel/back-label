@@ -3,8 +3,8 @@ import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import { snapshot, productMap, questionMap } from './snapshot';
 import { nutritionKcalText, nutritionOriginText, nutritionSugarText } from './publicDb';
-import { buildV9HomeLens } from './v9-home';
-import type { V9Lens } from './v9-answer-lens';
+import { buildV91HomeModel } from './v91-home';
+import type { V91HomeModel } from './v91-types';
 import type { Product, Question } from './types';
 
 /** 동적 og:image (1200×630) v2 모던 클린 — KS X 1001 + 스냅샷 글자를 담은 Noto Sans KR 서브셋(assets/fonts/NotoSansKR-og.ttf). */
@@ -398,27 +398,33 @@ function HomeOg() {
   );
 }
 
-function V9Og({ lens, modelId }: { lens: V9Lens; modelId: string | null }) {
+function V91Dots({ dots }: { dots: V91HomeModel['cards'][number]['dots'] }) {
+  return (
+    <div style={{ display: 'flex', gap: 6, marginTop: 5 }}>
+      {dots.map((d, i) => (
+        <div
+          key={i}
+          style={{
+            display: 'flex',
+            width: 13,
+            height: 13,
+            borderRadius: 7,
+            backgroundColor: d.mentioned ? INK : '#D8D1C2',
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** v9.1 공유 PNG — 질문 한 줄 + 제품 3개(이름 · 점 6개 · 핵심 숫자) + 출처 한 줄. 작은 글씨 빽빽한 카드 금지. */
+function V91Og({ model }: { model: V91HomeModel }) {
   const PAPER = '#F5F1E8';
-  const PAPER_HI = '#FBF8F1';
+  const CARD = '#FBF8F1';
   const INK = '#171713';
   const SOFT = '#4A463D';
   const STAMP = '#A52C20';
-  const model = lens.models.find((m) => m.modelId === modelId) ?? lens.models[0];
-  const mentionLine = !model
-    ? ''
-    : model.status !== 'ok'
-      ? '응답 실패'
-      : model.mentioned
-        ? `이 답변에서 언급 · ${model.mentionRank ?? '?'}번째 등장`
-        : '이 답변에서 언급 없음';
-  const dbSugar = lens.dbFields.find((f) => f.key === 'sugar');
-  const dbKcal = lens.dbFields.find((f) => f.key === 'kcal');
-  const dbSodium = lens.dbFields.find((f) => f.key === 'sodium');
-  const dbLine = [dbKcal, dbSugar, dbSodium]
-    .filter((f) => f && f.value)
-    .map((f) => `${f!.label} ${f!.value}${f!.unit ? ` ${f!.unit}` : ''}`)
-    .join(' · ');
+  const RULE = '#CFC7B6';
   return (
     <div
       style={{
@@ -428,95 +434,92 @@ function V9Og({ lens, modelId }: { lens: V9Lens; modelId: string | null }) {
         flexDirection: 'column',
         backgroundColor: PAPER,
         color: INK,
-        padding: '28px 44px 22px',
+        padding: '30px 52px 24px',
         fontFamily: FAMILY,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ display: 'flex', width: 42, height: 42, backgroundColor: INK, borderRadius: 8 }} />
-          <div style={{ display: 'flex', fontSize: 30, fontWeight: 900, letterSpacing: -1 }}>뒷면 스티커</div>
-          <div style={{ display: 'flex', fontSize: 20, fontWeight: 700, color: STAMP, marginLeft: 6 }}>AI 추천에도 뒷면이 있다</div>
+          <div style={{ display: 'flex', width: 34, height: 34, backgroundColor: INK, borderRadius: 8 }} />
+          <div style={{ display: 'flex', fontSize: 26, fontWeight: 900, letterSpacing: -0.8 }}>뒷면 스티커</div>
         </div>
-        <div style={{ display: 'flex', fontSize: 18, fontWeight: 700, color: SOFT }}>
-          출처: GenRank.com · {lens.week} 판 · 방법론 {lens.methodology}
-        </div>
-      </div>
-      <div style={{ display: 'flex', height: 2, backgroundColor: INK, marginTop: 10 }} />
-
-      <div style={{ display: 'flex', flex: 1, gap: 26, paddingTop: 14, minHeight: 0 }}>
-        {/* 앞면 — 거대 숫자 */}
-        <div style={{ display: 'flex', flexDirection: 'column', width: 520, flexShrink: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', fontSize: 17, fontWeight: 800, color: SOFT }}>앞면 · {lens.rank?.categoryName ?? '아이스크림'} 노출 순위</div>
-            <div style={{ display: 'flex', fontSize: 17, fontWeight: 800, color: SOFT }}>2026-12-27 · 7.3</div>
-          </div>
-          <div style={{ display: 'flex', fontSize: 46, fontWeight: 900, letterSpacing: -1.4, marginTop: 4 }}>{lens.product.name}</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 2 }}>
-            <div style={{ display: 'flex', fontSize: 168, fontWeight: 900, lineHeight: 1, letterSpacing: -7 }}>{lens.rank?.rank ?? '—'}위</div>
-            <div style={{ display: 'flex', fontSize: 40, fontWeight: 700, color: SOFT }}>/ {lens.rank?.total ?? '—'}</div>
-          </div>
-          <div style={{ display: 'flex', fontSize: 23, fontWeight: 800, color: STAMP, marginTop: 6 }}>
-            GenRank 아이스크림 노출 순위 · 영양/품질 순위 아님
-          </div>
-          <div style={{ display: 'flex', fontSize: 20, fontWeight: 700, color: SOFT, marginTop: 6 }}>
-            {lens.week} 측정 · 방법론 {lens.methodology}
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 10, borderTop: `1px solid ${SOFT}`, paddingTop: 8 }}>
-            <div style={{ display: 'flex', fontSize: 28, fontWeight: 900, letterSpacing: -0.6 }}>3회 측정 추이 {lens.rank?.trendArrow ?? '—'}</div>
-            <div style={{ display: 'flex', fontSize: 16, fontWeight: 600, color: SOFT, marginTop: 2, lineHeight: 1.35 }}>
-              분모 555→528→556 · 방법론 7.1→7.2→7.3 — 단순 개선으로 해석하지 않습니다
-            </div>
-          </div>
-        </div>
-
-        {/* 뒷면 — 모델·질문·인용·식약처 DB */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            flex: 1,
-            minWidth: 0,
-            backgroundColor: PAPER_HI,
-            border: `2px solid ${INK}`,
-            borderRadius: 4,
-            padding: '12px 18px 12px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: `2px solid ${INK}`, paddingBottom: 4 }}>
-            <div style={{ display: 'flex', fontSize: 20, fontWeight: 900 }}>뒷면 · 같은 질문 AI {lens.models.length}곳</div>
-            <div style={{ display: 'flex', fontSize: 15, fontWeight: 700, color: SOFT }}>노출 순위 ≠ 품질 순위</div>
-          </div>
-          <div style={{ display: 'flex', fontSize: 19, fontWeight: 800, marginTop: 7, lineHeight: 1.3 }}>Q. {cut(lens.question.text, 30)}</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
-            <div style={{ display: 'flex', fontSize: 21, fontWeight: 900 }}>{cut(model?.name ?? '', 24)}</div>
-            <div style={{ display: 'flex', fontSize: 16, fontWeight: 700, color: STAMP }}>{mentionLine}</div>
-          </div>
-          <div style={{ display: 'flex', fontSize: 17, fontWeight: 600, lineHeight: 1.4, marginTop: 4, borderLeft: `4px solid ${STAMP}`, paddingLeft: 8 }}>
-            “{cut(model?.excerpt ?? '', 92)}”
-          </div>
-          <div style={{ display: 'flex', fontSize: 13, fontWeight: 600, color: SOFT, marginTop: 3 }}>
-            질문 전체 답변 인용 · 특정 제품의 근거로 귀속하지 않음
-          </div>
-          <div style={{ display: 'flex', fontSize: 15, fontWeight: 700, marginTop: 8 }}>
-            후보(등장 순번): {(model?.candidates ?? []).slice(0, 3).map((c) => `${c.rank ?? '?'}. ${c.name}`).join(' · ') || '없음'}
-          </div>
-          <div style={{ display: 'flex', fontSize: 14, fontWeight: 700, color: SOFT, marginTop: 3 }}>
-            이 답변의 인용 {model?.citationCount ?? 0}건 · 등장 순번은 선호 순위가 아님
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 'auto', borderTop: `1px solid ${SOFT}`, paddingTop: 6 }}>
-            <div style={{ display: 'flex', fontSize: 15, fontWeight: 800 }}>식약처 공개 DB 기준일 {lens.product.dbDate} · {lens.product.dbBasis} 기준</div>
-            <div style={{ display: 'flex', fontSize: 19, fontWeight: 900, marginTop: 2 }}>{dbLine || 'DB 값 없음'}</div>
-            <div style={{ display: 'flex', fontSize: 14, fontWeight: 700, color: STAMP, marginTop: 2 }}>
-              AI 답변에서 확인되지 않은 값 → 포장 확인 · 미언급 ≠ 위험
-            </div>
-          </div>
+        <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, color: SOFT }}>
+          출처: GenRank.com · {model.week} 판 · 방법론 {model.methodology}
         </div>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderTop: `2px solid ${INK}`, marginTop: 10, paddingTop: 6 }}>
-        <div style={{ display: 'flex', fontSize: 15, fontWeight: 700, color: SOFT }}>{lens.question.url}</div>
-        <div style={{ display: 'flex', fontSize: 15, fontWeight: 800 }}>출처: GenRank.com · 뒷면 스티커</div>
+      <div style={{ display: 'flex', fontSize: 54, fontWeight: 900, letterSpacing: -1.8, lineHeight: 1.16, marginTop: 16 }}>
+        {`AI ${model.totalModels}곳, 어떤 아이스크림을 말했을까?`}
+      </div>
+      <div style={{ display: 'flex', fontSize: 23, fontWeight: 700, color: SOFT, marginTop: 6 }}>
+        AI가 말한 횟수예요. 건강 순위는 아니에요.
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 13, marginTop: 22 }}>
+        {model.cards.map((c) => (
+          <div
+            key={c.slug}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              backgroundColor: CARD,
+              borderRadius: 16,
+              padding: '14px 22px',
+              gap: 18,
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', width: 420, flexShrink: 0 }}>
+              <div style={{ display: 'flex', fontSize: 28, fontWeight: 900, letterSpacing: -0.6, lineHeight: 1.2 }}>
+                {cut(c.name, 30)}
+              </div>
+              <div style={{ display: 'flex', fontSize: 16, fontWeight: 700, color: SOFT, marginTop: 2 }}>
+                {c.db.exact
+                  ? `식약처 공개 DB · ${c.db.basis ?? ''} 기준 · ${c.db.date}`
+                  : '식약처 공개 DB · 이름 정확 일치 없음'}
+              </div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', width: 190, flexShrink: 0 }}>
+              <div style={{ display: 'flex', fontSize: 24, fontWeight: 900, color: STAMP }}>
+                {`${c.totalModels}곳 중 ${c.mentionCount}곳`}
+              </div>
+              <V91Dots dots={c.dots} />
+            </div>
+            <div style={{ display: 'flex', flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 12 }}>
+              {c.db.exact ? (
+                <>
+                  <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, color: SOFT }}>당류</div>
+                  <div style={{ display: 'flex', fontSize: 34, fontWeight: 900, letterSpacing: -0.8, color: INK }}>
+                    {`${c.db.sugar} g`}
+                  </div>
+                  <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, color: SOFT, marginLeft: 6 }}>열량</div>
+                  <div style={{ display: 'flex', fontSize: 34, fontWeight: 900, letterSpacing: -0.8, color: INK }}>
+                    {`${c.db.kcal} kcal`}
+                  </div>
+                </>
+              ) : (
+                <div style={{ display: 'flex', fontSize: 25, fontWeight: 900, color: STAMP }}>
+                  {c.db.notExactNote ?? '맛별 상이 · 포장 확인'}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          borderTop: `1px solid ${RULE}`,
+          marginTop: 'auto',
+          paddingTop: 9,
+        }}
+      >
+        <div style={{ display: 'flex', fontSize: 16, fontWeight: 700, color: SOFT }}>{model.question.url}</div>
+        <div style={{ display: 'flex', fontSize: 16, fontWeight: 800, color: INK }}>
+          질문 1개 · {model.week} 판 한정 · 식약처 DB 기준일 {model.dbDate}
+        </div>
       </div>
     </div>
   );
@@ -525,9 +528,9 @@ function V9Og({ lens, modelId }: { lens: V9Lens; modelId: string | null }) {
 export async function renderOg(type: string, slug: string | null, opts?: { modelId?: string }): Promise<ImageResponse> {
   const font = await loadFont();
   let node: React.ReactNode;
-  if (type === 'v9' || type === 'v9-sticker') {
-    const lens = buildV9HomeLens();
-    node = lens ? <V9Og lens={lens} modelId={opts?.modelId ?? null} /> : <HomeOg />;
+  if (type === 'v9' || type === 'v9-sticker' || type === 'v9.1') {
+    const model = buildV91HomeModel();
+    node = model ? <V91Og model={model} /> : <HomeOg />;
   } else if (type === 'product' && slug) {
     const p = productMap.get(slug);
     node = p ? <ProductOg product={p} /> : <HomeOg />;

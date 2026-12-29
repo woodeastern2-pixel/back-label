@@ -8,7 +8,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div>
-          <b>뒷면 스티커</b> — 앞면은 AI가 말한 것, 뒷면은 AI가 말하지 않은 것 · GenRank.com {snapshot.meta.measuredWeek} 측정 응답 {t.answers}개(질문{' '}
+          <b>뒷면 스티커</b> — 앞면은 AI가 말한 것, 뒷면은 AI가 말하지 않은 것 · GenRank.com 측정 응답 {t.answers}개(질문{' '}
           {t.questions}개 · 제품 엔티티 {t.products.toLocaleString()}개) · 식약처 공공데이터 전수 대조
         </div>
         <div className="footer-links">

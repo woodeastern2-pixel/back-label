@@ -1,0 +1,193 @@
+{
+  "ok": true,
+  "base": "http://127.0.0.1:3192",
+  "at": "2026-12-29T01:56:58.810Z",
+  "checks": [
+    "보존 회귀 — 기존 8개 경로 200 · /p 1,413 · sitemap 1,477 · canonical · entity/빠삐코 96위/556 · results 6모델·인용 26건",
+    "SSR 홈 — 질문 한 줄 · 다정한 한 줄 · 후보 3개(1/1/2곳) · 식약처 숫자 · 맛별 상이 · ⓘ DOM 보존 · 옛 포스터 문구 0 · 카드에 빠삐코 0 · 푸터 12-20 0",
+    "390×844 첫 화면 — 질문 32px(2줄 이내) · 카드 1·2 top 398/530 · 카드 3 top 702 · 검색 46px · 찍기 48px · 점 1/1/2 · 넘침 0",
+    "카드 펼침(라라스윗) — Claude Haiku 5.5 · 5번째 소개 · 완전 문장 2개(원문 그대로) · 인용 4건/도메인 3개(v.daum.net 중복 제거) · 4.29 g/143 kcal/79 mg · 담기 → localStorage(savedWeek 2026-12-27) · 헤더 카운트",
+    "카드 펼침(상하목장) — 2곳(Google AI Overviews·Naver AI Tab) · 이름 정확 일치 없음 · 맛별 상이 · 포장 확인 · 수치 합산 0",
+    "ⓘ 펼침 — 출처(2026-12-27 판·방법론 7.3·2026-12-23) · 주의 5줄 · 뉴스(18/26 69.2%·질문 1개 한정) · 빠삐코 96위/556 예시 · 대비 최소 6.64:1 · 패널 높이 711px(bottom 841)",
+    "내가 든 제품 찾기 — \"구구콘\" → 결과 링크 /p/구구콘(44px) → Enter 이동 확인 · 없는 이름은 \"일치하는 제품이 없어요\"",
+    "날짜 일치 — 가시 본문 2026-12-27·2026-12-23만, 12-20 0 · 하단 뉴스 한 줄 18/26(69.2%)",
+    "키보드·모션 — Enter로 카드 펼침/접힘 · focus-visible 3px · reduced-motion animation none",
+    "1280×800 — 가로 넘침 0 · 카드 3 bottom 781 · 12-20 0 · 캡처 v9_1-home-1280.png",
+    "1440×900 — 가로 넘침 0 · 카드 3 bottom 781 · 12-20 0 · 캡처 v9_1-home-1440.png",
+    "320×568 — 가로 넘침 0 · 카드 3 bottom 876 · 12-20 0 · 캡처 v9_1-home-320.png",
+    "공유 PNG /api/og?type=v9 — 200 · image/png · 1200×630 · 옛 model 파라미터도 정상",
+    "JS-off — noscript 요약(질문·제품 3개·6곳 중 1/1/2곳·식약처 숫자·맛별 상이·판 날짜) · 가로 넘침 0",
+    "대비 실측 — front 29종(최소 6.25:1) · card-open 42종(최소 6.25:1) · info-open 29종(최소 6.64:1) · AA 미달 0 · 전체 최소 6.25:1"
+  ],
+  "views": [
+    {
+      "w": 390,
+      "h": 844,
+      "mode": "front",
+      "vh": 844,
+      "scrollY": 0,
+      "overflow": 0,
+      "q": {
+        "top": 120,
+        "bottom": 199,
+        "h": 79,
+        "visible": true
+      },
+      "qText": "AI 6곳, 어떤 아이스크림을 말했을까?",
+      "qFont": 32,
+      "lede": {
+        "top": 222,
+        "bottom": 244,
+        "h": 23,
+        "visible": true
+      },
+      "infoToggle": {
+        "top": 211,
+        "bottom": 255,
+        "h": 44,
+        "visible": true
+      },
+      "search": {
+        "top": 300,
+        "bottom": 346,
+        "h": 46,
+        "visible": true
+      },
+      "scan": {
+        "top": 299,
+        "bottom": 347,
+        "h": 48,
+        "visible": true
+      },
+      "card0": {
+        "top": 398,
+        "bottom": 518,
+        "h": 120,
+        "visible": true
+      },
+      "card1": {
+        "top": 530,
+        "bottom": 690,
+        "h": 161,
+        "visible": true
+      },
+      "card2": {
+        "top": 702,
+        "bottom": 833,
+        "h": 131,
+        "visible": true
+      },
+      "cards": [
+        {
+          "slug": "v91-card-라라스윗-저당-멜론바",
+          "exact": "1",
+          "mentions": "1",
+          "dots": 6,
+          "dotsOn": 1,
+          "count": "6곳 중 1곳",
+          "name": "라라스윗 저당 멜론바"
+        },
+        {
+          "slug": "v91-card-구구콘",
+          "exact": "1",
+          "mentions": "1",
+          "dots": 6,
+          "dotsOn": 1,
+          "count": "6곳 중 1곳",
+          "name": "구구콘"
+        },
+        {
+          "slug": "v91-card-상하목장-얼려먹는-아이스크림-밀크-초코",
+          "exact": "0",
+          "mentions": "2",
+          "dots": 6,
+          "dotsOn": 2,
+          "count": "6곳 중 2곳",
+          "name": "상하목장 얼려먹는 아이스크림 (밀크 / 초코)"
+        }
+      ]
+    },
+    {
+      "w": 1280,
+      "h": 800,
+      "mode": "front",
+      "overflow": 0,
+      "card3Top": 669,
+      "card3Bottom": 781,
+      "vh": 800,
+      "bodyHas1220": false
+    },
+    {
+      "w": 1440,
+      "h": 900,
+      "mode": "front",
+      "overflow": 0,
+      "card3Top": 669,
+      "card3Bottom": 781,
+      "vh": 900,
+      "bodyHas1220": false
+    },
+    {
+      "w": 320,
+      "h": 568,
+      "mode": "front",
+      "overflow": 0,
+      "card3Top": 749,
+      "card3Bottom": 876,
+      "vh": 568,
+      "bodyHas1220": false
+    }
+  ],
+  "contrast": [
+    {
+      "mode": "front",
+      "checked": 29,
+      "fails": [],
+      "min": 6.25
+    },
+    {
+      "mode": "card-open",
+      "checked": 42,
+      "fails": [],
+      "min": 6.25
+    },
+    {
+      "mode": "info-open",
+      "checked": 29,
+      "fails": [],
+      "min": 6.64
+    }
+  ],
+  "captures": [
+    "v9_1-home-390.png",
+    "v9_1-home-390-full.png",
+    "v9_1-card-open-390.png",
+    "v9_1-info-open-390.png",
+    "v9_1-home-1280.png",
+    "v9_1-home-1440.png",
+    "v9_1-home-320.png",
+    "v9_1-og.png",
+    "v9_1-noscript-390.png"
+  ],
+  "contrastSummary": {
+    "checks": [
+      {
+        "mode": "front",
+        "checked": 29,
+        "min": 6.25
+      },
+      {
+        "mode": "card-open",
+        "checked": 42,
+        "min": 6.25
+      },
+      {
+        "mode": "info-open",
+        "checked": 29,
+        "min": 6.64
+      }
+    ],
+    "fails": 0,
+    "min": 6.25
+  }
+}
