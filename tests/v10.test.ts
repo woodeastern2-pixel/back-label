@@ -427,12 +427,15 @@ test('v10 내 아이 기준 — 키워드 파싱·정규화·당류 기준선/�
 });
 
 /* ========================================================================== */
-/* 5. 증빙 정합 — v8.2 / 133 / 8956e17 잔재 0 · 배포 전 정직 · v10 표기          */
+/* 5. 증빙 정합 — v8.2 / 133 / 8956e17 잔재 0 · 라이브 배포 완료 · v10 표기          */
 /* ========================================================================== */
 
-test('v10 증빙·버전 — evidence.json v10.0 · 배포 전 · 실제 커밋/테스트 수 형식 · v8.2 잔재 0', () => {
+test('v10 증빙·버전 — evidence.json v10.0 · 라이브 배포 완료 · 실제 커밋/테스트 수 형식 · v8.2 잔재 0', () => {
   assert.equal(EVIDENCE.version, 'v10.0');
-  assert.match(EVIDENCE.liveStatus, /배포 전/);
+  assert.match(EVIDENCE.liveStatus, /라이브/);
+  assert.equal(EVIDENCE.liveDeploymentId, 'p2cywn829p');
+  assert.equal(EVIDENCE.liveCommit, EVIDENCE.appCommit.slice(0, 7));
+  assert.match(EVIDENCE.liveStatus, /2026-12-29 배포 완료/);
   assert.match(EVIDENCE.appCommit, /^(PENDING|[0-9a-f]{40})$/);
   assert.match(EVIDENCE.docsCommit, /^(PENDING|[0-9a-f]{40})$/);
   assert.ok(EVIDENCE.testCount >= 173, '테스트 수 173 이상');

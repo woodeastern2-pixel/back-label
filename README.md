@@ -65,7 +65,7 @@ Accept: application/json
 | # | 항목 | v10 구현 |
 | --- | --- | --- |
 | P0-1 | 카드 선정 사실성 | 판별 JSON에서 엔티티 24개(25회 언급)를 다시 세어 「24개 중 3개」 + 「이름 일치 2 · 최다 언급 묶음 1」 + 「나머지 21개 모두 보기」(전체 24행). 숫자 옆 `100ml당 · 포장 1개 분량 아님` · AI 인용 위 경고 · 발췌 실패 시 「관련 원문 발췌 없음」(첫 문장 폴백 제거) · 상하목장 중립 배지+두 맛 안내+뒷면 찍기/맛별 검색 |
-| P0-2 | 증빙 정합 | `data/evidence.json` v10.0(실제 커밋·테스트 186·정적 20페이지·`배포 전`) · SiteFooter·/verify·/states v8.2/133/8956e17 잔재 0 · 날짜 3종 라벨(GenRank 판 / 방법론 / 식약처 DB 기준일) · README 최상단 API 계약 표 + force-static 사실 서술 |
+| P0-2 | 증빙 정합 | `data/evidence.json` v10.0(실제 커밋·테스트 186·정적 20페이지·라이브 `p2cywn829p`) · SiteFooter·/verify·/states v8.2/133/8956e17 잔재 0 · 날짜 3종 라벨(GenRank 판 / 방법론 / 식약처 DB 기준일) · README 최상단 API 계약 표 + force-static 사실 서술 |
 | P0-3 | 생활형 마감 | 점 6개에 모델명 라벨(`Claude Haiku 5.5만`)·aria-label, 실패·누락과 미언급 분리 · ⓘ 맨 위 부모용 3줄 요약 · 구구콘 범위 숫자 두 행 · 320·195px(200% 근사) 넘침 0 · 터치 ≥44px |
 | 승부수 1 | 동적 선정 엔진 | `V91_CANDIDATES` 삭제 — `assembleV10Model`이 로스터·정상 응답에서 엔티티·언급 횟수·exact·선정 3개·나머지·뉴스를 계산(6→8모델 대응, 테스트 포함) |
 | 승부수 2 | 간식 카테고리 | 홈 상단 칩 6개(실제 데이터 있는 질문만) → `/c/{key}` 정적 페이지. 질문·엔티티 수·상위 후보·exact·전체 목록이 통째로 바뀜 |
@@ -299,6 +299,9 @@ npm start
 bash scripts/deploy-amplify.sh
 BASE=https://back-label.amplify.app REQUIRE_LIVE=1 node scripts/verify-v8_1.mjs
 ```
+
+- `amplify.jsonc`의 `deploy.build`는 `npx @aws-amplifygen3/adapter-nextjs@1.1.0`으로 고정합니다. 1.1.1은 프리렌더 산출물 파일명 71개를 한 덩어리 정규식 라우트(2,483자)로 묶는데, Amplify 엣지가 이 라우트를 거부합니다(`OUTPUT_DIRECTORY_NOT_FOUND · routingRules.routes[48].path` · aws-amplifygen3/amplifygen3#229). 1.1.0은 이 라우트를 만들지 않습니다(최장 라우트 87자). 상위 버전에서 고쳐지면 고정을 풀 수 있습니다.
+- 라이브: **`p2cywn829p` · 앱 커밋 `950d2f2` · 2026-12-29** (v8.2 이전 배포 `7e7wihazus`/`llhwztponw` · `8956e17`).
 
 ## 매대와 검색
 
