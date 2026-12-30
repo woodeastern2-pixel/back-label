@@ -58,7 +58,6 @@ interface Props {
 
 const SOURCE_TEXT = {
   live: '실시간 조회',
-  edition: '최근 정상 조회',
   cache: '최근 정상 조회',
   snapshot: '스냅샷 기준일',
 } as const;
@@ -129,7 +128,7 @@ export function LiveDiscovery({
 
   const view = live?.slug === questionSlug ? live : null;
   const rows = view ? view.rows : snap ? snap.rows : null;
-  const source: 'live' | 'cache' | 'edition' | 'snapshot' = view ? view.source : 'snapshot';
+  const source: 'live' | 'cache' | 'snapshot' = view ? view.source : 'snapshot';
   const shownWeek = view ? view.week : snap ? snap.week : week;
   const shownQuestion = view?.question ?? (snap ? snap.question : questionText);
 

@@ -1,8 +1,8 @@
-# 뒷면 스티커 — v10.0 「AI 6곳, 어떤 아이스크림을 말했을까?」
+# 뒷면 스티커
 
-**AI 6곳, 어떤 아이스크림을 말했을까?** GenRank.com API v2의 2026-12-27 판(방법론 7.3) 판별 JSON이 첫 화면을 직접 만듭니다. 아이들 간식 아이스크림 질문(https://www.genrank.com/ko-kr/q/food-frozen-best-general)의 AI 6곳 답변에 이름이 나온 제품 엔티티 **24개(25회 언급)**를 판별 JSON에서 다시 세어, **「이 질문에서 AI가 말한 24개 중 3개를 먼저 보여 드려요」(이름 일치 2 · 최다 언급 묶음 1)**와 **「나머지 21개 모두 보기」**로 24개 전체 목록을 보여 줍니다. 먼저 보여 줄 3개 — **라라스윗 저당 멜론바**(6곳 중 1곳 · Claude Haiku 5.5만) · **구구콘**(6곳 중 1곳 · Naver AI Tab만) · **상하목장 얼려먹는 아이스크림 (밀크 / 초코)**(6곳 중 2곳 · Google AI Overviews·Naver AI Tab) — 는 점 6개(모델명 라벨·aria-label, 응답 실패·누락 구분)와 식약처 공개 DB 당류·열량(**100ml당 · 포장 1개 분량 아님**)으로 보여 주고, 맛을 묶은 상하목장은 중립색 배지 「두 맛 묶음 · 확인 필요」 + 「두 맛을 묶어 말했어요. 포장에서 맛을 확인해 주세요」 + **뒷면 찍기 / 맛별 검색** 버튼만 둡니다(숫자 합산 0). 카드를 누르면 「AI 답변 원문이에요. 당알코올·건강 관련 주장은 확인하지 않았어요.」 경고 바로 아래 완전한 문장 발췌(없으면 「관련 원문 발췌 없음」) · 인용 도메인(중복 제거) · 영양표 · **내 목록 담기** · **비교 담기**가 펼쳐집니다. 상단 **간식 카테고리 칩**(아이스크림·과자·젤리·과일주스·떡뻥·쌀과자·저당 아이스크림)은 데이터가 실제로 있는 GenRank 질문으로 바뀌며(과자 등은 2026-12-20 판 스냅샷 · 방법론 7.2), 질문마다 엔티티 수·상위 후보·식약처 정확 일치·나머지 전체가 다시 계산됩니다. 「비교 담기」(최대 2개) → `/compare`에서 같은 기준량(100ml/100g)일 때만 당류·열량·나트륨 막대 비교(기준이 다르면 「기준 다름」으로 환산하지 않음), **「내 아이 기준」**(localStorage: 당류 기준선·무·저당 관심·피할 재료 메모)은 카드·비교 화면 하이라이트만 하고 원재료·알레르기는 「포장 확인」으로 둡니다. 출처: GenRank.com · 식약처 DB 기준일 2026-12-23.
+**뒤집으면, 내 선택이 달라진다.** 「뒷면 스티커」는 마트에서 아이 간식을 고르기 직전, AI 추천 간식 두 개의 뒷면 빈칸을 뒤집어 AI가 말하지 않은 식약처 공개값과 GenRank 원문을 확인하고, 기준 하나를 바꿔 후보를 직접 정해 이유와 함께 장바구니에 저장하고, 다음 주에 「이번 주 다시 확인」으로 근거 변화를 대조하는 웹앱입니다.
 
-## 바로 실행 (Node.js 24.24.0 · npm 11.21.3, engines >=20.9.0)
+## 바로 실행 (Node.js 24.24.0 · npm 11.x, engines >=20.9.0)
 
 ```sh
 npm ci
@@ -12,110 +12,26 @@ npm start
 # → http://localhost:3000
 ```
 
-`GENRANK_API_KEY`는 서버 환경변수 전용(선택)입니다. 홈·간식 카테고리(`/c/{key}`)·`/compare`는 `dynamic = 'force-static'`으로 빌드 시 배포 포함 **2026-12-27 판별 JSON**(`data/v9-editions/2026-12-27/`)과 `data/snapshot.json`(식약처 공개 DB · 간식 카테고리 2026-12-20 스냅샷)으로 정적 생성됩니다 — **실시간 API 재호출·자동 갱신은 하지 않습니다.** 빈 clone 실행 로그: [`docs/run-log-v10.txt`](docs/run-log-v10.txt). 타입 검사 `npm run typecheck` · v10 검증 `npm run verify:v10`.
+`GENRANK_API_KEY`는 서버 환경변수 전용(선택) — 키 없이도 `data/snapshot.json` 기준 주(2026-12-20) 스냅샷으로 모든 흐름이 동작합니다. 빈 clone 실행 로그 요약: `git clone` → `npm ci` exit 0 → `npm test` 133/133 pass → `npm run build` 정적 13페이지 → `npm start` http://localhost:3000 200 ([전체 로그](docs/run-log-v8_2.txt)). 타입 검사 `npm run typecheck` · 42뷰포트 `npm run verify:v8.2` · 캡처 `node scripts/capture-v8_2-evidence.mjs`.
 
-## GenRank API v2 호출 계약 (최상단 표)
+[서비스 열기](https://back-label.amplify.app/) · [출처 및 검증](/verify) · [상태 안내 7종](/states) · [제출 문서와 2,000자 설명](docs/submission-v8_2.md) · [v8.2 캡처](docs/screenshots-v8_2/) · [52초 시연 영상](https://www.youtube.com/watch?v=KwFqqsm3wBo)
 
-서버는 아래 `GET https://www.genrank.com/api/v2/...`만 호출합니다. 키(`Authorization: Bearer <GENRANK_API_KEY>`)는 서버 런타임 전용이며 브라우저로 나가지 않습니다. `language=ko` 고정, `week`를 생략하면 GenRank가 가장 최근에 측정을 끝낸 주를 돌려줍니다.
+[출처: GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · 이번 주 2026-12-27 실시간 조회 · AI 6곳 · 질문 57개 · 답변 342개 · 제품명 1,413개 · 식약처 공개 DB 350,238행 대조
 
-| 화면 · 내부 route | 호출하는 GenRank API v2 (GET) | 캐시 키(판별) | 실패 · 한도 폴백 |
-| --- | --- | --- | --- |
-| ⓘ 노출 순위 예시(빠삐코 96위/556) · `app/api/genrank/entity/[slug]` | `GET https://www.genrank.com/api/v2/entities/{id}/overview?language=ko` | `v9-edition-1\|ko\|national\|entity-overview\|/entities/{id}/overview\|language=ko\|2026-12-27\|7.3\|roster-independent` | 무키·429·503·stale·schema 오류 → 날짜 찍힌 2026-12-27 판 → 없으면 `matched:false`(비슷한 이름 자동 연결 없음) |
-| 첫 화면 카드 3개(언급·모델·원문·인용) · `app/api/genrank/[slug]` | `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` | `v9-edition-1\|ko\|national\|question-results\|/questions/{slug}/results\|language=ko\|2026-12-27\|7.3\|c37012c9` | 무키·429·503·stale·schema 오류·이전 주 → 마지막 정상 API 판 → 12-20 스냅샷(`data/snapshot.json`) |
-| 질문별 4주 history | `GET https://www.genrank.com/api/v2/questions/{slug}/history?language=ko&entity={id}&weeks=4` | `...\|question-history\|/questions/{slug}/history\|entity={id}&language=ko&weeks=4\|...` | 같은 폴백(없는 정보는 미확인) |
-| 제품별 history | `GET https://www.genrank.com/api/v2/entities/{id}/history?language=ko&weeks=4` | `...\|entity-history\|/entities/{id}/history\|language=ko&weeks=4\|...` | 같은 폴백 |
-| 제품 ID 확인 | `GET https://www.genrank.com/api/v2/entities/search?q={name}&language=ko` | `...\|entity-search\|/entities/search\|language=ko&q={name}\|...` | `exact`·확인된 alias 완전일치만 확정. sound·semantic·부분 `name`은 자동 연결 금지 |
-| 완료판 감지 · 배치 갱신 | `GET https://www.genrank.com/api/v2/runs?language=ko` | `...\|runs\|/runs\|language=ko\|...` | 00시 발행을 단정하지 않고 실제 `completed` 판만 인정 |
-| (P1) 카테고리 인용 분석 | `GET https://www.genrank.com/api/v2/categories/{key}/citations?language=ko&week=YYYY-MM-DD` | `...\|-\|/categories/{key}/citations\|language=ko&week=...\|...` | 별도 distinct answer 분석 — v9.1 하단 뉴스는 `/results` citations로 직접 계산 |
-
-```http
-GET https://www.genrank.com/api/v2/questions/food-frozen-best-general/results?language=ko
-Authorization: Bearer <서버 환경변수 GENRANK_API_KEY>
-Accept: application/json
-```
-
-- **판별 캐시 키**: `schema\|language\|scope\|kind\|path\|params\|week\|methodology\|rosterHash` (구분자 `|`, `v9-edition-1|ko|national|…`). 응답의 `models[].model_id`를 정렬해 만든 `rosterHash`가 6모델 판(`c37012c9`)과 8모델 판을 다른 판으로 갈라 놓습니다. `cells_4w`는 파서에만 보존하고 의미 검증 전에는 화면·브라우저 응답에 내보내지 않습니다.
-- **쿼터 안전 가드**: GenRank 발급 한도 10/분·100/일·1,000/월 안쪽의 앱 상한 **8/분 · 80/일 · 800/월**(`DEFAULT_QUOTA`). 서버가 `x-ratelimit-remaining-*` 헤더를 주면 그쪽을 우선합니다. **방문자 요청은 캐시 우선**(배포 포함 판이 현재 주면 업스트림 0회), 같은 키 동시 요청은 singleflight로 업스트림 1회, 강제 갱신은 `refresh()`(배치·주간)만. 12-27 판 구축에 쓴 실측 호출은 4콜뿐입니다.
-- **실패·한도 폴백**: `429`·`503` `Retry-After` 동안 전체 일시 정지 · `X-GenRank-Stale` 응답 거부 · `ETag`/`If-None-Match` **304**면 저장된 판 유지 · 잘못된 `schema`/이전 주는 거부 → **사유를 붙여 날짜 찍힌 마지막 API 판**(`data/v9-editions/2026-12-27/`, `capturedAt 2026-12-29T00:41:00+09:00`) → 없으면 **12-20 스냅샷**. 검증을 통과한 판만 저장소를 원자적으로 교체합니다.
-- **내부 route**: `GET /api/genrank/{slug}`(기존 응답에 `modelId`·`status`·`citations`·`candidates`·`entityRanks`·`methodology`·`roster`·`failed` 추가, 원문 전체 `text`·`cells4w`는 미전송) · `GET /api/genrank/entity/{slug}`(아이스크림 노출 순위·추이) · `GET /api/og?type=v9`(v9.1 공유 PNG 1200×630 — 질문 한 줄·제품 3개·점 6개·핵심 숫자, 옛 `&model=` 파라미터도 정상 응답). 등록하지 않은 질문·제품은 외부 호출 없이 404입니다.
-
-## 증빙 표 (v10.0 — 1클릭 진입)
+## 증빙 표 (v8.2 — 1클릭 진입)
 
 | 증빙 | 값 · 링크 |
 | --- | --- |
-| 첫 화면 | 질문 한 줄 `AI 6곳, 어떤 아이스크림을 말했을까?` · `AI가 말한 횟수예요. 건강 순위는 아니에요.` · `ⓘ 자세히`(부모용 3줄 요약 → 출처·판·방법론·한계·뉴스) · 간식 카테고리 칩 6개 |
-| 카드 구획 | `이 질문에서 AI가 말한 24개 중 3개를 먼저 보여 드려요` · `이름 일치 2 · 최다 언급 묶음 1 · GenRank 판 2026-12-27 · 방법론 7.3` · `나머지 21개 모두 보기 →`(전체 24행 목록 · 3행 「위 카드」 표시) |
-| 카드 1 | **라라스윗 저당 멜론바** · **6곳 중 1곳** `●○○○○○`(Claude Haiku 5.5만 · 답변에서 5번째 소개) · 식약처 공개 DB exact(2026-12-23 · 100ml당 · 포장 1개 분량 아님): 당류 **4.29 g** · 열량 **143 kcal** · 나트륨 **79 mg** |
-| 카드 2 | **구구콘** · **6곳 중 1곳** `○○○○●○`(Naver AI Tab만 · 4번째 소개) · 식약처 공개 DB exact(100ml당 · 행 2건 값 달라 범위): 당류 **11.88~12.12 g** · 열량 **188~191 kcal** · 나트륨 **31~36 mg** |
-| 카드 3 | **상하목장 얼려먹는 아이스크림 (밀크 / 초코)** · **6곳 중 2곳** `○○○●●○`(Google AI Overviews·Naver AI Tab) · 중립 배지 「두 맛 묶음 · 확인 필요」 · 「두 맛을 묶어 말했어요. 포장에서 맛을 확인해 주세요」 · **뒷면 찍기** / **맛별 검색** · 숫자 합산 0 |
-| 카드 펼침 | 「AI 답변 원문이에요. 당알코올·건강 관련 주장은 확인하지 않았어요.」 → 완전한 문장 발췌(원문 부분 문자열 · 없으면 「관련 원문 발췌 없음」) · 인용 도메인 중복 제거(Claude 답변 4건 → esquirekorea.co.kr · v.daum.net · m.news.nate.com) · 등장 순번 ≠ 선호 · 식약처 영양표 · `100ml당 · 포장 1개 분량 아님` · `내 목록에 담기` · `비교 담기` |
-| 간식 카테고리 | `/c/snack`(과자 · 49개 · 이름 일치 8개 중 많이 언급된 순 3 · 2026-12-20 판·7.2) · `/c/jelly`(젤리 · 41개) · `/c/juice`(과일주스 · 31개) · `/c/rice-snack`(떡뻥·쌀과자 · 30개) · `/c/low-sugar`(저당 아이스크림 · 43개) · `/c/icecream`(홈과 같은 12-27 판) — 모두 `data/snapshot.json`의 실제 질문 |
-| 비교 | `/compare` — `비교 담기` 최대 2개 · 같은 기준량일 때만 당류·열량·나트륨 막대 · 기준 다르면 「기준 다름」 · 정확 일치 없으면 「포장 확인」 |
-| 내 아이 기준 | localStorage(`back-label:child-profile:v1`): 당류 덜 보기+기준선(g) · 무·저당 관심 · 피할 재료 메모 → 카드·비교 화면 하이라이트(건강·품질 판정 아님), 알레르기는 「포장 확인」 |
-| 내가 든 제품 찾기 | 이름 검색(1,413개 · 브라우저 안 처리 · exact 제품만 압축 영양값) → `/p/{slug}` 이동 · 검색 결과에서 `비교 담기` · `뒷면 찍기` → `/scan` |
-| 뉴스 인사이트 | `아이스크림 추천 AI 답변, 인용 항목 약 10건 중 7건이 쇼핑·포털` — 인용 26건 중 쇼핑 9·포털 9 = 18건(**69.2%**) · 공공 1건(**3.8%**) · 질문 1개·2026-12-27 판 한정 (카테고리 스냅샷은 인용 유형 분류가 없어 비율을 세지 않음) |
-| 공유 PNG | `/api/og?type=v9` 1200×630 — 질문 한 줄 · 제품 3개 · 점 6개 · 핵심 숫자 · 100ml당 · 포장 1개 분량 아님 |
-| 테스트 · 빌드 | `npm test` **186/186** · `tsc --noEmit` 통과 · `npm run build` 정적 20페이지 · `npm run verify:v10` (15 캡처 · 대비 최소 5.98:1 · 가로 넘침 0) |
-| 캡처 | `docs/screenshots-v10/v10-home-390.png` · `v10-home-390-full.png` · `v10-category-switch-390.png` · `v10-card-open-390.png` · `v10-compare-390.png` · `v10-info-open-390.png` · `v10-home-1280.png` · `v10-og.png` · `v10-all-open-390.png` · `v10-home-320.png` · `v10-noscript-390.png` |
-| 제출 문서 (초안) | [`docs/submission-v10.md`](docs/submission-v10.md) — DESC1 1,527자(≤2,000) · 첫 300자 안에 원문 질문 URL |
-| 출처 | [GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 식약처 DB 기준일 2026-12-23 |
-
-## v10에서 바꾼 것 — P0 3팩 + 수상권 승부수 (5자 회의 조건부 GO 반영)
-
-| # | 항목 | v10 구현 |
-| --- | --- | --- |
-| P0-1 | 카드 선정 사실성 | 판별 JSON에서 엔티티 24개(25회 언급)를 다시 세어 「24개 중 3개」 + 「이름 일치 2 · 최다 언급 묶음 1」 + 「나머지 21개 모두 보기」(전체 24행). 숫자 옆 `100ml당 · 포장 1개 분량 아님` · AI 인용 위 경고 · 발췌 실패 시 「관련 원문 발췌 없음」(첫 문장 폴백 제거) · 상하목장 중립 배지+두 맛 안내+뒷면 찍기/맛별 검색 |
-| P0-2 | 증빙 정합 | `data/evidence.json` v10.0(실제 커밋·테스트 186·정적 20페이지·라이브 `p2cywn829p`) · SiteFooter·/verify·/states v8.2/133/8956e17 잔재 0 · 날짜 3종 라벨(GenRank 판 / 방법론 / 식약처 DB 기준일) · README 최상단 API 계약 표 + force-static 사실 서술 |
-| P0-3 | 생활형 마감 | 점 6개에 모델명 라벨(`Claude Haiku 5.5만`)·aria-label, 실패·누락과 미언급 분리 · ⓘ 맨 위 부모용 3줄 요약 · 구구콘 범위 숫자 두 행 · 320·195px(200% 근사) 넘침 0 · 터치 ≥44px |
-| 승부수 1 | 동적 선정 엔진 | `V91_CANDIDATES` 삭제 — `assembleV10Model`이 로스터·정상 응답에서 엔티티·언급 횟수·exact·선정 3개·나머지·뉴스를 계산(6→8모델 대응, 테스트 포함) |
-| 승부수 2 | 간식 카테고리 | 홈 상단 칩 6개(실제 데이터 있는 질문만) → `/c/{key}` 정적 페이지. 질문·엔티티 수·상위 후보·exact·전체 목록이 통째로 바뀜 |
-| 승부수 3 | 비교·내 아이 기준 | `/compare` + 카드·검색 `비교 담기`(최대 2) · 같은 기준량 막대 · 「기준 다름」 정직 표시 · localStorage 내 아이 기준(기준선·무저당·피할 재료) 하이라이트 |
-| 보존 | 기존 강점 | README API 표 · `lib/genrankApi.ts` · `lib/v9-edition-cache.ts` · `lib/entityRank.ts` · `lib/recheck.ts` · `/api/genrank/entity/[slug]`(빠삐코 96위/556) · `/p` 1,413 · `/scan` `/basket` `/facts` `/states` `/verify` · canonical/sitemap |
-
-### v10 데이터의 정직성
-
-- 홈은 `data/v9-editions/2026-12-27/results-food-frozen-best-general.json`(2026-12-29 00:40 KST 실측 GenRank API v2 응답 · 방법론 7.3), 간식 카테고리는 `data/snapshot.json`의 해당 질문 답변(2026-12-20 판 스냅샷 · 방법론 7.2)에서만 읽습니다. 이번 작업에서 새 업스트림 호출은 **0회**(`GENRANK_API_KEY` 미설정), 지어낸 수치 0.
-- 24개는 답변 속 제품 엔티티(role=answer 슬러그 중복 제거 · 25회 언급)이며 같은 규격의 포장 SKU 24개가 아닙니다. 언급 수는 추천·품질·건강 순위가 아닙니다.
-- 영양 수치는 식약처 공개 DB 이름 **정확 일치(`exact`)** 일 때만: 라라스윗 저당 멜론바(행 2건 값 같음) 4.29 g·143 kcal·79 mg / 구구콘(행 2건 값 달라 범위) 11.88~12.12 g·188~191 kcal·31~36 mg (모두 100ml당). 상하목장은 밀크·초코 맛 묶음 이름이라 DB exact가 없어 `맛별 상이 · 포장 확인` + `두 맛을 묶어 말했어요. 포장에서 맛을 확인해 주세요`로만 적고 합산하지 않습니다.
-- AI 원문 발췌는 응답 원문의 완전한 문장/항목 부분 문자열입니다(테스트가 원문 대조로 확인). 찾지 못한 발췌는 빈 문자열로 두고 화면이 「관련 원문 발췌 없음」을 표시합니다(일부 저당 아이스크림 카드).
-- 카테고리 스냅샷에는 인용 유형(쇼핑·포털) 분류가 없어 유형별 비율을 세지 않았습니다. 카테고리 화면마다 GenRank 판·방법론·식약처 DB 기준일을 나눠 표시합니다.
-- 빠삐코 96위/556(아이스크림 및 빙과, 방법론 7.3)은 첫 화면 카드에서 빼고 `ⓘ` 안 출처 예시로만 남겼습니다. `app/api/genrank/entity/빠삐코` 응답은 그대로 보존합니다.
-
-## v10 수치 검증 요약 (실측 · `docs/screenshots-v10/results.json`)
-
-| 검증 | 실측 |
-| --- | --- |
-| 파서·판 | 12-27 결과: 6모델 정상 응답 6 · citations 26건 · 방법론 7.3 · rosterHash `c37012c9` · 실패 0 |
-| 엔티티·선정 | 24개 엔티티 · 25회 언급 · exact 2(라라스윗 저당 멜론바·구구콘) · 최다 언급 묶음 1(상하목장 2곳) · 선정 기준 `이름 일치 2 · 최다 언급 묶음 1` · 나머지 21개 |
-| 카테고리 | 과자 49개(exact 8 · 이름 일치 8개 중 많이 언급된 순 3) · 젤리 41개(9) · 과일주스 31개(3) · 떡뻥·쌀과자 30개(2 + 최다 언급 1) · 저당 아이스크림 43개(10) — 전부 2026-12-20 판·7.2 |
-| 식약처 | exact 2개(4.29 g·143 kcal·79 mg / 11.88~12.12 g·188~191 kcal·31~36 mg · 100ml당) · exact 없음 1개(상하목장 → 맛별 상이 · 포장 확인) |
-| 발췌 | 4건 모두 말줄임표 0 · 완전 문장/항목 · 응답 원문 부분 문자열 대조 통과 · 발췌 실패 시 빈 문자열 허용(화면 「관련 원문 발췌 없음」) |
-| 뉴스 | 인용 26 = 쇼핑 9 + 포털 9 + 공공 1 + 그 밖 7 → 쇼핑·포털 18/26 **69.2%** · 공공 1/26 **3.8%** |
-| 테스트 | **186/186** (`npm test`: 기존 173 + v10 13건 — 동적 엔진·8모델 로스터·카테고리·비교·내 아이 기준·증빙·구조·제출문) |
-| 화면 | 390×844 · 1280×800 · 1440×900 · 320×568 · 195×422(200% 확대 근사) · 가로 넘침 0 · 대비 최소 **5.98:1** · 터치 ≥ 44px · JS-off · 콘솔 오류·외부 요청 0 (`scripts/verify-v10.mjs`) |
-| sitemap | 1,484 = 제품 1,413 + 질문 57 + 정적 14(홈·facts·p·compare·basket·scan·states·verify·c×6) |
-
-## v10 캡처 (Playwright viewport · 물리폰 미검증)
-
-| 화면 | 파일 |
-| --- | --- |
-| 첫 화면 390×844 (질문 · 칩 6개 · 검색/뒷면 찍기 · 「24개 중 3개」 + 선정 기준 + 카드) | [`docs/screenshots-v10/v10-home-390.png`](docs/screenshots-v10/v10-home-390.png) |
-| 전체 스크롤 390×844 | [`docs/screenshots-v10/v10-home-390-full.png`](docs/screenshots-v10/v10-home-390-full.png) |
-| 카테고리 전환 390×844 (`/c/snack` — 「어떤 과자를 말했을까?」 · 49개 중 3개) | [`docs/screenshots-v10/v10-category-switch-390.png`](docs/screenshots-v10/v10-category-switch-390.png) |
-| 카드 펼침 390×844 (AI 경고 → 원문 · 인용 · 100ml당 · 담기/비교) | [`docs/screenshots-v10/v10-card-open-390.png`](docs/screenshots-v10/v10-card-open-390.png) |
-| 두 제품 비교 + 내 아이 기준 390×844 (`/compare`) | [`docs/screenshots-v10/v10-compare-390.png`](docs/screenshots-v10/v10-compare-390.png) · [상단 폼](docs/screenshots-v10/v10-compare-top-390.png) · [전체](docs/screenshots-v10/v10-compare-390-full.png) |
-| ⓘ 펼침 390×844 (부모용 3줄 요약 → 출처·날짜 3종 → 한계·뉴스) | [`docs/screenshots-v10/v10-info-open-390.png`](docs/screenshots-v10/v10-info-open-390.png) |
-| 나머지 21개 모두 보기 (전체 24행 목록) | [`docs/screenshots-v10/v10-all-open-390.png`](docs/screenshots-v10/v10-all-open-390.png) |
-| 1280×800 · 1440×900 · 320×568 · JS-off | [`v10-home-1280.png`](docs/screenshots-v10/v10-home-1280.png) · [`v10-home-1440.png`](docs/screenshots-v10/v10-home-1440.png) · [`v10-home-320.png`](docs/screenshots-v10/v10-home-320.png) · [`v10-noscript-390.png`](docs/screenshots-v10/v10-noscript-390.png) |
-| 공유 PNG 1200×630 | [`docs/screenshots-v10/v10-og.png`](docs/screenshots-v10/v10-og.png) |
-| 검증 로그 | [`docs/screenshots-v10/verify-v10-log.txt`](docs/screenshots-v10/verify-v10-log.txt) · [`docs/screenshots-v10/results.json`](docs/screenshots-v10/results.json) |
-
-> v9.1 (commit `8e22934`)·v9 (`d911476`)·v8.x 기록은 아래 「이전 버전 기록」과 `docs/screenshots-v9_1/` · `docs/submission-v9_1.md` · `docs/screenshots-v9/` · `docs/submission-v9.md`에 보존합니다. `lib/v9-answer-lens.ts`·`lib/v9-home.ts`·`/api/genrank/entity/[slug]`·`/api/og?type=v9&model=` 호환은 유지합니다.
-
----
-
-
-## 이전 버전 기록 (v9 · v8.2 이하)
+| 라이브 서비스 | https://back-label.amplify.app/ · AWS Amplify Gen3 `back-label`/production · 라이브 배포 `7e7wihazus` · 라이브 커밋 `8956e17` (v8.1 이전 배포 `gk3bltukba` · `99d70d0`) |
+| 출처 및 검증 페이지 | 홈 footer 「출처 및 검증」 → [`/verify`](app/verify/page.tsx) (원문·실행·/states·커밋·테스트·영상) |
+| 버전 · 커밋 | v8.2 · 앱 `8956e17` · 문서 `22f0d00` (이전 v8.1 앱 `99d70d0`) |
+| 테스트 | `npm test` **133/133** · `tsc --noEmit` 통과 · `npm run build` 정적 13페이지 · `npm run verify:v8.2` 42뷰포트 |
+| GenRank 원문 (대표) | https://www.genrank.com/ko-kr/q/food-frozen-best-general — 수치/비교 카드 바로 옆 가시 절대 URL |
+| 실행 | `npm ci → npm test → npm run build → npm start → http://localhost:3000` · Node.js 24.24.0 · 키 없이 스냅샷 동작 |
+| 상태 안내 7종 | [`/states`](app/states/page.tsx) — 정상·빈 검색·지연·API 실패(429)·키 없음·카메라 권한 거부·손상 OCR 문구·캡처·재현법 |
+| 찾아낸 사실 | [`/facts`](app/facts/page.tsx) · 공개 DB 350,238행 대조 · 253 exact · 제품 1,413개 |
+| 시연 영상 (52.4초) | https://www.youtube.com/watch?v=KwFqqsm3wBo (v8.1 라이브 녹화 · 기존 영상 보존) |
+| 캡처 · 증빙 | [`docs/screenshots-v8_2/`](docs/screenshots-v8_2/) · `work/genrank-2027/evidence/v8_2-*.png` · [빈 clone 실행 로그](docs/run-log-v8_2.txt) |
 
 ## v8.2 — 「이번 주, 내 선택 다시 뒤집기 · 출처 및 검증 1클릭」
 
@@ -299,9 +215,6 @@ npm start
 bash scripts/deploy-amplify.sh
 BASE=https://back-label.amplify.app REQUIRE_LIVE=1 node scripts/verify-v8_1.mjs
 ```
-
-- `amplify.jsonc`의 `deploy.build`는 `npx @aws-amplifygen3/adapter-nextjs@1.1.0`으로 고정합니다. 1.1.1은 프리렌더 산출물 파일명 71개를 한 덩어리 정규식 라우트(2,483자)로 묶는데, Amplify 엣지가 이 라우트를 거부합니다(`OUTPUT_DIRECTORY_NOT_FOUND · routingRules.routes[48].path` · aws-amplifygen3/amplifygen3#229). 1.1.0은 이 라우트를 만들지 않습니다(최장 라우트 87자). 상위 버전에서 고쳐지면 고정을 풀 수 있습니다.
-- 라이브: **`p2cywn829p` · 앱 커밋 `950d2f2` · 2026-12-29** (v8.2 이전 배포 `7e7wihazus`/`llhwztponw` · `8956e17`).
 
 ## 매대와 검색
 

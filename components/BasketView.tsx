@@ -31,11 +31,11 @@ export interface CatalogEntry {
   confirmed: number;
   scanNeeded: number;
   verified: boolean;
-  /** 재확인 비교용 식약처 공개 DB 메타 */
+  /** v8.2 — 재확인 비교용 식약처 공개 DB 메타 */
   dbSourceDate?: string | null;
   dbMatch?: 'exact' | 'contains' | null;
   dbBasis?: string | null;
-  /** 질문별 기준 주(2026-12-20) 응답 중 이 제품 엔티티가 붙은 답변 수 */
+  /** v8.2 — 질문별 기준 주(2026-12-20) 응답 중 이 제품 엔티티가 붙은 답변 수 */
   baselineMentions?: Record<string, number>;
 }
 
@@ -53,11 +53,11 @@ interface Props {
   catalog: Record<string, CatalogEntry>;
   week: string;
   siteUrl: string;
-  /** /api 조회가 실패해도 기준 주 통계로 비교할 수 있게 서버에서 넘긴다 */
+  /** v8.2 — /api 조회가 실패해도 기준 주 통계로 비교할 수 있게 서버에서 넘긴다 */
   questionBaseline?: Record<string, QuestionBaseline>;
 }
 
-const SOURCE_LABEL = { live: '실시간 조회', cache: '최근 정상 조회', edition: '최근 정상 조회', snapshot: '스냅샷 기준일' } as const;
+const SOURCE_LABEL = { live: '실시간 조회', cache: '최근 정상 조회', snapshot: '스냅샷 기준일' } as const;
 
 /** 장바구니 — localStorage에만 저장 (계정 없음). 읽기 실패 시 [다시 시도] 안내. */
 export function BasketView({ catalog, week, siteUrl, questionBaseline = {} }: Props) {
@@ -154,7 +154,7 @@ export function BasketView({ catalog, week, siteUrl, questionBaseline = {} }: Pr
     }
   };
 
-  /** 「이번 주, 내 선택 다시 뒤집기」: /api/genrank/{slug} 를 그대로 호출해 같은 기준으로 다시 대조한다. */
+  /** v8.2 — 「이번 주, 내 선택 다시 뒤집기」: /api/genrank/{slug} 를 그대로 호출해 같은 기준으로 다시 대조한다. */
   const runRecheck = async (it: BasketItem) => {
     const entry = catalog[it.slug];
     const qSlug = it.questionSlug ?? entry?.questionSlug ?? '';
@@ -233,16 +233,7 @@ export function BasketView({ catalog, week, siteUrl, questionBaseline = {} }: Pr
       },
       baseline: base,
       live: livePayload
-        ? {
-            week: livePayload.week,
-            source: livePayload.source,
-            reason: livePayload.reason,
-            rows: livePayload.rows ?? [],
-            baseline: livePayload.baseline,
-            // v9 — 방법론·모델 집합·단위 검증(6→8 모델 전환·다른 roster를 자동 비교하지 않는다)
-            modelIds: livePayload.roster?.map((m) => m.modelId),
-            methodology: livePayload.methodology,
-          }
+        ? { week: livePayload.week, source: livePayload.source, reason: livePayload.reason, rows: livePayload.rows ?? [], baseline: livePayload.baseline }
         : null,
       fetchError,
       checkedAt: new Date().toISOString(),
@@ -275,7 +266,7 @@ export function BasketView({ catalog, week, siteUrl, questionBaseline = {} }: Pr
     }
   };
 
-  /** 재확인에서 사용자가 직접 고른 결정을 저장 (이유·확인일 보존, 새로고침 유지). */
+  /** v8.2 — 재확인에서 사용자가 직접 고른 결정을 저장 (이유·확인일 보존, 새로고침 유지). */
   const applyRecheckDecision = (it: BasketItem, choice: BasketDecision) => {
     try {
       setItems(
@@ -398,7 +389,7 @@ export function BasketView({ catalog, week, siteUrl, questionBaseline = {} }: Pr
                         </span>
                       </span>
                       {it.decision ? (
-                        /* 저장 결정 카드: 세 날짜 분리 + 「이번 주 다시 확인」 */
+                        /* v8.2 — 저장 결정 카드: 세 날짜 분리 + 「이번 주 다시 확인」 */
                         <div className="v82-recheck" data-testid={`recheck-panel-${it.slug}`}>
                           <p className="v82-recheck-dates" data-testid={`basket-dates-${it.slug}`}>
                             비교 기준 주 {baselineWeek} GenRank 비교 · 식약처 DB 기준일 {dbDate ?? '미표기'} · 이번 주 API {checkedWeek ?? '확인 전'}

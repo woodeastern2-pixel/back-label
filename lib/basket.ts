@@ -19,7 +19,7 @@ export interface BasketItem {
   decision?: BasketDecision;
   /** v8 — 어떤 기준(당류·열량·감미료)으로 결정했는지 */
   criterion?: BasketCriterion;
-  /* ---------- 「이번 주, 내 선택 다시 뒤집기」 선택 필드 (구형 저장은 그대로 유효) ---------- */
+  /* ---------- v8.2 — 「이번 주, 내 선택 다시 뒤집기」 선택 필드 (구형 저장은 그대로 유효) ---------- */
   /** 결정이 나온 GenRank 질문 slug */
   questionSlug?: string;
   /** 비교한 A·B 제품 slug (정확한 두 제품) */
@@ -158,7 +158,7 @@ export interface BasketCheckPatch {
   lastCheckFingerprint?: string;
 }
 
-/** ‘이번 주 다시 확인’ 결과를 저장한다. 기존 필드(이유·결정·기준·짝·구형 데이터)는 손실 없이 그대로 둔다. */
+/** v8.2 — ‘이번 주 다시 확인’ 결과를 저장한다. 기존 필드(이유·결정·기준·짝·구형 데이터)는 손실 없이 그대로 둔다. */
 export function setBasketCheck(slug: string, patch: BasketCheckPatch): BasketItem[] {
   const next = readBasket().map((x) => {
     if (x.slug !== slug) return x;
@@ -176,7 +176,7 @@ export function setBasketCheck(slug: string, patch: BasketCheckPatch): BasketIte
   return next;
 }
 
-/** 재확인 뒤 사용자가 직접 ‘변경/유지/보류’를 다시 정해 저장한다. 이유·확인 기록·짝 필드는 보존. */
+/** v8.2 — 재확인 뒤 사용자가 직접 ‘변경/유지/보류’를 다시 정해 저장한다. 이유·확인 기록·짝 필드는 보존. */
 export function updateBasketDecision(
   slug: string,
   decision: BasketDecision,

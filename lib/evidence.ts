@@ -1,4 +1,4 @@
-/** v10 — 버전·커밋·테스트 수·시연 영상 등 출처 및 검증 메타데이터 (data/evidence.json 단일 출처). */
+/** v8.2 — 버전·커밋·테스트 수·시연 영상 등 출처 및 검증 메타데이터 (data/evidence.json 단일 출처). */
 import raw from '@/data/evidence.json';
 
 export interface EvidenceMeta {

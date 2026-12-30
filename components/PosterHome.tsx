@@ -1,342 +1,328 @@
 'use client';
 
 import Link from 'next/link';
-import { V91Search } from './V91Search';
-import { V91Card } from './V91Card';
-import type { V91HomeModel } from '@/lib/v91-types';
-import type { V10Chip } from '@/lib/v10-categories';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { GroupKey } from '@/lib/types';
+import type { ShelfProduct } from '@/lib/snapshot';
+import type { WeeklyApiResult } from '@/lib/genrankApi';
+import type { FactLine, ShelfTabKey } from '@/lib/aisle';
+import type { SafetyTotals } from '@/lib/parentCheck';
+import { pickPartner } from '@/lib/safetyPin';
+import { V81_COPY, buildDecisionPair } from '@/lib/decision';
+import type { DiscoveryInitial } from '@/lib/liveDiscovery';
+import { genrankQuestionUrl } from '@/lib/slug';
+import { HomeSearch, type Review } from './HomeSearch';
+import { AisleShelf } from './AisleShelf';
+import { DecisionSticker } from './DecisionSticker';
+import { LiveDiscovery, type DiscoveryFallback, type LiveDiscoveryState } from './LiveDiscovery';
+
+export interface PinQuestion {
+  text: string;
+  genrankUrl: string;
+}
 
 export interface PosterHomeProps {
-  model: V91HomeModel | null;
-  /** 「내가 든 제품 찾기」 이름 검색용 압축 목록 [slug, name, 압축 영양값] — 1,413개 */
-  searchIndex: [string, string, string][];
-  /** v10 — 간식 카테고리 칩(실제 데이터가 있는 질문만) */
-  chips: V10Chip[];
+  products: ShelfProduct[];
+  tabCounts: Record<ShelfTabKey, number>;
+  week: string;
+  factsByGroup: Record<GroupKey, FactLine>;
+  totals: { models: number; questions: number; answers: number };
+  dbNote: string;
+  /** v8.1 — 식약처 공개 DB 영양성분 기준일 (snapshot 제품의 sourceDate) */
+  dbSourceDate?: string | null;
+  examples: { slug: string; short: string }[];
+  questions: Record<string, PinQuestion>;
+  /** 질문별 제품 순서(GenRank 응답 순) — A의 비교 상대(B)를 같은 질문 안에서 고르는 데 쓴다 */
+  questionProducts: Record<string, string[]>;
+  /** 질문별 스냅샷 집계 — 기준 주 스냅샷 폴백 표기용 */
+  questionStats: Record<string, DiscoveryFallback>;
+  /** v8 — 첫 HTML(SSR)에 바로 그릴 스냅샷 기준 주 발견 데이터 (기본 질문) */
+  discoveryInitial: DiscoveryInitial | null;
+  siteUrl: string;
+  review: Review;
+  safetyTotals: SafetyTotals;
 }
 
-/** ISO 시각 → KST 'YYYY-MM-DD HH:MM' */
-function capturedLabel(iso: string): string {
-  const t = Date.parse(String(iso ?? ''));
-  if (!Number.isFinite(t)) return '';
-  const k = new Date(t + 9 * 3600 * 1000).toISOString();
-  return `${k.slice(0, 10)} ${k.slice(11, 16)} KST`;
+function ArrowDown() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M10 3v13M4.5 10.5L10 16l5.5-5.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
-/**
- * v10 첫 화면 「AI 6곳, 어떤 ○○을/를 말했을까?」.
- * 질문 한 줄(주인공) → 다정한 설명 한 줄 + ⓘ(부모용 3줄 요약 → 출처·방법론·한계·뉴스)
- * → 간식 카테고리 칩 → 「내가 든 제품 찾기」 검색·뒷면 찍기
- * → 「이 질문에서 AI가 말한 N개 중 3개를 먼저 보여 드려요」 + 선정 기준 + 카드 3개 + 「나머지 N개 모두 보기」
- * → 카드를 누르면 AI 원문(경고 문구 위)·인용·영양(100ml당 표시)·내 목록 담기·비교 담기·내 아이 기준 하이라이트.
- * 값은 전부 서버에서 판별 JSON/스냅샷과 식약처 공개 DB로 만든 model에서 온다(지어낸 값 0).
- */
-export function PosterHome({ model, searchIndex, chips }: PosterHomeProps) {
-  if (!model) {
-    return (
-      <div className="v91-home" data-testid="v9-home">
-        <div className="v91-sheet">
-          <h1 className="v91-q">AI 6곳, 어떤 아이스크림을 말했을까?</h1>
-          <p className="v91-lede">지금 표시할 2026-12-27 판 응답을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</p>
-        </div>
-      </div>
-    );
-  }
+export function PosterHome({
+  products,
+  tabCounts,
+  week,
+  factsByGroup,
+  totals,
+  dbNote,
+  dbSourceDate,
+  examples,
+  questions,
+  questionProducts,
+  questionStats,
+  discoveryInitial,
+  siteUrl,
+  review,
+  safetyTotals,
+}: PosterHomeProps) {
+  const [aSlug, setASlug] = useState(examples[0]?.slug ?? products[0]?.slug ?? '');
+  const [bSlug, setBSlug] = useState<string | null>(null);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const ticketWrap = useRef<HTMLDivElement>(null);
 
-  const { question, cards, news, catalog, rankExample, entities, totalEntities } = model;
-  const restCount = Math.max(0, totalEntities - cards.length);
-  const captured = capturedLabel(model.capturedAt);
-  const exactDb = cards.find((c) => c.db.exact)?.db ?? null;
-  const basisWord = exactDb?.basis ? `${exactDb.basis}당` : '100ml당';
-  const hasTypeBreakdown = news.shoppingPortal + news.public > 0;
-  const isSnapshot = model.sourceKind === 'snapshot';
+  // 데스크톱은 첫 화면에 공간이 있어 검색·예시를 펼쳐 둔다. 모바일은 접힌 채로 시작(토글 44px).
+  useEffect(() => {
+    try {
+      if (window.matchMedia('(min-width: 1081px)').matches) setToolsOpen(true);
+    } catch {
+      /* noop */
+    }
+  }, []);
+
+  // 공유 링크(?a=&b=)로 들어오면 그 짝을 그대로 연다.
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const qa = sp.get('a');
+    const qb = sp.get('b');
+    if (qa && products.some((p) => p.slug === qa)) {
+      setASlug(qa);
+      setBSlug(qb && qb !== qa && products.some((p) => p.slug === qb) ? qb : null);
+    }
+  }, [products]);
+
+  const a = products.find((p) => p.slug === aSlug) ?? products[0];
+  const b = useMemo(() => {
+    const picked = bSlug ? products.find((p) => p.slug === bSlug && p.slug !== a.slug) ?? null : null;
+    return picked ?? pickPartner(products, a, questionProducts);
+  }, [products, a, bSlug, questionProducts]);
+
+  const questionSlug = a.quote?.questionSlug ?? a.questions[0] ?? '';
+  const qInfo = questions[questionSlug];
+  const questionText = qInfo?.text ?? a.quote?.questionText ?? '질문 원문 없음';
+  const genrankUrl = qInfo?.genrankUrl ?? (questionSlug ? genrankQuestionUrl(questionSlug) : '');
+  const fallback: DiscoveryFallback = questionStats[questionSlug] ?? {
+    answers: totals.answers,
+    kcal: 0,
+    sugar: 0,
+    sodium: 0,
+    sweetener: 0,
+    origin: 0,
+  };
+
+  // v8.1 — 이번 주 실시간 응답은 홈에서 한 번만 조회해 발견 블록과 결정 스티커가 같이 쓴다.
+  const [live, setLive] = useState<WeeklyApiResult | null>(null);
+  const [liveFailed, setLiveFailed] = useState('');
+  const [liveAttempt, setLiveAttempt] = useState(0);
+  useEffect(() => {
+    if (!questionSlug) return;
+    const abort = new AbortController();
+    let active = true;
+    setLiveFailed('');
+    const timer = setTimeout(() => abort.abort(), 7000);
+    fetch('/api/genrank/' + encodeURIComponent(questionSlug), { signal: abort.signal })
+      .then(async (r) => {
+        if (!r.ok) throw new Error();
+        const payload: WeeklyApiResult = await r.json();
+        if (payload.slug !== questionSlug || !payload.rows?.length) throw new Error();
+        if (active) setLive(payload);
+      })
+      .catch(() => {
+        if (active) setLiveFailed(abort.signal.aborted ? 'timeout' : 'unavailable');
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      active = false;
+      abort.abort();
+      clearTimeout(timer);
+    };
+  }, [questionSlug, liveAttempt]);
+
+  const liveState: LiveDiscoveryState = useMemo(
+    () => ({ live, failed: liveFailed, retry: () => setLiveAttempt((n) => n + 1) }),
+    [live, liveFailed],
+  );
+  const liveForQuestion = live && live.slug === questionSlug ? live : null;
+
+  const pair = useMemo(
+    () => (b ? buildDecisionPair({ a, b, week, questionSlug, questionText, genrankUrl }) : null),
+    [a, b, week, questionSlug, questionText, genrankUrl],
+  );
+
+  const reasons = Object.values(review);
+  const candidates = reasons.filter((reason) => reason === 'candidate').length;
+  const unmatched = products.length - tabCounts.db;
+  const guardExample = products.find((p) => p.slug === '죠스바-제로' && !p.mfds.nutrition);
+
+  const revealTicket = () => {
+    requestAnimationFrame(() => {
+      ticketWrap.current?.focus({ preventScroll: true });
+      ticketWrap.current?.scrollIntoView({ block: 'nearest' });
+    });
+  };
+  const closeToolsIfMobile = () => {
+    try {
+      if (window.matchMedia('(max-width: 1080px)').matches) setToolsOpen(false);
+    } catch {
+      /* noop */
+    }
+  };
+  const pickResult = (p: ShelfProduct) => {
+    setASlug(p.slug);
+    setBSlug(null);
+    closeToolsIfMobile();
+    revealTicket();
+  };
+  const pickExample = (slug: string) => {
+    setASlug(slug);
+    setBSlug(null);
+    closeToolsIfMobile();
+    revealTicket();
+  };
+  const swap = () => {
+    if (!b) return;
+    const next = b.slug;
+    setASlug(next);
+    setBSlug(a.slug);
+  };
 
   return (
-    <div
-      className="v91-home"
-      data-testid="v9-home"
-      data-variant="v10"
-      data-category={model.categoryKey}
-      data-source={model.sourceKind}
-      data-week={model.week}
-      data-methodology={model.methodology}
-    >
-      <div className="v91-sheet">
-        <header className="v91-hero">
-          <p className="v91-kicker">아이 간식 · AI 추천 관찰</p>
-          <h1 className="v91-q" data-testid="v91-question">
-            {model.title}
-          </h1>
-          <div className="v91-lede-row">
-            <p className="v91-lede" data-testid="v91-lede">
-              AI가 말한 횟수예요. 건강 순위는 아니에요.
+    <div className="v8-home v5-home v81-home" data-testid="v5-home">
+      <section className="v8-hero" data-testid="v5-hero" aria-labelledby="v5-hero-title">
+        <div className="v8-paper">
+          <div className="v8-lead">
+            <p className="v8-overline">
+              GenRank.com {week} 측정 · 식약처 DB{dbSourceDate ? ` 기준일 ${dbSourceDate}` : ''}
             </p>
-            <details className="v91-info" data-testid="v91-info">
-              <summary data-testid="v91-info-toggle" aria-label="출처와 주의사항 보기">
-                <span className="v91-info-mark" aria-hidden="true">
-                  ⓘ
-                </span>{' '}
-                자세히
-              </summary>
-              <div className="v91-info-body" data-testid="v91-info-body">
-                <section className="v91-tldr" data-testid="v91-tldr">
-                  <h2>부모용 3줄 요약</h2>
-                  <ol>
-                    <li data-testid="v91-tldr-1">
-                      AI {model.totalModels}곳에 “{question.text}”라고 물었어요.
-                    </li>
-                    <li data-testid="v91-tldr-2">
-                      이 질문의 AI 답변에 제품 이름 {totalEntities}개가 나왔고, 그중 {cards.length}개({model.selectionBasis})를 먼저
-                      보여 드려요. 나머지 {restCount}개는 아래 ‘모두 보기’에서 볼 수 있어요.
-                    </li>
-                    <li data-testid="v91-tldr-3">
-                      영양 숫자는 식약처 공개 DB(기준일 {model.dbDate})의 {basisWord} 값(포장 1개 분량 아님)이고, AI가 말한
-                      당알코올·건강 관련 주장은 확인하지 않았어요.
-                    </li>
-                  </ol>
-                </section>
+            <h1 className="v8-title" id="v5-hero-title" data-testid="v5-hero-title">
+              뒤집으면,{' '}
+              <br className="v81-br" />
+              내 선택이 달라진다
+            </h1>
+            <p className="v8-sub v81-copy" data-testid="v5-hero-sub">
+              {V81_COPY}
+            </p>
 
-                <div className="v91-info-grid">
-                  <section>
-                    <h2>출처와 기준</h2>
-                    <p>
-                      GenRank.com {isSnapshot ? '스냅샷' : 'API v2'} · 질문 “{question.text}”
-                    </p>
-                    <p className="v91-info-url">
-                      <a href={question.url} target="_blank" rel="noopener noreferrer" data-testid="v91-question-url">
-                        {question.url} ↗
-                      </a>
-                    </p>
-                    <ul className="v91-date-list" data-testid="v91-date-labels">
-                      <li>
-                        <b>GenRank 판</b> {model.week}
-                      </li>
-                      <li>
-                        <b>방법론</b> {model.methodology}
-                      </li>
-                      <li>
-                        <b>식약처 DB 기준일</b> {model.dbDate}
-                      </li>
-                    </ul>
-                    <p>
-                      응답 {model.okModels}/{model.totalModels}곳 정상
-                      {captured ? ` · ${isSnapshot ? '스냅샷 JSON 빌드' : '실측'} ${captured}` : ''} · 출처: GenRank.com
-                    </p>
-                    <p>
-                      식약처 공개 DB(전국통합식품영양성분정보) · 이름이 정확히 일치할 때만 숫자로 보여 주고,
-                      {basisWord} 기준이며 포장 1개 분량이 아니에요.
-                    </p>
-                    {isSnapshot ? (
-                      <p className="v91-info-scope" data-testid="v91-snapshot-note">
-                        이 간식 카테고리 질문은 배포에 포함된 {model.week} GenRank 판 스냅샷(방법론 {model.methodology})이에요. 아이스크림
-                        질문만 2026-12-27 판(방법론 7.3) 실측이에요.
-                      </p>
-                    ) : (
-                      <p className="v91-info-scope" data-testid="v91-other-category-note">
-                        다른 간식 카테고리 칩은 배포에 포함된 이전 판 스냅샷으로 보여 주며, 각 화면에 GenRank 판·방법론을 나눠 표시해요.
-                      </p>
-                    )}
-                    {rankExample ? (
-                      <p>
-                        GenRank 노출 순위(예: {rankExample.productName} {rankExample.rank}위/{rankExample.total} ·{' '}
-                        {rankExample.categoryName})는 영양·품질 순위가 아니고, 판마다 분모와 방법론이 달라요.
-                      </p>
-                    ) : null}
-                  </section>
-
-                  <section>
-                    <h2>알아 두세요</h2>
-                    <ul>
-                      <li>
-                        숫자는 AI {model.totalModels}곳이 이 질문의 답변에서 제품 이름을 말한 횟수예요. 영양·품질·건강 순위가
-                        아니에요.
-                      </li>
-                      <li>
-                        이 질문에서 나온 제품 이름 {totalEntities}개는 답변 속 엔티티예요. 같은 규격의 포장 제품 {totalEntities}개라는
-                        뜻은 아니에요.
-                      </li>
-                      <li>안 나온 제품이 위험하거나 품질이 나쁘다는 뜻은 아니에요.</li>
-                      <li>등장 순번은 답변 안 순서일 뿐, 추천 1순위(선호)가 아니에요.</li>
-                      <li>인용은 질문 전체 답변에 붙은 인용이에요. 특정 제품 하나의 근거로만 보지 않아요.</li>
-                      <li>
-                        AI 인용은 답변 원문이에요. 당알코올·건강 관련 주장은 확인하지 않았어요. 이름이 정확히 맞지 않으면(맛 묶음 등)
-                        숫자 대신 “맛별 상이 · 포장 확인”으로 적어요.
-                      </li>
-                    </ul>
-                  </section>
-
-                  <section>
-                    <h2>뉴스 인사이트</h2>
-                    <p className="v91-info-news-head">{news.headline}</p>
-                    <p>{news.detail}</p>
-                    <p className="v91-info-scope">{news.scopeNote}</p>
-                  </section>
-                </div>
-                <p className="v91-info-foot">
-                  더 보기 — <Link href="/verify">출처 및 검증</Link> · <Link href="/states">상태 안내 7종</Link> ·{' '}
-                  <Link href="/p">전체 제품 {catalog.products.toLocaleString('ko-KR')}개</Link> ·{' '}
-                  <Link href="/facts">찾아낸 사실</Link> · <Link href="/compare">두 제품 비교</Link> · 식약처 DB 이름 일치{' '}
-                  {catalog.dbMatched}개 · 질문 {catalog.questions}개 · 답변 {catalog.answers}개
-                </p>
-              </div>
-            </details>
-          </div>
-        </header>
-
-        <nav className="v10-chips" aria-label="간식 카테고리" data-testid="v10-chips">
-          {chips.map((c) => (
-            <Link
-              key={c.key}
-              href={c.href}
-              className={`v10-chip${c.active ? ' is-active' : ''}`}
-              aria-current={c.active ? 'page' : undefined}
-              data-testid={`v10-chip-${c.key}`}
+            {/* v8.1 — 390×844 첫 폴드에는 설명 한 줄·기준 탭·빈칸 둘·결정 CTA만. 검색·예시는 접기(토글 44px) */}
+            <details
+              className="v81-more"
+              data-testid="more-tools"
+              open={toolsOpen}
+              onToggle={(e) => setToolsOpen(e.currentTarget.open)}
             >
-              {c.label}
-            </Link>
-          ))}
-        </nav>
-
-        <section className="v91-find" aria-label="내가 든 제품 찾기">
-          <V91Search index={searchIndex} />
-        </section>
-
-        <section className="v91-cards" aria-labelledby="v91-cards-title">
-          <div className="v91-cards-head">
-            <h2 id="v91-cards-title" data-testid="v91-cards-title">
-              이 질문에서 AI가 말한 {totalEntities}개 중 {cards.length}개를 먼저 보여 드려요
-            </h2>
-            <p className="v91-cards-sub" data-testid="v91-cards-sub">
-              <span data-testid="v91-selection-basis">{model.selectionBasis}</span>
-              <span aria-hidden="true"> · </span>
-              <span>{`GenRank 판 ${model.week} · 방법론 ${model.methodology}`}</span>
-            </p>
-          </div>
-          <ul className="v91-card-list">
-            {cards.map((c) => (
-              <li key={c.slug}>
-                <V91Card card={c} week={model.week} />
-              </li>
-            ))}
-          </ul>
-
-          {restCount > 0 ? (
-            <details className="v91-all" data-testid="v91-all-entities">
-              <summary data-testid="v91-all-toggle">
-                <span>나머지 {restCount}개 모두 보기 →</span>
-                <span className="v91-all-count">{`전체 ${totalEntities}개`}</span>
+              <summary className="v81-more-toggle" data-testid="more-toggle">
+                <span className="v81-more-label">
+                  다른 간식 찾기 <i>검색 · 예시 {examples.length}개 · 매대 {products.length.toLocaleString()}개</i>
+                </span>
+                <span className="v81-more-caret" aria-hidden="true">
+                  ▾
+                </span>
               </summary>
-              <div className="v91-all-body">
-                <p className="v91-all-note" data-testid="v91-all-note">
-                  이 질문에서 AI {model.okModels}곳의 답변에 이름이 나온 제품 엔티티 {totalEntities}개(총{' '}
-                  {model.totalEntityMentions}회 언급) 전체 목록이에요. 위 카드 {cards.length}개를 포함하며, 같은 규격의 포장 제품{' '}
-                  {totalEntities}개라는 뜻은 아니에요.
-                </p>
-                <ol className="v91-all-list">
-                  {entities.map((e, i) => (
-                    <li
-                      key={e.slug}
-                      className={`v91-all-row${e.selected ? ' is-selected' : ''}`}
-                      data-testid={`v91-entity-row-${i}`}
-                      data-selected={e.selected ? '1' : '0'}
+              <div className="v81-more-body">
+                <HomeSearch products={products} review={review} onPick={pickResult} />
+                <div className="v8-examples" data-testid="example-chips" role="group" aria-label="검증된 예시 간식 — 눌러서 비교">
+                  <span className="v8-examples-k">검증된 예시</span>
+                  {examples.map((p) => (
+                    <button
+                      key={p.slug}
+                      type="button"
+                      data-testid={`hero-pick-${p.slug}`}
+                      aria-pressed={p.slug === a.slug}
+                      className={`v8-ex-chip${p.slug === a.slug ? ' is-on' : ''}`}
+                      onClick={() => pickExample(p.slug)}
                     >
-                      <span className="v91-all-idx" aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      <div className="v91-all-main">
-                        <span className="v91-all-name">
-                          {e.name}
-                          {e.selected ? <em className="v91-all-picked">위 카드</em> : null}
-                        </span>
-                        <span className="v91-all-meta">
-                          {`${model.totalModels}곳 중 ${e.mentionCount}곳 · ${e.modelNames.join(' · ')}`}
-                        </span>
-                        <span className="v91-all-meta">
-                          {e.dbExact
-                            ? `식약처 이름 일치${e.dbBasis ? ` · ${e.dbBasis}` : ''}`
-                            : e.grouped
-                              ? '식약처 이름 일치 없음 · 묶음 이름'
-                              : '식약처 이름 일치 없음'}
-                          {e.productHref ? (
-                            <>
-                              {' · '}
-                              <Link href={e.productHref} className="v91-all-link" data-testid={`v91-entity-link-${i}`}>
-                                제품 페이지 →
-                              </Link>
-                            </>
-                          ) : null}
-                        </span>
-                      </div>
-                    </li>
+                      {p.short}
+                    </button>
                   ))}
+                </div>
+                <ol className="v8-how" data-testid="hero-steps" aria-label="뒷면 스티커로 고르는 순서">
+                  <li>
+                    <span className="v8-step-no">1</span> 기준 하나 고르기
+                  </li>
+                  <li>
+                    <span className="v8-step-no">2</span> 빈칸 눌러 뒤집기
+                  </li>
+                  <li>
+                    <span className="v8-step-no">3</span> 후보 변경 · 유지 · 확인 보류
+                  </li>
                 </ol>
+                <div className="v8-lead-links">
+                  <Link href="/scan" className="v8-lead-cta" data-testid="v5-hero-cta">
+                    내 간식 뒷면 찍기
+                  </Link>
+                  <a href="#shelf" className="v8-lead-link">
+                    {products.length.toLocaleString()}개 매대 보기 <ArrowDown />
+                  </a>
+                </div>
               </div>
             </details>
-          ) : null}
-        </section>
-
-        <p className="v91-news-line" data-testid="v91-news-line">
-          {hasTypeBreakdown ? (
-            <>
-              <b>뉴스 인사이트</b> — 이 질문 인용 {news.total}건 중 쇼핑·포털 {news.shoppingPortal}건({news.shoppingPortalPct}%) ·
-              질문 1개 · {model.week} 판 한정
-            </>
-          ) : (
-            <>
-              <b>뉴스 인사이트</b> — 이 질문 인용 {news.total}건 · 질문 1개 · {model.week} 판 한정 (이 스냅샷에는 인용 유형 분류가
-              없어요)
-            </>
-          )}
-        </p>
-
-        <nav className="v91-links" aria-label="더 보기">
-          <Link href="/p">전체 제품 {catalog.products.toLocaleString('ko-KR')}개</Link>
-          <Link href="/facts">찾아낸 사실</Link>
-          <Link href="/compare" data-testid="v10-compare-link">
-            두 제품 비교
-          </Link>
-          <Link href="/basket">내 목록</Link>
-          <Link href="/verify">출처 및 검증</Link>
-          <a href="/api/og?type=v9" data-testid="v91-share-png" download="back-label-v10.png">
-            공유 이미지
-          </a>
-        </nav>
-
-        <noscript>
-          <div className="v91-noscript" data-testid="v91-noscript">
-            <h2>{model.title} (JavaScript 없이)</h2>
-            <p>
-              AI가 말한 횟수예요. 건강 순위는 아니에요. — 이 질문에서 AI가 말한 {totalEntities}개 중 {cards.length}개(
-              {model.selectionBasis})를 먼저 보여 드려요.
-            </p>
-            <p>
-              질문: {question.text} · {question.url} · GenRank 판 {model.week} · 방법론 {model.methodology} · 출처: GenRank.com
-            </p>
-            <ul>
-              {cards.map((c) => (
-                <li key={c.slug}>
-                  {`${c.name} — ${c.totalModels}곳 중 ${c.mentionCount}곳`}
-                  {c.mentions.length ? ` (${c.mentions.map((m) => m.modelName).join(' · ')})` : ''}
-                  {c.db.exact
-                    ? ` · 식약처 공개 DB ${c.db.basis ?? ''}당 · 당류 ${c.db.sugar} g · 열량 ${c.db.kcal} kcal · 나트륨 ${c.db.sodium} mg · 포장 1개 분량 아님 (기준일 ${c.db.date})`
-                    : ` · 식약처 공개 DB 정확 일치 없음 · 당류·열량 ${c.db.notExactNote ?? '포장 확인'} · ${c.groupedNote ?? '포장에서 확인해 주세요'}`}
-                </li>
-              ))}
-            </ul>
-            {restCount > 0 ? (
-              <p data-testid="v91-noscript-rest">
-                {`나머지 ${restCount}개: ${entities
-                  .filter((e) => !e.selected)
-                  .map((e) => `${e.name}(${e.mentionCount}곳)`)
-                  .join(', ')}`}
-              </p>
-            ) : null}
-            <p>
-              {`뉴스 인사이트: ${news.headline} — ${news.detail} ${news.scopeNote}`}
-            </p>
-            <p>{`식약처 공개 DB 기준일 ${model.dbDate} · ${model.week} 판 한정 · 뒷면 스티커`}</p>
           </div>
-        </noscript>
+
+          <div className="v8-ticket-wrap" ref={ticketWrap} tabIndex={-1}>
+            {pair ? (
+              <DecisionSticker
+                pair={pair}
+                week={week}
+                siteUrl={siteUrl}
+                onSwap={swap}
+                live={liveForQuestion}
+                liveFailed={Boolean(liveFailed)}
+              />
+            ) : (
+              <p className="v8-empty">비교할 제품을 찾지 못했습니다. 위에서 다른 간식을 검색해 보세요.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <div className="v8-discovery-band">
+        <div className="home-weekly v8-weekly">
+          <LiveDiscovery
+            questionSlug={questionSlug}
+            questionText={questionText}
+            genrankUrl={genrankUrl}
+            week={week}
+            fallback={fallback}
+            initial={discoveryInitial}
+            pinProducts={b ? [a, b] : [a]}
+            liveState={liveState}
+          />
+        </div>
       </div>
+
+      <section className="v5-shelf v8-shelf" id="shelf" aria-labelledby="v5-shelf-title">
+        <div className="v5-shelf-head">
+          <h2 className="v5-shelf-title" id="v5-shelf-title">
+            매대에서 골라 보세요
+          </h2>
+          <p className="v5-shelf-sub" data-testid="shelf-sub">
+            식약처 DB와 이름이 일치한 <b data-testid="shelf-sub-db">{tabCounts.db.toLocaleString()}개</b>에만 확인 배지를 붙였어요. 나머지{' '}
+            {unmatched.toLocaleString()}개는 영양 수치를 비워 두었습니다.
+          </p>
+          <div className="home-coverage">
+            <span>유사한 이름 {candidates}개</span>
+            <span>두 글자 이하 {reasons.length - candidates}개</span>
+            <span>일치하는 이름 없음 {(unmatched - reasons.length).toLocaleString()}개</span>
+            {guardExample && (
+              <button type="button" onClick={() => pickResult(guardExample)}>
+                죠스바 제로에 일반 죠스바 수치를 쓰지 않은 이유 →
+              </button>
+            )}
+          </div>
+        </div>
+        <AisleShelf
+          embedded
+          products={products}
+          tabCounts={tabCounts}
+          week={week}
+          factsByGroup={factsByGroup}
+          totals={totals}
+          dbNote={dbNote}
+          safetyTotals={safetyTotals}
+        />
+      </section>
     </div>
   );
 }

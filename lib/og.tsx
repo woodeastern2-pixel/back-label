@@ -3,8 +3,6 @@ import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import { snapshot, productMap, questionMap } from './snapshot';
 import { nutritionKcalText, nutritionOriginText, nutritionSugarText } from './publicDb';
-import { buildV91HomeModel } from './v91-home';
-import type { V91HomeModel } from './v91-types';
 import type { Product, Question } from './types';
 
 /** 동적 og:image (1200×630) v2 모던 클린 — KS X 1001 + 스냅샷 글자를 담은 Noto Sans KR 서브셋(assets/fonts/NotoSansKR-og.ttf). */
@@ -398,140 +396,10 @@ function HomeOg() {
   );
 }
 
-function V91Dots({ dots }: { dots: V91HomeModel['cards'][number]['dots'] }) {
-  return (
-    <div style={{ display: 'flex', gap: 6, marginTop: 5 }}>
-      {dots.map((d, i) => (
-        <div
-          key={i}
-          style={{
-            display: 'flex',
-            width: 13,
-            height: 13,
-            borderRadius: 7,
-            backgroundColor: d.mentioned ? INK : '#D8D1C2',
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/** v9.1 공유 PNG — 질문 한 줄 + 제품 3개(이름 · 점 6개 · 핵심 숫자) + 출처 한 줄. 작은 글씨 빽빽한 카드 금지. */
-function V91Og({ model }: { model: V91HomeModel }) {
-  const PAPER = '#F5F1E8';
-  const CARD = '#FBF8F1';
-  const INK = '#171713';
-  const SOFT = '#4A463D';
-  const STAMP = '#A52C20';
-  const RULE = '#CFC7B6';
-  return (
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        backgroundColor: PAPER,
-        color: INK,
-        padding: '30px 52px 24px',
-        fontFamily: FAMILY,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ display: 'flex', width: 34, height: 34, backgroundColor: INK, borderRadius: 8 }} />
-          <div style={{ display: 'flex', fontSize: 26, fontWeight: 900, letterSpacing: -0.8 }}>뒷면 스티커</div>
-        </div>
-        <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, color: SOFT }}>
-          출처: GenRank.com · {model.week} 판 · 방법론 {model.methodology}
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', fontSize: 54, fontWeight: 900, letterSpacing: -1.8, lineHeight: 1.16, marginTop: 16 }}>
-        {model.title}
-      </div>
-      <div style={{ display: 'flex', fontSize: 23, fontWeight: 700, color: SOFT, marginTop: 6 }}>
-        AI가 말한 횟수예요. 건강 순위는 아니에요.
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 13, marginTop: 22 }}>
-        {model.cards.map((c) => (
-          <div
-            key={c.slug}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              backgroundColor: CARD,
-              borderRadius: 16,
-              padding: '14px 22px',
-              gap: 18,
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', width: 420, flexShrink: 0 }}>
-              <div style={{ display: 'flex', fontSize: 28, fontWeight: 900, letterSpacing: -0.6, lineHeight: 1.2 }}>
-                {cut(c.name, 30)}
-              </div>
-              <div style={{ display: 'flex', fontSize: 16, fontWeight: 700, color: SOFT, marginTop: 2 }}>
-                {c.db.exact
-                  ? `식약처 공개 DB · ${c.db.basis ?? ''}당 · 포장 1개 분량 아님 · ${c.db.date}`
-                  : '식약처 공개 DB · 이름 정확 일치 없음 · 포장 확인'}
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', width: 190, flexShrink: 0 }}>
-              <div style={{ display: 'flex', fontSize: 24, fontWeight: 900, color: STAMP }}>
-                {`${c.totalModels}곳 중 ${c.mentionCount}곳`}
-              </div>
-              <V91Dots dots={c.dots} />
-            </div>
-            <div style={{ display: 'flex', flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 12 }}>
-              {c.db.exact ? (
-                <>
-                  <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, color: SOFT }}>당류</div>
-                  <div style={{ display: 'flex', fontSize: 34, fontWeight: 900, letterSpacing: -0.8, color: INK }}>
-                    {`${c.db.sugar} g`}
-                  </div>
-                  <div style={{ display: 'flex', fontSize: 19, fontWeight: 700, color: SOFT, marginLeft: 6 }}>열량</div>
-                  <div style={{ display: 'flex', fontSize: 34, fontWeight: 900, letterSpacing: -0.8, color: INK }}>
-                    {`${c.db.kcal} kcal`}
-                  </div>
-                </>
-              ) : (
-                <div style={{ display: 'flex', fontSize: 25, fontWeight: 900, color: STAMP }}>
-                  {c.db.notExactNote ?? '맛별 상이 · 포장 확인'}
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          borderTop: `1px solid ${RULE}`,
-          marginTop: 'auto',
-          paddingTop: 9,
-        }}
-      >
-        <div style={{ display: 'flex', fontSize: 16, fontWeight: 700, color: SOFT }}>{model.question.url}</div>
-        <div style={{ display: 'flex', fontSize: 16, fontWeight: 800, color: INK }}>
-          이 질문 {model.totalEntities}개 중 {model.cards.length}개 · {model.week} 판 한정 · 식약처 DB 기준일 {model.dbDate}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export async function renderOg(type: string, slug: string | null, opts?: { modelId?: string }): Promise<ImageResponse> {
+export async function renderOg(type: string, slug: string | null): Promise<ImageResponse> {
   const font = await loadFont();
   let node: React.ReactNode;
-  if (type === 'v9' || type === 'v9-sticker' || type === 'v9.1') {
-    const model = buildV91HomeModel();
-    node = model ? <V91Og model={model} /> : <HomeOg />;
-  } else if (type === 'product' && slug) {
+  if (type === 'product' && slug) {
     const p = productMap.get(slug);
     node = p ? <ProductOg product={p} /> : <HomeOg />;
   } else if (type === 'question' && slug) {

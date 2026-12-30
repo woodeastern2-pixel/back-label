@@ -1,35 +1,104 @@
 import type { Metadata } from 'next';
 import { PosterHome } from '@/components/PosterHome';
-import { snapshot } from '@/lib/snapshot';
-import { buildV91HomeModel } from '@/lib/v91-home';
-import { chipsFor, V10_DEFAULT_CATEGORY } from '@/lib/v10-categories';
-import { buildV10SearchIndex } from '@/lib/v10-search-index';
-import './v9.css';
-import './v10.css';
-
-/**
- * v10 — 홈은 `dynamic = 'force-static'`.
- * 빌드 시 배포 포함 판별 JSON(data/v9-editions/2026-12-27/results-food-frozen-best-general.json)과
- * data/snapshot.json(식약처 공개 DB · 간식 카테고리 스냅샷)으로 정적 생성한다. 실시간 API 재호출·자동 갱신 없음.
- */
-export const dynamic = 'force-static';
-
-const model = buildV91HomeModel();
+import { snapshot, toShelfProduct } from '@/lib/snapshot';
+import { buildDiscoveryInitial } from '@/lib/liveDiscovery';
+import { SIGNATURES, dbNoteFrom, factLineFor, isDbVerified, type FactLine, type ShelfTabKey } from '@/lib/aisle';
+import type { SafetyTotals } from '@/lib/parentCheck';
+import report from '@/data/public-db-report.json';
+import type { GroupKey } from '@/lib/types';
+import { SITE_URL } from '@/lib/site';
+import './home-v6.css';
 
 export const metadata: Metadata = {
-  title: { absolute: 'AI 6곳, 어떤 아이스크림을 말했을까? — 뒷면 스티커' },
+  title: { absolute: '뒷면 스티커 — AI 추천 간식, 뒷면 먼저 보세요' },
   description:
-    `GenRank.com ${model?.week ?? '2026-12-27'} 판(방법론 ${model?.methodology ?? '7.3'}) AI 6곳 답변에서 이름이 나온 제품 ${model?.totalEntities ?? 24}개 중 ` +
-    `${model?.cards.length ?? 3}개(${model?.selectionBasis ?? '이름 일치 2 · 최다 언급 묶음 1'})를 먼저 보여 드려요 — 라라스윗 저당 멜론바 · 구구콘 · 상하목장 얼려먹는 아이스크림 (밀크 / 초코). ` +
-    `식약처 공개 DB(기준일 ${model?.dbDate ?? '2026-12-23'}, 100ml당 · 포장 1개 분량 아님)의 당류·열량·나트륨과 AI 원문·인용을 카드로 비교하고, ` +
-    '아이스크림·과자·젤리·과일주스·떡뻥·쌀과자·저당 아이스크림 간식 카테고리를 바꿔 볼 수 있어요. 두 제품 비교와 내 아이 기준 저장도 제공합니다. ' +
-    'AI가 말한 횟수이며 건강·품질 순위가 아닙니다. 출처: GenRank.com. ' +
-    `생활 먹거리 ${snapshot.meta.totals.questions}질문 · 제품 ${snapshot.meta.totals.products.toLocaleString()}개 실데이터.`,
+    `GenRank.com ${snapshot.meta.measuredWeek} 측정 AI 6곳의 실제 답변 ${snapshot.meta.totals.answers}개와 식약처 공식 데이터를 대조합니다. 아이 먹거리 AI 답변 54개 중 열량·원산지 0개, 감미료 이름 1개 — 부모가 먼저 보는 순서(원재료명·감미료·알레르기·영양성분·원산지·회수·어린이 품질인증)대로 AI 답변과 식약처 공개 DB를 나란히 비교하고, 뒷면 라벨을 찍어 확인합니다. 생활 먹거리 ${snapshot.meta.totals.questions}질문 · 제품 ${snapshot.meta.totals.products.toLocaleString()}개 실데이터.`,
   alternates: { canonical: '/' },
 };
 
+export const dynamic = 'force-static';
+
+/** 히어로 대표 대비 카드에 바로 바꿔 보는 제품 4개 — 실제 학부모 질문(아이 간식·저당 아이스크림)에 나온 제품 중 식약처 공식 DB 매칭이 되는 것만 */
+const HERO_SLUGS: { slug: string; short: string }[] = [
+  { slug: '빠삐코', short: '빠삐코' },
+  { slug: '구구콘', short: '구구콘' },
+  { slug: '돼지바-저당', short: '돼지바 저당' },
+  { slug: '라라스윗-저당-멜론바', short: '라라스윗 멜론바' },
+];
+
 export default function HomePage() {
-  const searchIndex = buildV10SearchIndex();
-  const chips = chipsFor(V10_DEFAULT_CATEGORY);
-  return <PosterHome model={model} searchIndex={searchIndex} chips={chips} />;
+  const products = snapshot.products.map(toShelfProduct);
+  const db = dbNoteFrom(snapshot.mfds);
+
+  const factsByGroup = Object.fromEntries(
+    snapshot.groupOrder.map((key) => [key, factLineFor(key, snapshot.facts[key].stats)]),
+  ) as Record<GroupKey, FactLine>;
+
+  const tabCounts = {
+    db: products.filter((p) => isDbVerified(p)).length,
+    featured: SIGNATURES.length,
+    ...Object.fromEntries(snapshot.groupOrder.map((key) => [key, products.filter((p) => p.groups.includes(key)).length])),
+  } as Record<ShelfTabKey, number>;
+
+  const ep = snapshot.mfds.endpoints;
+  const safetyTotals: SafetyTotals = {
+    recall: ep.I0490?.rowsFetched ?? 398,
+    cert: ep.I0080?.rowsFetched ?? 540,
+    blocked: ep.I2715?.rowsFetched ?? 5479,
+  };
+  // 브라우저에는 원문 전체나 공공 DB의 후보명 대신 질문 링크와 구분에 필요한 코드만 전달한다.
+  const questions = Object.fromEntries(snapshot.questions.map(({ slug, text, genrankUrl }) => [slug, { text, genrankUrl }]));
+  const questionProducts = Object.fromEntries(snapshot.questions.map(({ slug, productSlugs }) => [slug, productSlugs]));
+  const questionStats = Object.fromEntries(
+    snapshot.questions.map(({ slug, stats }) => [
+      slug,
+      {
+        answers: stats.answers,
+        kcal: stats.kcalStated,
+        sugar: stats.sugarStated,
+        sodium: stats.sodiumStated,
+        sweetener: stats.sweetenerSpecific,
+        origin: stats.originStated,
+      },
+    ]),
+  );
+  const unmatched = new Set(products.filter((p) => !isDbVerified(p)).map((p) => p.slug));
+  const defaultQuestion = snapshot.questions.find((q) => q.slug === 'food-frozen-best-general') ?? snapshot.questions[0];
+  const discoveryInitial = defaultQuestion ? buildDiscoveryInitial(defaultQuestion) : null;
+  // v8.1 — 식약처 공개 DB 영양성분 기준일(제품별 sourceDate 중 가장 최근 값 그대로)
+  const dbSourceDate =
+    snapshot.products
+      .map((p) => p.mfds.nutrition?.sourceDate)
+      .filter((d): d is string => Boolean(d))
+      .sort()
+      .at(-1) ?? null;
+  const review: Record<string, 'short' | 'candidate'> = {};
+  for (const { slug, reason } of report.unmatched) {
+    if (!unmatched.has(slug) || reason === 'no-name-match') continue;
+    review[slug] = reason === 'too-short' ? 'short' : 'candidate';
+  }
+
+  return (
+    <PosterHome
+      products={products}
+      tabCounts={tabCounts}
+      week={snapshot.meta.measuredWeek}
+      factsByGroup={factsByGroup}
+      totals={{
+        models: snapshot.meta.totals.models,
+        questions: snapshot.meta.totals.questions,
+        answers: snapshot.meta.totals.answers,
+      }}
+      dbNote={db.note}
+      dbSourceDate={dbSourceDate}
+      examples={HERO_SLUGS.filter(({ slug }) => products.some((p) => p.slug === slug))}
+      questions={questions}
+      questionProducts={questionProducts}
+      questionStats={questionStats}
+      discoveryInitial={discoveryInitial}
+      siteUrl={SITE_URL}
+      review={review}
+      safetyTotals={safetyTotals}
+    />
+  );
 }

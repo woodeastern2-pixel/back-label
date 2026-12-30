@@ -1,5 +1,5 @@
 /**
- * 상태 안내 7종의 단일 출처(v10에서 재현 명령 갱신).
+ * v8.2 — 상태 안내 7종의 단일 출처.
  * 화면 문구는 실제 컴포넌트(LiveDiscovery.tsx · HomeSearch.tsx · ScanStudio.tsx)가 쓰는 문자열 그대로다.
  * /states SSR 도움말 페이지와 테스트가 이 목록을 함께 읽는다.
  * 정상 홈 HTML에는 이 오류 문구들이 렌더되지 않는다(footer에는 이름만 있는 접기 링크).
@@ -17,7 +17,7 @@ export interface StateDoc {
   next: string;
   /** 개별 캡처 (public 경로) */
   capture: string;
-  /** 재현 방법 (로컬 프로덕션 빌드 기준, npm run verify:v10이 실제로 실행) */
+  /** 재현 방법 (로컬 프로덕션 빌드 기준, verify-v8.2가 실제로 실행) */
   reproduce: string[];
   /** 캡처 상단 설명 */
   caption: string;
@@ -39,7 +39,7 @@ export const STATES: StateDoc[] = [
     reproduce: [
       '프로덕션 빌드에 GENRANK_API_KEY를 둔 서버를 띄운다.',
       '홈(/)을 열면 클라이언트가 /api/genrank/food-frozen-best-general을 한 번 조회해 실시간 배지와 지난 주→이번 주 변화를 그린다.',
-      'verify:v10: REQUIRE_LIVE=1로 홈의 discovery-live가 실시간/최근 정상 조회가 될 때까지 기다려 확인한다.',
+      'verify-v8.2: REQUIRE_LIVE=1로 홈의 discovery-live가 실시간/최근 정상 조회가 될 때까지 기다려 확인한다.',
     ],
     caption: 'normal — 정상 · 실시간 조회 2026-12-27',
   },

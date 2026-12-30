@@ -401,8 +401,8 @@ export function honestCases(
 }
 
 /** v8.1 — 출처 라인: 이번 주 실시간 조회 / 최근 정상 조회 / 기준 주 스냅샷을 측정 주와 함께 적는다. */
-export function sourceLine(source: 'live' | 'cache' | 'edition' | 'snapshot', week: string): string {
+export function sourceLine(source: 'live' | 'cache' | 'snapshot', week: string): string {
   if (source === 'live') return `이번 주 ${week} 실시간 조회 · GenRank.com API`;
-  if (source === 'cache' || source === 'edition') return `이번 주 ${week} 최근 정상 조회 · GenRank.com API`;
+  if (source === 'cache') return `이번 주 ${week} 최근 정상 조회 · GenRank.com API`;
   return `기준 주 ${week} 스냅샷 · GenRank.com API`;
 }

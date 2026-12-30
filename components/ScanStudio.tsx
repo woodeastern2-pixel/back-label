@@ -496,7 +496,7 @@ export function ScanStudio({ sources, dbDate }: { sources: Record<string, string
                       비교 제품 · <b>{selected.name}</b>
                       {selected.db
                         ? ` · 식약처 DB (${selected.db.basis || '기준량 미상'}) · 열량 ${rangeText(selected.db.kcal) ?? '—'} kcal · 당류 ${rangeText(selected.db.sugar) ?? '—'} g · 나트륨 ${rangeText(selected.db.sodium) ?? '—'} mg. 포장과 기준량이 같은지 확인하세요.`
-                        : ' · 식약처 영양성분 자료에서 일치하는 이름을 찾지 못했습니다. 비슷한 이름으로 자동 연결하지 않았습니다 — 포장 라벨을 직접 확인하세요.'}
+                        : ' · 식약처 영양성분 자료에서 일치하는 이름을 찾지 못했습니다.'}
                     </p>
                     <QuestionSource slug={sources[selected.slug]} label={selected.name} />
                     <SaveProduct slug={selected.slug} name={selected.name} />
@@ -766,8 +766,7 @@ export function ScanStudio({ sources, dbDate }: { sources: Record<string, string
                   </p>
                 ) : snapHits.length === 0 ? (
                   <p className="sc-muted" data-testid="scan-snapshot-none">
-                    ‘{lookupQuery}’와 이름이 맞는 제품이 GenRank 제품 엔티티 스냅샷({index?.counts.products.toLocaleString() ?? '1,413'}개)에 없습니다 — 비슷한 이름을 자동으로 고르지 않았습니다. 이름을 줄여 다시 찾거나,
-                    아래 식약처 공개 DB 이름 대조에서 확인하고, 그래도 없으면 포장 라벨의 제품명·원재료명을 직접 확인하세요.
+                    ‘{lookupQuery}’와 이름이 맞는 제품이 스냅샷에 없습니다 — 키워드를 바꿔 보세요.
                   </p>
                 ) : (
                   <ul className="sc-snaps" data-testid="scan-snapshot-results">
@@ -816,10 +815,6 @@ export function ScanStudio({ sources, dbDate }: { sources: Record<string, string
                     })}
                   </ul>
                 )}
-
-                <p className="sc-muted sc-unmatched-guide" data-testid="scan-unmatched-guide">
-                  GenRank 제품 엔티티에 없는 이름은 AI 노출 순위·답변을 지어내지 않습니다. 매칭되지 않은 제품을 다른 제품으로 대신 채우지 않고, 이름이 비슷한 후보는 제조사·용량까지 확인한 뒤에만 고르세요. 미매칭이 위험이나 품질 나쁨을 뜻하지도 않습니다.
-                </p>
 
                 <h3 className="sc-lookup-h">
                   식약처 공개 DB 이름 대조 <small>‘{lookupQuery.trim() || '검색어 없음'}’</small>

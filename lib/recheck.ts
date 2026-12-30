@@ -1,5 +1,5 @@
 /**
- * 「이번 주, 내 선택 다시 뒤집기」 재확인 규칙 (순수 함수, 서버 호출 없음).
+ * v8.2 — 「이번 주, 내 선택 다시 뒤집기」 재확인 규칙 (순수 함수, 서버 호출 없음).
  *
  * 저장해 둔 결정(기준·질문·A/B 제품·비교 기준 주·이유)을 /api/genrank/{slug} 의
  * 이번 주 응답과 다시 대조한다. 결론은 절대 자동으로 바꾸지 않는다 —
@@ -43,26 +43,14 @@ export interface RecheckBaseline {
   sweetener: number;
   sodium?: number;
   origin?: number;
-  /** v9 — 기준 주의 모델 집합(정렬 무관). 이번 주와 다르면(6→8 · 동일 수 다른 roster) 자동 비교 중단 */
-  modelIds?: string[];
-  /** v9 — 기준 주의 방법론 버전(예: '7.2'). 이번 주와 다르면 자동 비교 중단 */
-  methodology?: string;
-  /** v9 — 기준 주의 기준량(단위, 예: '100ml'). 이번 주와 다르면 비교 중단 */
-  basis?: string;
 }
 
 export interface RecheckLive {
   week: string;
-  source?: 'live' | 'cache' | 'edition' | 'snapshot';
+  source?: 'live' | 'cache' | 'snapshot';
   reason?: string;
   rows: RecheckRow[];
   baseline?: RecheckBaseline;
-  /** v9 — 이번 주 응답의 모델 집합 */
-  modelIds?: string[];
-  /** v9 — 이번 주 응답의 방법론 버전 */
-  methodology?: string;
-  /** v9 — 이번 주 응답의 기준량(단위) */
-  basis?: string;
 }
 
 export interface RecheckItemInfo {
@@ -231,29 +219,6 @@ export function recheckDecision(input: RecheckInput): RecheckResult {
   // 5) 측정 주 검증 — 기준 주보다 이전이거나 형식이 틀리면 비교 불가.
   if (!isValidWeek(live.week)) return fail(base, REASON_TEXT.invalid);
   if (live.week < baselineWeek) return fail(base, '이번 주 응답의 측정 주가 기준 주보다 이전입니다.');
-
-  // 5.5) v9 — 방법론·모델 집합·단위(기준량) 검증. 1/3(v7.4/7.5)·1/10(v8.0, 6→8 모델) 전환처럼
-  //      집계 규칙이 바뀐 판과 기준 주를 같은 숫자끼리 자동 비교하지 않는다.
-  if (live.methodology && baseline.methodology && live.methodology !== baseline.methodology) {
-    return fail(
-      base,
-      `방법론 버전이 달라(기준 주 ${baseline.methodology} → 이번 주 ${live.methodology}) 같은 기준으로 자동 비교할 수 없습니다.`,
-    );
-  }
-  if (Array.isArray(live.modelIds) && live.modelIds.length > 0 && Array.isArray(baseline.modelIds) && baseline.modelIds.length > 0) {
-    const a = [...new Set(baseline.modelIds)].sort();
-    const b = [...new Set(live.modelIds)].sort();
-    const sameRoster = a.length === b.length && a.every((id, i) => id === b[i]);
-    if (!sameRoster) {
-      return fail(
-        base,
-        `모델 구성이 달라(기준 주 ${a.length}곳 → 이번 주 ${b.length}곳) 같은 숫자라도 자동 비교할 수 없습니다.`,
-      );
-    }
-  }
-  if (baseline.basis && live.basis && baseline.basis !== live.basis) {
-    return fail(base, `기준량(단위)이 달라(기준 주 ${baseline.basis} → 이번 주 ${live.basis}) 비교할 수 없습니다.`);
-  }
 
   // 6) 충분한 표본일 때만 ‘변경 없음’을 말한다. 부분 응답은 비교 불가.
   if (baseline.answers > 0 && live.rows.length < baseline.answers) {
