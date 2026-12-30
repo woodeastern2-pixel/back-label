@@ -1,6 +1,6 @@
 # 뒷면 스티커
 
-**뒤집으면, 내 선택이 달라진다.** 「뒷면 스티커」는 마트에서 아이 간식을 고르기 직전, AI 추천 간식 두 개의 뒷면 빈칸을 뒤집어 AI가 말하지 않은 식약처 공개값과 GenRank 원문을 확인하고, 기준 하나를 바꿔 후보를 직접 정해 이유와 함께 장바구니에 저장하고, 다음 주에 「이번 주 다시 확인」으로 근거 변화를 대조하는 웹앱입니다.
+**뒤집으면, 내 선택이 달라진다.** 냉동고 앞에서 아이 간식 하나만 고른다면? 빠삐코와 라라스윗 저당 멜론바의 빈칸을 각각 뒤집고 **열량으로 보면?** 을 눌러 보세요. 숫자가 낮은 쪽을 가리키는 스티커 한 장이 오른쪽에서 왼쪽으로 건너갑니다. 직접 고른 기준과 이유는 다음 장보기 때 다시 확인할 수 있습니다.
 
 ## 바로 실행 (Node.js 24.24.0 · npm 11.x, engines >=20.9.0)
 
@@ -12,11 +12,11 @@ npm start
 # → http://localhost:3000
 ```
 
-`GENRANK_API_KEY`는 서버 환경변수 전용(선택) — 키 없이도 `data/snapshot.json` 기준 주(2026-12-20) 스냅샷으로 모든 흐름이 동작합니다. 빈 clone 실행 로그 요약: `git clone` → `npm ci` exit 0 → `npm test` 133/133 pass → `npm run build` 정적 13페이지 → `npm start` http://localhost:3000 200 ([전체 로그](docs/run-log-v8_2.txt)). 타입 검사 `npm run typecheck` · 42뷰포트 `npm run verify:v8.2` · 캡처 `node scripts/capture-v8_2-evidence.mjs`.
+`GENRANK_API_KEY`는 서버 환경변수 전용입니다. 키가 없어도 기준 주 비교·선택·저장·포장 확인을 사용할 수 있습니다. 이번 주 응답을 확인할 수 없으면 ‘비교 불가·포장 확인’으로 안내합니다.
 
-[서비스 열기](https://back-label.amplify.app/) · [출처 및 검증](/verify) · [상태 안내 7종](/states) · [제출 문서와 2,000자 설명](docs/submission-v8_2.md) · [v8.2 캡처](docs/screenshots-v8_2/) · [52초 시연 영상](https://www.youtube.com/watch?v=KwFqqsm3wBo)
+[서비스](https://back-label.amplify.app/) · [출처 및 검증](https://back-label.amplify.app/verify) · [상태 안내](https://back-label.amplify.app/states) · [제출 설명](docs/submission-v8_3.md) · [구현 명세](docs/implementation-v8_3.md) · [31.3초 시연](public/demo/back-label-demo-v8-3.mp4) · [한국어 자막](docs/demo/captions-v8-3.srt)
 
-[출처: GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · 이번 주 2026-12-27 실시간 조회 · AI 6곳 · 질문 57개 · 답변 342개 · 제품명 1,413개 · 식약처 공개 DB 350,238행 대조
+[출처 GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · API 확인 주 2026-12-27
 
 ## GenRank API v2 호출 계약 (최상단 요약)
 
@@ -32,22 +32,41 @@ npm start
 - **브라우저 경계**: 브라우저는 `GET /api/genrank/{slug}`만 호출합니다. 응답에서 원문 전체(`text`)는 빼고 `quotes`·`snippets`·`entityMeta`·`baseline`·`source`(`live`/`cache`/`snapshot`)·`reason`만 보냅니다. 응답 캐시는 최대 1시간, 다음 일요일을 넘기지 않으며 폴백 응답은 `no-store`입니다.
 - **상세·예시 응답**: 아래 「쓴 GenRank.com API 경로」 절에 응답 구조 예시와 상황별 재조회 표가 있습니다.
 
-## 증빙 표 (v8.2 — 1클릭 진입)
+## 증빙 표 (v8.3)
+
+브라우저는 같은 질문과 같은 제품 쌍에서 기준 수치가 확인되면 **답변 근거 보기**, 미기재를 검증하면 **해당 빈칸 뒤집기**, 함께 나온 답변이 없으면 **기준 주 비교 보기**를 표시합니다. 부분 응답·오류·판단이 모호한 경우에는 포장을 확인합니다. 서버는 한 제품에만 수치가 귀속되는 경우에 한해 `entityMeta[slug].missing`에 빠진 항목을 추가합니다. 영양값과 저장한 선택은 자동으로 바꾸지 않습니다.
 
 | 증빙 | 값 · 링크 |
 | --- | --- |
-| 라이브 서비스 | https://back-label.amplify.app/ · AWS Amplify Gen3 `back-label`/production · 라이브 배포 `psy1fcluqn` · 라이브 커밋 `8956e17` (v8.2 원 배포 `7e7wihazus` · v8.1 이전 배포 `gk3bltukba` · `99d70d0`) |
+| 이전 배포 기록 | https://back-label.amplify.app/ · AWS Amplify Gen3 `back-label`/production · v8.2 복구 `psy1fcluqn` · 앱 `8956e17` (v8.2 원 배포 `7e7wihazus` · v8.1 이전 배포 `gk3bltukba` · `99d70d0`) |
 | 출처 및 검증 페이지 | 홈 footer 「출처 및 검증」 → [`/verify`](app/verify/page.tsx) (원문·실행·/states·커밋·테스트·영상) |
-| 버전 · 커밋 | v8.2 · 앱 `8956e17` · 문서 `22f0d00` (이전 v8.1 앱 `99d70d0`) |
-| 테스트 | `npm test` **133/133** · `tsc --noEmit` 통과 · `npm run build` 정적 13페이지 · `npm run verify:v8.2` 42뷰포트 |
+| 버전 · 커밋 | v8.3 · [앱 b205578](https://github.com/woodeastern2-pixel/back-label/commit/b20557880ab0d1ea681650114bfe91dfc843f5f0) · 기준 47069bd |
+| 테스트 | `npm test` **150개** · `tsc --noEmit` 통과 · `npm run build` 정적 13페이지 · `npm run verify:v8.2` 42뷰포트 |
 | GenRank 원문 (대표) | https://www.genrank.com/ko-kr/q/food-frozen-best-general — 수치/비교 카드 바로 옆 가시 절대 URL |
 | 실행 | `npm ci → npm test → npm run build → npm start → http://localhost:3000` · Node.js 24.24.0 · 키 없이 스냅샷 동작 |
 | 상태 안내 7종 | [`/states`](app/states/page.tsx) — 정상·빈 검색·지연·API 실패(429)·키 없음·카메라 권한 거부·손상 OCR 문구·캡처·재현법 |
 | 찾아낸 사실 | [`/facts`](app/facts/page.tsx) · 공개 DB 350,238행 대조 · 253 exact · 제품 1,413개 |
-| 시연 영상 (52.4초) | https://www.youtube.com/watch?v=KwFqqsm3wBo (v8.1 라이브 녹화 · 기존 영상 보존) |
+| 시연 영상 | [v8.3 MP4](public/demo/back-label-demo-v8-3.mp4) · [SRT](docs/demo/captions-v8-3.srt) · [WebVTT](public/demo/captions-v8-3.vtt) |
+| 이전 시연 영상 (52.4초) | https://www.youtube.com/watch?v=KwFqqsm3wBo (v8.1 라이브 녹화 · 기존 영상 보존) |
 | 캡처 · 증빙 | [`docs/screenshots-v8_2/`](docs/screenshots-v8_2/) · `work/genrank-2027/evidence/v8_2-*.png` · [빈 clone 실행 로그](docs/run-log-v8_2.txt) |
 
-## v8.2 — 「이번 주, 내 선택 다시 뒤집기 · 출처 및 검증 1클릭」
+### 재현 방법
+
+```sh
+npm run typecheck
+# 서버 키를 설정한 환경에서
+REQUIRE_LIVE=1 npm run verify:v8.3
+# 서버 키가 없는 환경에서 로컬 빌드와 대표 질문의 공개 API로 검증
+PUBLIC_API=1 REQUIRE_LIVE=1 node scripts/preview-origin.mjs npm run verify:v8.3
+# 같은 구성으로 녹화
+PUBLIC_API=1 node scripts/record-v8_3.mjs
+```
+
+검증은 Chromium을 사용합니다. 시스템 Chromium은 `CHROME`으로 지정할 수 있습니다. 녹화에는 ffmpeg가 필요합니다. 검증기가 비교하는 실측 사례는 2026-12-27 응답입니다. 측정 주가 달라지면 해당 사례의 응답과 기대값을 함께 확인하세요. 테스트용 합성 응답은 별도 브라우저 컨텍스트에서만 사용합니다. 영상은 로컬 프로덕션과 대표 질문의 공개 API를 연결한 실제 조작 녹화입니다.
+
+## 이전 버전 기록
+
+### v8.2 — 「이번 주, 내 선택 다시 뒤집기 · 출처 및 검증 1클릭」
 
 4자 회의(루미·피클·메타뮤즈·제미나이) 최종 합의의 P0 5개 + P1 1개만 반영했습니다. 만점 동결 항목(검색 · `/p` 1,413 링크 · 253 exact · JS-off SSR · 선택/저장 · OCR · 기존 52초 영상)은 그대로입니다.
 
