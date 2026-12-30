@@ -30,7 +30,7 @@ export default function StatesPage() {
           없이도 읽을 수 있는 서버 렌더 도움말입니다.
         </p>
         <p className="v82-note" data-testid="states-note">
-          {STATE_NOTE} · 캡처는 로컬 프로덕션 빌드에서 실제 재현해 찍었습니다 · 라이브 {EVIDENCE.liveUrl}
+          {STATE_NOTE} · 아래 캡처는 v8.2 로컬 빌드에서 재현한 화면입니다. v8.3에서는 홈의 배치가 달라졌습니다 · 라이브 {EVIDENCE.liveUrl}
         </p>
         <p className="v82-links">
           <Link href="/verify" data-testid="states-verify-link">

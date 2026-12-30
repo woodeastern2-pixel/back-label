@@ -8,7 +8,7 @@ import { SITE_URL } from '@/lib/site';
 export const metadata: Metadata = {
   title: '출처 및 검증 — 버전·커밋·테스트·실행·상태·시연 영상',
   description:
-    '뒷면 스티커 v8.2의 출처(GenRank.com·식약처 공개 DB), 원문 질문 URL, 실행 명령, 상태 안내 7종, 커밋 SHA, 테스트 수, 시연 영상을 한 화면에서 확인합니다.',
+    '뒷면 스티커 v8.3의 출처(GenRank.com·식약처 공개 DB), 원문 질문 URL, 실행 명령, 상태 안내 7종, 커밋 SHA, 테스트 수, 시연 영상을 한 화면에서 확인합니다.',
   alternates: { canonical: '/verify' },
   openGraph: { url: '/verify', title: '출처 및 검증 · 뒷면 스티커' },
 };
@@ -34,7 +34,7 @@ export default function VerifyPage() {
         </p>
         <p className="v82-note" data-testid="verify-version">
           {EVIDENCE.version} · 앱 커밋 {shortSha(EVIDENCE.appCommit)} · 문서 커밋 {shortSha(EVIDENCE.docsCommit)} · 이전 앱 커밋{' '}
-          {EVIDENCE.previousAppCommit}
+          {shortSha(EVIDENCE.previousAppCommit)}
         </p>
       </header>
 
@@ -64,7 +64,7 @@ export default function VerifyPage() {
                 <a href={EVIDENCE.liveUrl} target="_blank" rel="noopener noreferrer">
                   {EVIDENCE.liveUrl}
                 </a>{' '}
-                · 배포 {EVIDENCE.liveDeploymentId} · 라이브 커밋 {EVIDENCE.liveCommit}
+                · 이전 배포 {EVIDENCE.liveDeploymentId} · 당시 앱 커밋 {EVIDENCE.liveCommit}
                 <br />
                 <span data-testid="verify-live-status">{EVIDENCE.liveStatus}</span>
               </td>
@@ -75,7 +75,7 @@ export default function VerifyPage() {
                 <a href={`${REPO}/tree/main`} target="_blank" rel="noopener noreferrer">
                   {REPO}
                 </a>{' '}
-                · <a href={`${REPO}/blob/main/docs/submission-v8_2.md`}>docs/submission-v8_2.md</a> ·{' '}
+                · <a href={`${REPO}/blob/main/docs/submission-v8_3.md`}>docs/submission-v8_3.md</a> ·{' '}
                 <a href={`${REPO}/blob/main/README.md`}>README.md</a>
               </td>
             </tr>
@@ -87,14 +87,13 @@ export default function VerifyPage() {
         <h2>2. 테스트 · 검증</h2>
         <ul>
           <li>
-            단위 테스트 <b data-testid="verify-test-count">{`npm test ${EVIDENCE.testCount}/${EVIDENCE.testCount}`}</b> (기존 121개 + v8.2
-            재확인·마이그레이션 회귀)
+            단위 테스트 <b data-testid="verify-test-count">{`npm test ${EVIDENCE.testCount}/${EVIDENCE.testCount}`}</b> (기존 133개와 추가 17개)
           </li>
           <li>
             <code>npm run typecheck</code> (tsc --noEmit) 통과 · <code>npm run build</code> 정적 {EVIDENCE.staticPages}페이지
           </li>
           <li>
-            <code>npm run verify:v8.2</code> — 7경로 × 6크기(320·360·390·430·1280·1440) = 42뷰포트 가로 넘침 0 · 첫 HTML 로딩 문구 0건 · 키 노출 0건 · 미등록 slug 404 · /p 1,413개 제품 링크 · 253개 exact · OCR
+            <code>npm run verify:v8.3</code> — 7경로 × 6크기(320·360·390·430·1280·1440) = 42뷰포트 가로 넘침 0 · 첫 HTML 로딩 문구 0건 · 키 노출 0건 · 미등록 slug 404 · /p 1,413개 제품 링크 · 253개 exact · OCR
           </li>
           <li>
             상태 7종 실제 재현: 빈 검색 · 7초 지연(다시 조회 복구) · 요청 중단(API 실패) · 429 · 키 없음 서버 · 카메라 없음 · 손상 파일 OCR
@@ -115,7 +114,7 @@ export default function VerifyPage() {
         </pre>
         <p>
           <code>npm start</code> 뒤 <a href={LOCAL_URL}>{LOCAL_URL}</a>. <code>GENRANK_API_KEY</code>는 서버 환경변수 전용(선택)이며 키가
-          없어도 <code>data/snapshot.json</code> 기준 주({EVIDENCE.baselineWeek}) 자료로 모든 흐름이 동작합니다. 타입 검사{' '}
+          없어도 <code>data/snapshot.json</code> 기준 주({EVIDENCE.baselineWeek}) 자료로 뒤집기와 저장을 사용할 수 있습니다. 주간 조회에는 서버 키가 필요합니다. 타입 검사{' '}
           <code>npm run typecheck</code>.
         </p>
       </section>
@@ -133,7 +132,7 @@ export default function VerifyPage() {
             GenRank.com: <a href={GENRANK_WEB} target="_blank" rel="noopener noreferrer">{GENRANK_WEB}</a> · 측정 응답 {t.answers}개(질문{' '}
             {t.questions}개 · 모델 {t.models}곳 · 제품 엔티티 {t.products.toLocaleString()}개)
           </li>
-          <li>비교 기준 주 {EVIDENCE.baselineWeek} (GenRank.com 측정 스냅샷) · 식약처 DB 기준일 {EVIDENCE.dbSourceDate} · 이번 주 API {EVIDENCE.apiWeek} 실시간 조회</li>
+          <li>비교 기준 주 {EVIDENCE.baselineWeek} (GenRank.com 측정 스냅샷) · 식약처 DB 기준일 {EVIDENCE.dbSourceDate} · 시연 시 API 측정 주 {EVIDENCE.apiWeek}</li>
           <li>
             <Link href="/facts" data-testid="verify-facts-link">
               찾아낸 사실 /facts
@@ -144,16 +143,24 @@ export default function VerifyPage() {
       </section>
 
       <section className="v82-card" data-testid="verify-demo">
-        <h2>5. 시연 영상 · 캡처</h2>
+        <h2>5. 기준을 바꾸고 선택을 저장하는 과정</h2>
+        <video controls playsInline preload="none" width="300" style={{maxWidth:'100%', maxHeight:'62vh'}}
+          src={EVIDENCE.demoVideoUrl} aria-label="뒷면 스티커 당류와 열량 기준 전환 시연">
+          <track kind="captions" srcLang="ko" label="한국어" src={EVIDENCE.demoCaptionUrl} />
+        </video>
         <ul>
           <li>
-            시연 영상 ({EVIDENCE.demoVersion} · {EVIDENCE.demoSeconds}초 세로 1080×1920):{' '}
+            시연 영상 ({EVIDENCE.demoVersion} · {EVIDENCE.demoSeconds}초 · 780×1688 · 무음 · 한국어 자막){' '}
             <a href={EVIDENCE.demoVideoUrl} target="_blank" rel="noopener noreferrer" data-testid="verify-demo-link">
               {EVIDENCE.demoVideoUrl}
             </a>
           </li>
           <li>
-            v8.2 캡처: <a href={`${REPO}/tree/main/docs/screenshots-v8_2`}>docs/screenshots-v8_2/</a> · 상태별 캡처:{' '}
+            로컬 프로덕션 화면에서 대표 질문의 공개 API 응답을 연결해 녹화했습니다.
+            <a href={EVIDENCE.previousDemoUrl}>이전 시연 ({EVIDENCE.previousDemoVersion})</a>
+          </li>
+          <li>
+            이전 v8.2 캡처 <a href={`${REPO}/tree/main/docs/screenshots-v8_2`}>docs/screenshots-v8_2/</a> · 상태별 캡처:{' '}
             <Link href="/states">/states</Link>
           </li>
           <li>390×844 viewport 캡처 · 물리폰 카메라 OCR은 미검증(viewport 기준)</li>

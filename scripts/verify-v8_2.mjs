@@ -218,11 +218,15 @@ try {
     for (const needle of [
       'href="/facts"', URL_Q, 'npm ci', 'npm test', 'npm run build', 'npm start', 'http://localhost:3000',
       'href="/states"', 'data-testid="verify-test-count"', `npm test ${evidence.testCount}/${evidence.testCount}`,
-      'data-testid="verify-app-commit"', evidence.appCommit, 'https://www.youtube.com/watch?v=KwFqqsm3wBo', '24.24.0',
+      'data-testid="verify-app-commit"', evidence.appCommit, evidence.docsCommit, evidence.demoVideoUrl, evidence.demoCaptionUrl, 'https://www.youtube.com/watch?v=KwFqqsm3wBo', '24.24.0',
     ]) {
       assert.ok(verifyHtml.includes(needle), '/verify 에 ' + needle);
     }
     assert.ok(!verifyHtml.includes('불러오는 중'), '/verify 로딩 문구 없음');
+    const video = await fetch(base + evidence.demoVideoUrl, { headers: { Range: 'bytes=0-31' } });
+    assert.ok(video.ok && video.headers.get('content-type')?.includes('video/mp4'));
+    assert.equal(Buffer.from(await video.arrayBuffer()).toString('ascii', 4, 8), 'ftyp');
+    assert.match(await (await fetch(base + evidence.demoCaptionUrl)).text(), /^WEBVTT/);
     log('P0-5 /verify SSR — /facts·원문·실행·/states·커밋 ' + evidence.appCommit.slice(0, 7) + '·테스트 ' + evidence.testCount + '·시연 영상');
   }
 
