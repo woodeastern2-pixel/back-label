@@ -10,7 +10,7 @@
   "node": "24.24.0",
   "npm": "11.x",
   "demoVideoUrl": "/demo/back-label-demo-v8-3.mp4",
-  "demoSeconds": 31.3,
+  "demoSeconds": 59.8,
   "demoVersion": "v8.3",
   "liveUrl": "https://back-label.amplify.app",
   "liveCommit": "8956e17",
@@ -23,5 +23,10 @@
   "previousVersion": "v8.2",
   "previousDemoUrl": "https://www.youtube.com/watch?v=KwFqqsm3wBo",
   "previousDemoVersion": "v8.1",
-  "demoCaptionUrl": "/demo/captions-v8-3.vtt"
+  "demoCaptionUrl": "/demo/captions-v8-3.vtt",
+  "demoYouTubeUrl": "https://www.youtube.com/watch?v=_K3uftfoMLQ",
+  "demoShortsUrl": "https://www.youtube.com/shorts/_K3uftfoMLQ",
+  "demoResolution": "1080×1920",
+  "demoAudio": "내레이션 ko-kr-assistant-3 · −16 LUFS · 배경음 덕킹",
+  "demoNote": "로컬 프로덕션 + 대표 질문 공개 API 응답 · 390×844 viewport(2× DPR) · 59.8초 · 30fps · 물리폰 미검증"
 }

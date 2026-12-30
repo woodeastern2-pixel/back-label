@@ -67,3 +67,11 @@
 - `scripts/verify-v8_2.mjs`의 이전 히어로 카피, 이유 형식, URL 한 줄 높이, 인용 위치와 중복 링크 단언을 변경했습니다. 44px 링크 안의 실제 한 줄 여부와 접힘을 연 뒤의 출처를 검증합니다. 7경로×6크기, 키보드, JS 비활성 화면, 검색·원문, OG 이미지, OCR과 복구 검증을 유지합니다.
 - `scripts/check-pair-actions.mjs`는 격리된 테스트 응답으로 세 가지 조작과 실패 경로를 확인합니다. 저장한 값과 두 식약처 표기는 응답을 바꿔도 같습니다. 이 테스트 데이터는 시연에 쓰지 않습니다.
 - `scripts/preview-origin.mjs`로 로컬 프로덕션에서 대표 질문의 실제 공개 API만 연결합니다. `scripts/record-v8_3.mjs`가 각 칸을 따로 눌러 녹화합니다. 물리폰의 카메라와 제삼자 채점 결과는 검증 범위에 포함하지 않습니다.
+
+## 최종 시연 영상 (59.8초 · 1080×1920 · 내레이션)
+
+- YouTube 공개: https://www.youtube.com/watch?v=_K3uftfoMLQ · https://www.youtube.com/shorts/_K3uftfoMLQ (채널 John Han, 2026-12-30 게시)
+- 구성: 390×844 viewport(2× DPR) Chromium으로 로컬 프로덕션 + 대표 질문 공개 API 응답을 780×1688 CDP screencast로 녹화 → 1080×1920 캔버스(화면 740×1601, 하단 자막 밴드)에 ASS 자막 번인 −16.0 LUFS · 59.8초 · 30fps · H.264/AAC.
+- 내레이션 9구간(ko-kr-assistant-3) + 배경음 덕킹. 순서: 냉동고 앞 질문(0:00) → 빈칸 두 개 뒤집기(0:05) → AI 원문·비교 기준 확인(0:13) → 열량으로 보면?(0:20) → 당류로 보면?(0:27) → B로 변경·이유(0:34) → 저장·새로고침(0:39) → 장바구니 「이번 주 다시 확인」·기준 주 비교(0:44) → 클로징(0:52) → 엔드카드(0:57).
+- 파일: `public/demo/back-label-demo-v8-3.mp4` · `public/demo/captions-v8-3.vtt` · `docs/demo/captions-v8-3.srt` · `docs/demo/contact-sheet-v8-3.jpg` · `docs/demo/ffprobe-v8-3.json` · `docs/demo/audio-verify-v8-3.json`.
+- 녹화·합성 스크립트: `work/genrank-2027/demo-v8_3/` (`record-v83.mjs` · `timeline-v83.json` · `mix-audio.py` · `make-ass.py` · `build-final.py` · `endcard.html`).

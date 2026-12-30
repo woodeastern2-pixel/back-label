@@ -14,9 +14,9 @@ npm start
 
 `GENRANK_API_KEY`는 서버 환경변수 전용입니다. 키가 없어도 기준 주 비교·선택·저장·포장 확인을 사용할 수 있습니다. 이번 주 응답을 확인할 수 없으면 ‘비교 불가·포장 확인’으로 안내합니다.
 
-[서비스](https://back-label.amplify.app/) · [출처 및 검증](https://back-label.amplify.app/verify) · [상태 안내](https://back-label.amplify.app/states) · [제출 설명](docs/submission-v8_3.md) · [구현 명세](docs/implementation-v8_3.md) · [31.3초 시연](public/demo/back-label-demo-v8-3.mp4) · [한국어 자막](docs/demo/captions-v8-3.srt)
+[서비스](https://back-label.amplify.app/) · [출처 및 검증](https://back-label.amplify.app/verify) · [상태 안내](https://back-label.amplify.app/states) · [제출 설명](docs/submission-v8_3.md) · [구현 명세](docs/implementation-v8_3.md) · [59.8초 시연](https://www.youtube.com/watch?v=_K3uftfoMLQ) · [한국어 자막](docs/demo/captions-v8-3.srt)
 
-[출처 GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · API 확인 주 2026-12-27
+[출처: GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · API 확인 주 2026-12-27
 
 ## GenRank API v2 호출 계약 (최상단 요약)
 
@@ -46,7 +46,7 @@ npm start
 | 실행 | `npm ci → npm test → npm run build → npm start → http://localhost:3000` · Node.js 24.24.0 · 키 없이 스냅샷 동작 |
 | 상태 안내 7종 | [`/states`](app/states/page.tsx) — 정상·빈 검색·지연·API 실패(429)·키 없음·카메라 권한 거부·손상 OCR 문구·캡처·재현법 |
 | 찾아낸 사실 | [`/facts`](app/facts/page.tsx) · 공개 DB 350,238행 대조 · 253 exact · 제품 1,413개 |
-| 시연 영상 | [v8.3 MP4](public/demo/back-label-demo-v8-3.mp4) · [SRT](docs/demo/captions-v8-3.srt) · [WebVTT](public/demo/captions-v8-3.vtt) |
+| 시연 영상 (59.8초) | https://www.youtube.com/watch?v=_K3uftfoMLQ · [MP4](public/demo/back-label-demo-v8-3.mp4) · [SRT](docs/demo/captions-v8-3.srt) · [WebVTT](public/demo/captions-v8-3.vtt) · [접촉 시트](docs/demo/contact-sheet-v8-3.jpg) · 1080×1920 · 내레이션 ko-kr-assistant-3 · −16 LUFS |
 | 이전 시연 영상 (52.4초) | https://www.youtube.com/watch?v=KwFqqsm3wBo (v8.1 라이브 녹화 · 기존 영상 보존) |
 | 캡처 · 증빙 | [`docs/screenshots-v8_2/`](docs/screenshots-v8_2/) · `work/genrank-2027/evidence/v8_2-*.png` · [빈 clone 실행 로그](docs/run-log-v8_2.txt) |
 

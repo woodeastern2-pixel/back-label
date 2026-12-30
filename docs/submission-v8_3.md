@@ -2,7 +2,7 @@
 
 GenRank 2027 개발 트랙 · 0092 · v8.3
 
-[코드와 실행 방법](../README.md) · [구현과 검증](implementation-v8_3.md) · [화면 녹화](../public/demo/back-label-demo-v8-3.mp4) · [한국어 자막](demo/captions-v8-3.srt)
+[코드와 실행 방법](../README.md) · [구현과 검증](implementation-v8_3.md) · [59.8초 시연 영상](https://www.youtube.com/watch?v=_K3uftfoMLQ) · [화면 녹화 MP4](../public/demo/back-label-demo-v8-3.mp4) · [한국어 자막](demo/captions-v8-3.srt)
 
 ## 제출용 작품 설명
 
@@ -34,6 +34,7 @@ GenRank 2027 개발 트랙 · 0092 · v8.3
 ## 확인 경로
 
 - [서비스 주소](https://back-label.amplify.app/) · [검증 정보](https://back-label.amplify.app/verify) · [상태 안내](https://back-label.amplify.app/states)
+- [시연 영상 YouTube](https://www.youtube.com/watch?v=_K3uftfoMLQ) · [Shorts](https://www.youtube.com/shorts/_K3uftfoMLQ)
 - [대표 질문](https://back-label.amplify.app/q/food-frozen-best-general) · [제품 원문 목록](https://back-label.amplify.app/p) · [서버의 공개 응답](https://back-label.amplify.app/api/genrank/food-frozen-best-general)
 - Node.js 24.24.0에서 `npm ci`, `npm test`, `npm run build`, `npm start` 순서로 실행하고 [로컬 홈](http://localhost:3000)을 엽니다. 실시간 조회 키는 서버에서만 읽습니다.
-- 시연은 로컬 프로덕션 빌드에서 대표 질문의 공개 서버 응답을 그대로 받아 녹화했습니다. 사이트의 배포 버전은 /verify에서 별도로 확인할 수 있습니다.
+- 시연은 로컬 프로덕션 빌드에서 대표 질문의 공개 서버 응답을 그대로 받아 녹화했습니다. 390×844 viewport(2× DPR)을 1080×1920 세로 영상(lanczos 업스케일)으로 합성했고 59.8초·30fps·내레이션 합성 음성(ko-kr-assistant-3)·−16 LUFS입니다. 사이트의 배포 버전은 /verify에서 별도로 확인할 수 있습니다.

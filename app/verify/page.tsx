@@ -150,10 +150,18 @@ export default function VerifyPage() {
         </video>
         <ul>
           <li>
-            시연 영상 ({EVIDENCE.demoVersion} · {EVIDENCE.demoSeconds}초 · 780×1688 · 무음 · 한국어 자막){' '}
+            시연 영상 ({EVIDENCE.demoVersion} · {EVIDENCE.demoSeconds}초 · {EVIDENCE.demoResolution ?? '1080×1920'} · {EVIDENCE.demoAudio ?? '한국어 자막'}){' '}
             <a href={EVIDENCE.demoVideoUrl} target="_blank" rel="noopener noreferrer" data-testid="verify-demo-link">
               {EVIDENCE.demoVideoUrl}
             </a>
+            {EVIDENCE.demoYouTubeUrl ? (
+              <>
+                {' '}·{' '}
+                <a href={EVIDENCE.demoYouTubeUrl} target="_blank" rel="noopener noreferrer" data-testid="verify-youtube-link">
+                  YouTube 공개 영상 ↗
+                </a>
+              </>
+            ) : null}
           </li>
           <li>
             로컬 프로덕션 화면에서 대표 질문의 공개 API 응답을 연결해 녹화했습니다.

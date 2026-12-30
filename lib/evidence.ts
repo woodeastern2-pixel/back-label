@@ -19,6 +19,10 @@ export interface EvidenceMeta {
   demoVideoUrl: string;
   demoSeconds: number;
   demoVersion: string;
+  demoYouTubeUrl?: string;
+  demoResolution?: string;
+  demoAudio?: string;
+  demoNote?: string;
   liveUrl: string;
   liveCommit: string;
   liveDeploymentId: string;
