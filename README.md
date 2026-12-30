@@ -18,6 +18,20 @@ npm start
 
 [출처: GenRank.com](https://www.genrank.com/ko-kr) · 대표 원문 https://www.genrank.com/ko-kr/q/food-frozen-best-general · 비교 기준 주 2026-12-20 · 식약처 DB 기준일 2026-12-23 · 이번 주 2026-12-27 실시간 조회 · AI 6곳 · 질문 57개 · 답변 342개 · 제품명 1,413개 · 식약처 공개 DB 350,238행 대조
 
+## GenRank API v2 호출 계약 (최상단 요약)
+
+서버는 아래 `GET https://www.genrank.com/api/v2/...` 한 경로만 호출합니다. 키(`Authorization: Bearer <GENRANK_API_KEY>`)는 서버 런타임 전용이며 브라우저로 나가지 않습니다. `language=ko` 고정, `week`를 생략하면 GenRank가 가장 최근에 측정을 끝낸 주를 돌려줍니다.
+
+| 화면 · 내부 route | 호출하는 GenRank API v2 (GET) | 실패 · 한도 폴백 |
+| --- | --- | --- |
+| 홈 발견 블록·제품 상세·질문 상세 · `GET /api/genrank/{slug}` | `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` | 무키·3.5초 타임아웃·429·5xx·`X-GenRank-Stale`·이전 주·빈/손상 응답 → 마지막 정상 조회(`cache`) → 없으면 `data/snapshot.json` 기준 주(2026-12-20) 스냅샷 |
+
+- **허용 질문**: 서버는 등록한 질문 57개만 허용하고, 등록하지 않은 질문은 외부 호출 없이 404를 돌려줍니다. 대표 예: `food-frozen-best-general` → https://www.genrank.com/ko-kr/q/food-frozen-best-general
+- **응답 검증**: `question.slug` 일치, 일요일 `week_start`(미래 주 거부), `responses[].status === 'ok'`·모델별 1건·본문 비어 있지 않음·`entities[].role`이 `answer` 또는 없음인 항목만 채택합니다. 이전 주(`previous`)·빈 응답·형식 오류·`X-GenRank-Stale` 응답은 거부하고 폴백합니다.
+- **한도·재조회**: `429`는 `Retry-After`(없으면 60초) 동안 전체 요청을 멈추고, 실패 후 재시도는 1분(이전 주·형식 오류·stale은 1시간) 뒤입니다. 성공한 판은 다음 일요일 0시(한국 시간)까지 재사용하고, 응답이 일부 덜 찼으면 6시간 뒤 다시 조회합니다. 같은 서버 인스턴스의 동시 요청은 한 번으로 합칩니다(singleflight).
+- **브라우저 경계**: 브라우저는 `GET /api/genrank/{slug}`만 호출합니다. 응답에서 원문 전체(`text`)는 빼고 `quotes`·`snippets`·`entityMeta`·`baseline`·`source`(`live`/`cache`/`snapshot`)·`reason`만 보냅니다. 응답 캐시는 최대 1시간, 다음 일요일을 넘기지 않으며 폴백 응답은 `no-store`입니다.
+- **상세·예시 응답**: 아래 「쓴 GenRank.com API 경로」 절에 응답 구조 예시와 상황별 재조회 표가 있습니다.
+
 ## 증빙 표 (v8.2 — 1클릭 진입)
 
 | 증빙 | 값 · 링크 |
