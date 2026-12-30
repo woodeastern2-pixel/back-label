@@ -6,6 +6,11 @@ GenRank 2027 개발 트랙 · 0092 · v8.3
 
 ## 제출용 작품 설명
 
+![뒷면 스티커 v8.3 — 냉동고 앞 첫 화면 390×844](screenshots-v8_3/v8_3-firstfold-390.png)
+
+![뒷면 스티커 v8.3 — 열량으로 보면? 스티커가 A 빠삐코로 이동 390×844](screenshots-v8_3/v8_3-kcal-reversal-390.png)
+
+*390×844 viewport (물리폰 미검증) · 첫 화면「냉동고 앞에서 아이 간식 하나만 고른다면?」· 빈칸 뒤집기 17.69~20g vs 4.29g → 열량으로 보면? 123~125kcal vs 143kcal, 빨간‘낮음’ 스티커가 B에서 A로 이동 · 가시 절대 URL https://www.genrank.com/ko-kr/q/food-frozen-best-general*
 <!-- DESC1-START -->
 냉동고 앞에서 아이 간식 하나만 고른다면?
 
@@ -38,3 +43,15 @@ GenRank 2027 개발 트랙 · 0092 · v8.3
 - [대표 질문](https://back-label.amplify.app/q/food-frozen-best-general) · [제품 원문 목록](https://back-label.amplify.app/p) · [서버의 공개 응답](https://back-label.amplify.app/api/genrank/food-frozen-best-general)
 - Node.js 24.24.0에서 `npm ci`, `npm test`, `npm run build`, `npm start` 순서로 실행하고 [로컬 홈](http://localhost:3000)을 엽니다. 실시간 조회 키는 서버에서만 읽습니다.
 - 시연은 로컬 프로덕션 빌드에서 대표 질문의 공개 서버 응답을 그대로 받아 녹화했습니다. 390×844 viewport(2× DPR)을 1080×1920 세로 영상(lanczos 업스케일)으로 합성했고 59.8초·30fps·내레이션 합성 음성(ko-kr-assistant-3)·−16 LUFS입니다. 사이트의 배포 버전은 /verify에서 별도로 확인할 수 있습니다.
+
+## v8.3 캡처 (`docs/screenshots-v8_3/`)
+
+| 화면 | 파일 |
+| --- | --- |
+| 첫 화면 (390×844) · 데스크톱 1280 | `v8_3-firstfold-390.png` · `v8_3-home-1280.png` |
+| 당류 빈칸 두 개 뒤집기 · 열량 전환 후 스티커가 A로 | `v8_3-flipped-sugar-390.png` · `v8_3-kcal-reversal-390.png` |
+| B로 변경 저장(내 결정 카드) · 장바구니 | `v8_3-saved-card-390.png` · `v8_3-basket-saved-390.png` |
+| /verify · /states | `v8_3-verify-page-390.png` · `v8_3-states-page-390.png` |
+| 로컬 42뷰포트 실측 원본 | `verify-v8_3-local-results.json` · `verify-v8_3-local-log.txt` |
+
+- `npm test` **150/150** · `tsc --noEmit` · `npm run build` 정적 13페이지 · 42뷰포트 가로 넘침 0 · 터치 44px 미만 0 · 대비 최소 5.15:1.
