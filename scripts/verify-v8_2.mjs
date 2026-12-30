@@ -1,10 +1,11 @@
-/** v8.2 검증 — 로컬 프로덕션 빌드 또는 BASE 대상.
+/** v8.2 회귀 + v8.3 검증 — 로컬 프로덕션 빌드 또는 BASE 대상.
  *  - 7경로×6크기 = 42뷰포트: 가로 넘침 0 · 터치 높이 실측(허위 44px 전수 주장 금지) · 대비 실측 · 키보드 조작
  *  - P0-1 가시 절대 URL(SSR·JS-off) · P0-2 README(unit test) · P0-3 /states 상태 7종 실제 재현/복구 · P0-5 /verify 1클릭 진입
  *  - P1 /basket 「이번 주 다시 확인」: 재확인 필요(새 주) · 변경 없음(같은 주) · 비교 불가(429/키 없음) · 직접 변경/유지/보류 저장→새로고침 유지 · 구형 마이그레이션
  *  - 동결 회귀: 검색 · /p 1,413 링크 · 253 exact · JS-off SSR · 선택/저장 · OCR · 첫 폴드
  *    BASE=https://back-label.amplify.app REQUIRE_LIVE=1 node scripts/verify-v8_2.mjs
  */
+import { checkPairActions } from './check-pair-actions.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -124,9 +125,11 @@ try {
   const measureView = (pg = page) =>
     pg.evaluate(() => {
       const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-      const sel = 'button, summary, a.btn, [role="radio"], input[type="search"], input[type="text"], .v8-blank, .v8-foot-cta, .v8-foot-link, .v8-mini-btn, .v8-decide-btn';
+      const sel = 'button, summary, a.btn, [role="radio"], input[type="search"], input[type="text"], textarea, .peel-sheet a, .peel-blank, .v8-foot-cta, .v8-foot-link, .v8-mini-btn, .v8-decide-btn';
       const els = Array.from(document.querySelectorAll(sel)).filter(vis);
       const heights = els.map((e) => Math.round(e.getBoundingClientRect().height));
+      const widths = els.map(e => Math.round(e.getBoundingClientRect().width));
+      const widthUnder44 = widths.filter(w => w < 44).length;
       const lt42 = heights.filter((h) => h < 42).length;
       const lt44 = heights.filter((h) => h < 44).length;
       const key = {};
@@ -134,14 +137,16 @@ try {
         const el = document.querySelector(`[data-testid="${id}"]`);
         if (el && vis(el)) key[id] = Math.round(el.getBoundingClientRect().height);
       }
-      return { total: heights.length, lt42, lt44, min: heights.length ? Math.min(...heights) : null, key };
+      return { total: heights.length, lt42, lt44, widthUnder44, min: heights.length ? Math.min(...heights) : null, key };
     });
   const contrastCheck = (pg = page) =>
     pg.evaluate(() => {
       const parse = (c) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(',').map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
       const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
       const bgOf = (el) => { let e = el; while (e) { const s = getComputedStyle(e); const c = parse(s.backgroundColor); if (c && c.a > 0.5) return c; e = e.parentElement; } return { r: 255, g: 255, b: 255, a: 1 }; };
-      const sels = ['h1', '.page-title', '.page-lead', '.v8-overline', '.v8-sub', '.v8-q', '.v82-genrank-url a', '.v8-comparable', '.v81-nextweek', '.v8-step-k', '.v8-criterion-btn', '.v8-blank', '.v8-blank-hint', '.v8-decide-btn', '.v8-ticket-week', '.v8-pair-name a', '.v7-gr-link', '.site-footer', '.site-footer a', '.footer-states summary', '.v7-chip', '.v8-decision-chip', '.b-name', '.b-sub', '.v82-recheck-dates', '.v82-recheck-btn', '.v82-recheck-result', '.fact-num .what', '.pname a'];
+      const sels = ['h1', '.page-title', '.page-lead', '.v8-overline', '.peel-product', '.peel-result', '.peel-switch', '.peel-value', '.peel-basis', '.peel-marker b', '.peel-slot',
+        '.peel-front span', '.peel-front strong', '.peel-note', '.peel-sheet h2', '.peel-dates', '.peel-week-row a',
+        '.peel-week-row p', '.peel-week-row button', '.peel-options button', '.peel-choices button', '.peel-url a', '.peel-saved a', '.peel-form button', '.v8-q', '.v82-genrank-url a', '.v8-comparable', '.v81-nextweek', '.v8-step-k', '.v8-criterion-btn', '.peel-blank', '.v8-blank-hint', '.v8-decide-btn', '.v8-ticket-week', '.v8-pair-name a', '.v7-gr-link', '.site-footer', '.site-footer a', '.footer-states summary', '.v7-chip', '.v8-decision-chip', '.b-name', '.b-sub', '.v82-recheck-dates', '.v82-recheck-btn', '.v82-recheck-result', '.fact-num .what', '.pname a'];
       const items = [];
       for (const sel of sels) {
         const el = Array.from(document.querySelectorAll(sel)).find((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
@@ -221,6 +226,16 @@ try {
     log('P0-5 /verify SSR — /facts·원문·실행·/states·커밋 ' + evidence.appCommit.slice(0, 7) + '·테스트 ' + evidence.testCount + '·시연 영상');
   }
 
+  {
+    const off = await browser.newPage({ javaScriptEnabled: false, viewport: {width:390,height:844}, locale:'ko-KR' });
+    await off.goto(base + '/');
+    const text = await off.locator('.peel-sheet').innerText();
+    for (const value of ['빠삐코','라라스윗 저당 멜론바',URL_Q,'17.69~20g','4.29g','123~125kcal','143kcal','2026-12-20','2026-12-23']) {
+      assert.ok(text.includes(value), 'JS-off의 실제 가시 텍스트 ' + value);
+    }
+    await off.close();
+    log('JS-off 실제 브라우저 · DB 양쪽 값 및 원문 URL');
+  }
   // ---------- 7경로 × 6크기 = 42뷰포트 ----------
   for (const path of paths) {
     const response = await page.goto(base + path, { waitUntil: 'networkidle', timeout: 60000 });
@@ -261,11 +276,11 @@ try {
     if (path === '/') {
       for (const needle of [
         '뒤집으면', '내 선택이 달라진다',
-        '기준을 바꾸면 유리한 후보가 바뀝니다 — AI 추천이 아니라 내 기준 값 비교.',
+        '냉동고 앞에서', '아이 간식', '하나만', '고른다면?',
         '17.69~20g', '4.29g', '123~125kcal', '143kcal',
         '식약처 DB 기준일 2026-12-23', '비교 기준 주 2026-12-20',
         '기준 주 2026-12-20 스냅샷 · GenRank.com API',
-        '내 결정 카드 — 아직 저장한 결정이 없습니다',
+        '무슨 기준으로 남길까요?', '한쪽을 뒤집으면 직접 고를 수 있어요.',
         'AI 6곳 중', '감미료 이름 1/6', '알룰로스',
         'data-source="snapshot"', '스냅샷 기준일', 'GenRank 원문 질문 보기', URL_Q,
         '출처 및 검증', '상태 안내 7종', '앞면은 AI가 말한 것, 뒷면은 AI가 말하지 않은 것',
@@ -334,10 +349,10 @@ try {
   assert.ok(home390Touch.key['criterion-sugar'] >= 44 && home390Touch.key['more-toggle'] >= 44, '390 1차 조작 44px');
   assert.ok(home390Touch.key['blank-a'] >= 60, '390 빈칸 터치');
   assert.ok(home390Touch.key['decision-change'] >= 44, '390 후보 변경 44px');
-  assert.ok(home390Touch.key['decision-keep'] >= 42 && home390Touch.key['decision-hold'] >= 42, '390 유지·보류 42px 이상(42~44 실측)');
+  assert.ok(home390Touch.key['decision-keep'] >= 44 && home390Touch.key['decision-hold'] >= 44, '390 유지·보류 44px 이상');
   assert.ok(home390Touch.key['footer-states-toggle'] >= 44, '390 footer 상태 토글 44px');
-  stats.touchSummary = { total: touchTotal, lt42: touchUnder42, lt44: touchUnder44, home390Key: home390Touch.key };
-  log(`P0-4 터치 실측(42뷰포트 합) — 대상 ${touchTotal}개 · 44px 미만 ${touchUnder44}개(그중 42px 미만 ${touchUnder42}개, 보조 텍스트 링크 포함) · 390 홈 1차 조작: 기준탭 ${home390Touch.key['criterion-sugar']}px·토글 ${home390Touch.key['more-toggle']}px·후보변경 ${home390Touch.key['decision-change']}px·유지 ${home390Touch.key['decision-keep']}px·보류 ${home390Touch.key['decision-hold']}px · "44px 전수" 아님`);
+  stats.touchSummary = { widthUnder44: allTouch.reduce((n,t) => n + t.widthUnder44, 0), total: touchTotal, lt42: touchUnder42, lt44: touchUnder44, home390Key: home390Touch.key };
+  log(`P0-4 터치 실측(42뷰포트 합) — 대상 ${touchTotal}개 · 44px 미만 ${touchUnder44}개(그중 42px 미만 ${touchUnder42}개, 보조 텍스트 링크 포함) · 390 홈 1차 조작: 기준탭 ${home390Touch.key['criterion-sugar']}px·토글 ${home390Touch.key['more-toggle']}px·후보변경 ${home390Touch.key['decision-change']}px·유지 ${home390Touch.key['decision-keep']}px·보류 ${home390Touch.key['decision-hold']}px · 검사 대상 중 너비 44px 미만 ${stats.touchSummary.widthUnder44}개`);
 
   const contrastFails = stats.contrast.flatMap((c) => c.fails.map((f) => ({ path: c.path, w: c.w, ...f })));
   const contrastChecked = stats.contrast.reduce((n, c) => n + c.checked, 0);
@@ -395,7 +410,8 @@ try {
   assert.equal(await test('criterion-kcal').innerText(), '열량 확인');
   assert.equal(await test('criterion-sweetener').innerText(), '감미료 확인');
   assert.equal(await test('criterion-sugar').getAttribute('aria-checked'), 'true');
-  assert.equal((await test('v5-hero-sub').innerText()).trim(), '기준을 바꾸면 유리한 후보가 바뀝니다 — AI 추천이 아니라 내 기준 값 비교.');
+  assert.equal((await test('v5-hero-sub').innerText()).trim(), '뒤집으면, 내 선택이 달라진다');
+  assert.equal((await test('v5-hero-title').textContent()).trim(), '냉동고 앞에서 아이 간식 하나만 고른다면?');
   assert.equal(await test('more-tools').evaluate((el) => el.hasAttribute('open')), false, '390 첫 폴드는 검색 접힘');
   assert.equal(await test('hero-card-name').innerText(), '빠삐코');
   assert.equal(await test('pin-b-name').innerText(), '라라스윗 저당 멜론바');
@@ -404,7 +420,11 @@ try {
   assert.ok(urlLine.includes(URL_Q), '가시 URL 텍스트: ' + urlLine);
   assert.equal(await test('hero-genrank-url').locator('a').getAttribute('href'), URL_Q);
   const urlBox = await test('hero-genrank-url').boundingBox();
-  assert.ok(urlBox && urlBox.height > 0 && urlBox.height <= 16, '가시 URL 한 줄(390) height=' + urlBox?.height);
+  assert.ok(urlBox && urlBox.height >= 44, '가시 원문 터치 영역');
+  assert.equal(await test('hero-genrank-url').locator('a').evaluate(a => {
+    const r = document.createRange(); r.selectNodeContents(a);
+    return r.getClientRects().length;
+  }), 1, '가시 원문 URL 실제 텍스트 한 줄');
   assert.equal(await test('hero-genrank-url').evaluate((el) => el.querySelector('a').scrollWidth <= el.querySelector('a').clientWidth + 1), true, '가시 URL 가로 넘침 없음');
 
   const foldRect = async () => page.evaluate(() => {
@@ -431,21 +451,35 @@ try {
   log('390×844 첫 폴드(뒤집기 전) — 설명·기준 탭·빈칸 2·결정 CTA·가시 URL 전부 화면 안(hold bottom ' + pre.hold.bottom + ')');
 
   await test('blank-a').click();
+  assert.equal(await test('reveal-b').count(), 0);
+  assert.equal(await test('hero-card').getAttribute('data-lower'), '');
+  assert.equal(await test('decision-form').count(), 0);
   await test('blank-b').click();
+  assert.equal(await test('decision-form').count(), 0);
+  assert.match(await test('criterion-switch').innerText(), /열량으로 보면/);
   assert.equal(await test('reveal-a').isVisible(), true);
   assert.equal(await test('reveal-b').isVisible(), true);
   const ra = await test('reveal-a').innerText();
   const rb = await test('reveal-b').innerText();
   assert.match(ra, /17\.69~20g/);
-  assert.match(ra, /식약처 확인됨/);
-  assert.match(ra, /100ml 기준 · 식약처 DB 3건 · 범위 · 식약처 DB 기준일 2026-12-23/);
+  const checkSource = async () => {
+    await test('source-details').locator('summary').click();
+  };
+  await checkSource();
+  assert.match(ra, /식약처 DB/);
+  assert.match(await test('source-a').innerText(), /식약처 확인됨/);
+  assert.match(await test('source-a').innerText(), /100ml 기준 · 식약처 DB 3건 · 범위 · 식약처 DB 기준일 2026-12-23/);
   assert.match(rb, /4\.29g/);
-  assert.match(rb, /식약처 확인됨/);
-  assert.match(rb, /100ml 기준 · 식약처 DB 2건 · 식약처 DB 기준일 2026-12-23/);
+  assert.match(rb, /식약처 DB/);
+  assert.match(await test('source-b').innerText(), /식약처 확인됨/);
+  assert.match(await test('source-b').innerText(), /100ml 기준 · 식약처 DB 2건 · 식약처 DB 기준일 2026-12-23/);
   assert.match(await test('comparable-line').innerText(), /같은 질문 · GenRank\.com 2026-12-20 측정 · 식약처 공개 DB 정확 일치 · 100ml 기준 · 식약처 DB 기준일 2026-12-23/);
   assert.match(await test('open-question').innerText(), /아직 확인해야 할 질문/);
 
+  const top = () => page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await top();
   const flipped = await foldRect();
+  for (const k of ['blankA', 'blankB']) assert.deepEqual(flipped[k], pre[k], '제자리 공개 ' + k);
   assert.ok(flipped.lower && flipped.lower.visible, '수치 낮은 쪽 배너');
   assert.match(await test('lower-line').innerText(), /당류 기준 수치가 낮은 쪽 → B · 라라스윗 저당 멜론바 \(4\.29g vs 17\.69~20g · 100ml\)/);
   assert.ok(await test('lower-b').isVisible(), '당류 기준 낮은 쪽 = B 강조');
@@ -465,13 +499,13 @@ try {
   assert.match(qa, /Gemini 3\.5 Flash-Lite · GenRank\.com 2026-12-20 측정/);
   assert.match(qb, /라라스윗 저당 멜론바: 한 조사에서 조사한 12개 제품 중/);
   assert.match(qb, /Claude Haiku 5\.5 · GenRank\.com 2026-12-20 측정/);
-  for (const id of ['hero-genrank', 'pair-genrank-a', 'pair-genrank-b', 'side-genrank-a', 'side-genrank-b', 'discovery-genrank']) {
+  for (const id of ['hero-genrank', 'pair-genrank-a', 'pair-genrank-b', 'discovery-genrank']) {
     assert.equal(await test(id).getAttribute('href'), URL_Q, id + ' href');
   }
   assert.ok((await test('discovery-genrank').innerText()).includes(URL_Q), '발견 블록에도 가시 URL');
 
   // 기준 바꾸기 — 열량: 뒤집힘 유지 + 역전 강조 + 첫 폴드 안
-  await test('criterion-kcal').click();
+  await test('criterion-switch').click();
   assert.equal(await test('criterion-kcal').getAttribute('aria-checked'), 'true');
   assert.equal(await test('reveal-a').isVisible(), true, '기준을 바꿔도 뒤집힘 유지');
   assert.match(await test('reveal-a').innerText(), /123~125kcal/);
@@ -479,15 +513,22 @@ try {
   assert.equal(await test('hero-card').getAttribute('data-reversed'), '1');
   assert.equal(await test('hero-card').getAttribute('data-lower'), 'A');
   const revText = await test('reversal-line').innerText();
-  assert.match(revText, /기준을 바꾸면 유리한 후보가 바뀝니다/);
-  assert.match(revText, /당류: B 라라스윗 저당 멜론바 4\.29g\(낮음\) → 열량: A 빠삐코 123~125kcal\(낮음\)/);
+  assert.equal(revText, '당류가 낮은 건 라라스윗, 열량이 낮은 건 빠삐코예요.');
+  assert.equal(await test('decision-form').count(), 0);
+  assert.match(await test('criterion-switch').innerText(), /당류로 보면/);
+  for (const id of ['value-a','value-b']) {
+    assert.equal(await test(id).evaluate(el => el.clientHeight < 2 * parseFloat(getComputedStyle(el).lineHeight)), true, id+' 단위 한 줄');
+  }
   assert.match(await test('lower-line').innerText(), /열량 기준 수치가 낮은 쪽 → A · 빠삐코 \(123~125kcal vs 143kcal · 100ml\)/);
   assert.ok(await test('lower-a').isVisible(), '열량 기준 낮은 쪽 = A 강조');
   assert.equal(await test('lower-b').count(), 0);
   const kcal = await foldRect();
+  for (const k of ['blankA','blankB']) assert.deepEqual(kcal[k], pre[k], '기준 전환 위치 ' + k);
   for (const k of ['change', 'keep', 'hold']) {
     assert.ok(kcal[k] && kcal[k].bottom <= FOLD_H, `첫 폴드 안(열량 역전) ${k} bottom=${kcal[k]?.bottom}`);
   }
+  const afterFlipContrast = await contrastCheck();
+  assert.deepEqual(afterFlipContrast.fails, [], '기준 전환 후 글자·표식 대비');
   await capture(page, 'v8_2-kcal-reversal-390');
   log('v8.2 — 열량 탭: 123~125kcal vs 143kcal · 낮은 쪽 B→A 역전 배너 · 뒤집힘 유지 · CTA 첫 폴드 안(hold bottom ' + kcal.hold.bottom + ')');
 
@@ -502,14 +543,16 @@ try {
   log('v8.2 — 감미료 기준: 직접 촬영 필요 → /scan?product= · 비교 불가');
 
   // 당류 복귀 → 후보 변경 → 이유 → 저장 → 내 결정 카드 → 새로고침 유지 + v8.2 선택 필드
+  await checkSource();
+  await top();
   await test('criterion-sugar').click();
   await test('decision-change').click();
-  assert.match(await test('decision-reason').inputValue(), /당류 4\.29g\(100ml\) 확인 · 후보 변경 → 라라스윗 저당 멜론바/);
+  assert.match(await test('decision-reason').inputValue(), /당류 4\.29g\/100ml를 보고 라라스윗으로 바꿨어요/);
   assert.match(await test('decision-headline').innerText(), /후보 변경 · 당류 표기 확인 후 라라스윗 저당 멜론바/);
   await test('decision-reason').fill('당류 4.29g(100ml) 보고 바꿈');
   await test('decision-save').click();
   await delay(200);
-  assert.match(await test('decision-saved').innerText(), /장바구니에 저장됨 — 후보 변경 · 라라스윗 저당 멜론바 · 이유 “당류 4\.29g\(100ml\) 보고 바꿈”/);
+  assert.match(await test('decision-saved').innerText(), /후보 변경 · 라라스윗 저당 멜론바\s*당류 4\.29g\(100ml\) 보고 바꿈/);
   const basket = await page.evaluate(() => JSON.parse(localStorage.getItem('back-label:basket:v1') || '[]'));
   const savedItem = basket.find((x) => x.slug === '라라스윗-저당-멜론바');
   assert.ok(savedItem, 'basket에 결정 저장');
@@ -543,6 +586,7 @@ try {
   await test('my-decision-card-link').click();
   await test('basket-filled').waitFor({ timeout: 15000 });
   await delay(400);
+  await page.waitForFunction(() => /이번 주 API \d{4}-\d{2}-\d{2}/.test(document.querySelector('.v82-recheck-dates')?.textContent ?? ''), null, { timeout: 12000 });
   const datesText = await test('basket-dates-라라스윗-저당-멜론바').innerText();
   assert.match(datesText, /비교 기준 주 2026-12-20 GenRank 비교 · 식약처 DB 기준일 2026-12-23 · 이번 주 API \d{4}-\d{2}-\d{2}/, datesText);
   const recheckBtn = test('recheck-라라스윗-저당-멜론바');
@@ -555,6 +599,7 @@ try {
   const liveWeekNow = (await test('discovery-live').count()) ? null : null; // basket has no discovery-live
   const outcome = await test('recheck-result-라라스윗-저당-멜론바').getAttribute('data-outcome');
   const headline = await test('recheck-headline-라라스윗-저당-멜론바').innerText();
+  await page.getByText('질문 전체의 변화와 확인 근거', { exact: true }).click();
   const detail = await test('recheck-detail-라라스윗-저당-멜론바').innerText();
   const datesAfter = await test('basket-dates-라라스윗-저당-멜론바').innerText();
   stats.recheck.changed = { outcome, headline, detail: detail.slice(0, 400), dates: datesAfter };
@@ -605,6 +650,7 @@ try {
     await pg.getByTestId('recheck-result-라라스윗-저당-멜론바').waitFor({ timeout: 15000 });
     const out2 = await pg.getByTestId('recheck-result-라라스윗-저당-멜론바').getAttribute('data-outcome');
     const head2 = await pg.getByTestId('recheck-headline-라라스윗-저당-멜론바').innerText();
+    await pg.getByText('질문 전체의 변화와 확인 근거', { exact: true }).click();
     const det2 = await pg.getByTestId('recheck-detail-라라스윗-저당-멜론바').innerText();
     assert.equal(out2, 'same', '같은 주 같은 근거 → same: ' + head2);
     assert.match(head2, /^변경 없음 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} 확인$/);
@@ -629,6 +675,7 @@ try {
     await pg.getByTestId('recheck-result-라라스윗-저당-멜론바').waitFor({ timeout: 15000 });
     const out3 = await pg.getByTestId('recheck-result-라라스윗-저당-멜론바').getAttribute('data-outcome');
     const head3 = await pg.getByTestId('recheck-headline-라라스윗-저당-멜론바').innerText();
+    await pg.getByText('질문 전체의 변화와 확인 근거', { exact: true }).click();
     const det3 = await pg.getByTestId('recheck-detail-라라스윗-저당-멜론바').innerText();
     assert.equal(out3, 'incomparable');
     assert.equal(head3, '비교 불가, 기준 주 유지 / 포장 확인');
@@ -656,6 +703,7 @@ try {
     await pg.getByTestId('recheck-라라스윗-저당-멜론바').click();
     await pg.getByTestId('recheck-result-라라스윗-저당-멜론바').waitFor({ timeout: 20000 });
     const out4 = await pg.getByTestId('recheck-result-라라스윗-저당-멜론바').getAttribute('data-outcome');
+    await pg.getByText('질문 전체의 변화와 확인 근거', { exact: true }).click();
     const det4 = await pg.getByTestId('recheck-detail-라라스윗-저당-멜론바').innerText();
     assert.equal(out4, 'changed');
     assert.match(det4, /비교는 기준 주\(2026-12-20\) 유지 — 결론 자동 변경 없음/);
@@ -850,7 +898,7 @@ try {
     assert.match(await pg.getByTestId('discovery-source-line').innerText(), /^기준 주 2026-12-20 스냅샷 · GenRank\.com API$/);
     assert.match(await pg.getByTestId('discovery-headline').innerText(), /AI 6곳 중/);
     assert.match(await pg.getByTestId('discovery-evidence').innerText(), /알룰로스|에리스리톨/);
-    assert.match(await pg.getByTestId('next-week-note').innerText(), /이번 주 응답을 불러오지 못해 기준 주 비교 유지/);
+    assert.match(await pg.getByTestId('next-week-note').innerText(), /이번 주 응답으로 비교할 수 없어 기준 주를 유지해요/);
     await pg.evaluate(() => { const el = document.querySelector('#discovery'); window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 55, behavior: 'instant' }); });
     await delay(150);
     await capture(pg, 'v8_2-state-api-error-390');
@@ -930,6 +978,8 @@ try {
   assert.match(await test('scan-ingredients').innerText(), /귀리/);
   log('v8.2 회귀 — /scan 그림자 보정 손그림자 사진 160kcal·귀리');
 
+  const actions = await checkPairActions(browser, base);
+  log('v8.3 격리된 합성 응답 7가지 · ' + JSON.stringify(actions) + ' · 저장 결정과 식약처 값 불변');
   // 손상 OCR 재현 중 브라우저가 남기는 의도된 콘솔 오류 1종은 제외한다(오류 상태 검증용).
   const expectedConsole = errors.filter((e) => /Error attempting to read image/i.test(e));
   const unexpectedErrors = errors.filter((e) => !/Error attempting to read image/i.test(e));

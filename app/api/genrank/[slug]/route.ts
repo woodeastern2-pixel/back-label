@@ -3,6 +3,7 @@ import { createGenRankClient } from '@/lib/genrankApi';
 import { getQuestion, productMap } from '@/lib/snapshot';
 import { evidenceSnippets } from '@/lib/liveDiscovery';
 import { findMentionQuote } from '@/lib/liveQuote';
+import { withVerifiedMissing } from '@/lib/pairAction';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       const quote = findMentionQuote(text, name);
       if (quote) quotes[local] = quote;
     }
-    return { ...row, entities, entityMeta, quotes, snippets: evidenceSnippets(text) };
+    return { ...row, entities, entityMeta: withVerifiedMissing(text, entityMeta, quotes), quotes, snippets: evidenceSnippets(text) };
   });
   // Do not let a cached response labelled as a fresh request cross the next Korean Sunday.
   const sunday = Date.parse(result.week + 'T00:00:00+09:00') + 7 * 86400000;

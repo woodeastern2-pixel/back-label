@@ -1,0 +1,118 @@
+/* 저장한 결정이 먼저 보이고, 확인 근거와 부가 도구는 그 아래에서 연다. */
+.basket83 {
+  --stamp: #b22f19;
+  --paper: #fffdf7;
+  --letter: #17171a;
+  --dim: #504b42;
+  color: var(--letter);
+}
+.basket83 .page-head { padding: 26px 0 16px; }
+.basket83 .page-head .kicker { color: var(--stamp); }
+.basket83 .page-head .page-title { color: var(--letter); }
+.basket83 .page-head .page-lead {
+  margin-top: 10px;
+  max-width: 45em;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--dim);
+  word-break: keep-all;
+}
+.basket83 .basket-list { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.basket83 .basket-item {
+  position: relative;
+  display: block;
+  padding: 16px;
+  background: var(--paper);
+  border: 1.5px solid var(--letter);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--letter);
+}
+.basket83 .basket-item .b-main a.b-name {
+  display: flex;
+  align-items: center;
+  margin-right: 58px;
+  min-height: 44px;
+  font-size: clamp(18px, 4.7vw, 23px);
+  line-height: 1.35;
+  letter-spacing: -.045em;
+  color: var(--letter);
+}
+.basket83 .basket-item .b-sub { font-size: 13px; color: var(--dim); word-break: keep-all; }
+.basket83 .basket-item button.rm {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px;
+  color: var(--dim);
+  border-color: #827c71;
+  background: transparent;
+  font-size: 13px;
+}
+.basket83 .basket-item :is(a, button, textarea, summary), .basket83 .btn {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.basket83 .basket-item :is(a, summary) { display: inline-flex; align-items: center; }
+.basket83 .basket-item summary { cursor: pointer; font-weight: 750; }
+.basket83 .basket-item summary::before { content: '+'; margin-right: .6em; font-size: 1.15em; }
+.basket83 .basket-item details[open] > summary::before { content: '−'; }
+.basket83 .basket-item :focus-visible, .basket83 .btn:focus-visible {
+  outline: 3px solid var(--stamp);
+  outline-offset: 2px;
+}
+.basket83 .v7-basket-extra { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+.basket83 .v8-decision-chip, .basket83 .v8-decision-crit { font-size: 13px; border-radius: 4px; }
+.basket83 .v8-decision-chip { color: var(--stamp); border-color: var(--stamp); }
+.basket83 .v7-reason { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.basket83 .v7-reason label { color: var(--dim); font-size: 13px; }
+.basket83 .v7-reason textarea {
+  border: 1px solid #827c71;
+  border-radius: 4px;
+  background: #fff;
+  padding: 7px 10px;
+  line-height: 1.45;
+  letter-spacing: -.025em;
+  resize: vertical;
+  font-family: inherit;
+  color: var(--letter);
+  font-size: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.basket83 .v82-recheck { margin: 0; padding: 12px 0 0; border: 0; border-top: 1px dashed #827c71; border-radius: 0; }
+.basket83 .v82-recheck-dates, .basket83 .v82-recheck-date { color: var(--dim); font-size: 12px; line-height: 1.55; }
+.basket83 .v82-recheck-btn { width: 100%; margin-top: 10px; font-size: 15px; color: #fff; }
+.basket83 .v82-recheck-result { padding: 10px; background: #fff; border: 1px solid #827c71; border-radius: 4px; color: var(--letter); }
+.basket83 .v82-recheck-result ul { font-size: 13px; margin: 0 0 8px; }
+.basket83 .v82-recheck-result summary { font-size: 13px; }
+.basket83 .basket83-action { border-bottom: 1px dashed #827c71; margin: 0 0 12px; padding-bottom: 6px; }
+.basket83 .basket83-action p { margin: 0; font-size: 15px; font-weight: 750; word-break: keep-all; }
+.basket83 .basket83-action details p { font-size: 14px; font-weight: 450; margin: 0 0 8px; }
+.basket83 .basket83-action :is(a, summary), .basket83 .basket83-hold {
+  font-size: 14px;
+  font-weight: 850;
+  color: var(--stamp);
+  text-underline-offset: 3px;
+}
+.basket83 .v82-recheck-actions p { font-size: 13px; }
+.basket83 .v82-recheck-actions-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.basket83 .v82-recheck-actions button[data-choice] {
+  min-height: 44px;
+  color: var(--letter);
+  background: var(--paper);
+  font-size: 13px;
+  padding: 6px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.basket83 .basket-next { margin: 6px 0 0; color: var(--letter); gap: 6px 14px; }
+.basket83 .basket-next a { font-size: 13px; color: var(--letter); }
+.basket83 .basket-bar { margin: 16px 0; }
+
+@media (max-width: 480px) {
+  .basket83 .v82-recheck-actions-btns { grid-template-columns: minmax(0, 1fr); }
+  .basket83 .basket-item { padding: 12px; }
+  .basket83 .basket-item button.rm { top: 12px; right: 12px; }
+}

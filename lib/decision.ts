@@ -81,6 +81,7 @@ export interface DecisionPair {
   genrankUrl: string;
   week: string;
   basis: string | null;
+  sameQuestion: boolean;
   comparable: boolean;
   cells: Record<CriterionKey, { a: DecisionSide; b: DecisionSide }>;
 }
@@ -163,8 +164,11 @@ export function buildDecisionPair(input: {
   }
   const na = a.mfds.nutrition;
   const nb = b.mfds.nutrition;
+  // 공유 주소의 b는 다른 질문에서 온 제품일 수도 있다. 같은 단위만으로는 비교하지 않는다.
+  const sameQuestion = Boolean(questionSlug && a.questions.includes(questionSlug) && b.questions.includes(questionSlug));
   const comparable = Boolean(
-    na && nb && na.match === 'exact' && nb.match === 'exact' && na.basis && nb.basis && na.basis === nb.basis,
+    sameQuestion && a.slug !== b.slug && na && nb && na.match === 'exact' && nb.match === 'exact' &&
+    na.basis && nb.basis && na.basis === nb.basis,
   );
   return {
     a: { slug: a.slug, name: a.name },
@@ -174,6 +178,7 @@ export function buildDecisionPair(input: {
     genrankUrl,
     week,
     basis: na?.basis ?? nb?.basis ?? null,
+    sameQuestion,
     comparable,
     cells,
   };
@@ -246,6 +251,31 @@ export function defaultReason(pair: DecisionPair, choice: DecisionChoice, initia
   return `${def.short} ${value} 확인 · ${suffix}`.slice(0, 80);
 }
 
+/** 사용자가 직접 선택한 직후에만 채울 문장. 보류·닫힌 칸은 보지 않은 수치로 이유를 만들지 않는다. */
+export function choiceReason(
+  pair: DecisionPair,
+  choice: DecisionChoice,
+  initial: Side,
+  key: CriterionKey,
+  revealed = true,
+): string {
+  const { short } = criterionDef(key);
+  const check = key === 'sweetener' ? '포장 원재료명에서 감미료를' : `포장 영양정보에서 ${key === 'sugar' ? '당류를' : '열량을'}`;
+  if (choice === 'hold') return `${check} 확인한 뒤 고를게요.`;
+  const target = decisionTarget(pair, choice, initial, key);
+  const name = target.slug === '라라스윗-저당-멜론바' && [pair.a.slug, pair.b.slug].includes('빠삐코')
+    ? '라라스윗' : target.name;
+  const last = name.slice(-1).charCodeAt(0);
+  const batchim = last >= 0xac00 && last <= 0xd7a3 ? (last - 0xac00) % 28 : 0;
+  const action = choice === 'change'
+    ? `${name}${batchim && batchim !== 8 ? '으로' : '로'} 바꿨어요`
+    : `${name}${batchim ? '을' : '를'} 유지했어요`;
+  const reason = revealed && key !== 'sweetener' && target.dbExact && target.dbBasis && target.dbValue
+    ? `${short} ${target.dbValue}/${target.dbBasis}를 보고 ${action}`
+    : `${action}. ${check} 확인할게요.`;
+  return reason.slice(0, 80);
+}
+
 /** 두 제품의 식약처 DB 기준일 — 둘 다 같은 날짜일 때만 그 날짜를 적는다. */
 export function dbDateOf(pair: DecisionPair): string | null {
   const dates = [pair.cells.sugar.a.dbSourceDate, pair.cells.sugar.b.dbSourceDate];
@@ -255,6 +285,9 @@ export function dbDateOf(pair: DecisionPair): string | null {
 /** 두 제품이 같은 질문·같은 측정 주·같은 기준량·정확 일치인지 사람이 읽는 한 줄 (+ 식약처 DB 기준일 라벨) */
 export function comparableLine(pair: DecisionPair): string {
   const dbDate = dbDateOf(pair);
+  if (!pair.sameQuestion) {
+    return `GenRank.com ${pair.week} 측정 · 같은 질문에서 두 제품을 확인할 수 없어 비교하지 않아요. 포장을 확인해 주세요.`;
+  }
   if (pair.comparable) {
     return `같은 질문 · GenRank.com ${pair.week} 측정 · 식약처 공개 DB 정확 일치 · ${pair.basis ?? '기준량'} 기준${dbDate ? ` · 식약처 DB 기준일 ${dbDate}` : ''}`;
   }
@@ -300,6 +333,7 @@ export interface LowerSideInfo {
  * 값이 같거나, AI 값뿐이거나, 감미료처럼 공개 DB에 없는 기준이면 null (우열을 말하지 않는다).
  */
 export function lowerSide(pair: DecisionPair, key: CriterionKey): LowerSideInfo | null {
+  if (!pair.sameQuestion || !pair.comparable || key === 'sweetener') return null;
   const def = criterionDef(key);
   const cur = pair.cells[key];
   const a = cur.a;
@@ -308,11 +342,18 @@ export function lowerSide(pair: DecisionPair, key: CriterionKey): LowerSideInfo 
   if (!a.dbBasis || !b.dbBasis || a.dbBasis !== b.dbBasis) return null;
   if (a.dbMatch !== 'exact' || b.dbMatch !== 'exact') return null;
   if (!a.dbExact || !b.dbExact) return null;
-  const av = numericMin(a.dbValue);
-  const bv = numericMin(b.dbValue);
-  if (av === null || bv === null || av === bv) return null;
-  const low = av < bv ? a : b;
-  const high = av < bv ? b : a;
+  // 최솟값만 비교하면 두 범위가 겹칠 때 일관되게 낮다는 잘못된 표시가 생긴다.
+  const bounds = (value: string) => {
+    const m = /^(\d+(?:\.\d+)?)(?:~(\d+(?:\.\d+)?))?(g|kcal)$/.exec(value);
+    if (!m || m[3] !== (key === 'sugar' ? 'g' : 'kcal')) return null;
+    const min = Number(m[1]);
+    const max = Number(m[2] ?? m[1]);
+    return Number.isFinite(max) && min <= max ? { min, max } : null;
+  };
+  const av = bounds(a.dbValue);
+  const bv = bounds(b.dbValue);
+  if (!av || !bv || (av.max >= bv.min && bv.max >= av.min)) return null;
+  const [low, high] = av.max < bv.min ? [a, b] : [b, a];
   return {
     side: low.side,
     name: low.name,

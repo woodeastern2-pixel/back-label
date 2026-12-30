@@ -28,7 +28,7 @@ export type ApiRow = Omit<Row, 'text'> & {
   quotes: Record<string, string>;
   snippets: Partial<Record<'kcal' | 'sugar' | 'sodium' | 'sweetener' | 'origin', string>>;
   /** v8.1 — 이 응답에 등장한 제품의 이름과 식약처 공개 DB 영양성분 수록 여부 */
-  entityMeta?: Record<string, { name: string; db: boolean }>;
+  entityMeta?: Record<string, { name: string; db: boolean; missing?: ('sugar' | 'kcal')[] }>;
 };
 export type WeeklyApiResult = Omit<WeeklyResult, 'rows'> & { rows: ApiRow[] };
 

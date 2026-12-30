@@ -53,7 +53,7 @@ function str(v: unknown): string | undefined {
 }
 
 function isPair(v: unknown): v is [string, string] {
-  return Array.isArray(v) && v.length === 2 && typeof v[0] === 'string' && typeof v[1] === 'string' && v[0] !== v[1];
+  return Array.isArray(v) && v.length === 2 && Boolean(str(v[0]) && str(v[1])) && v[0] !== v[1];
 }
 
 export function parseBasket(raw: string | null): BasketItem[] {
@@ -71,7 +71,7 @@ export function parseBasket(raw: string | null): BasketItem[] {
       ...(DECISIONS.includes(x.decision) ? { decision: x.decision as BasketDecision } : {}),
       ...(CRITERIA_KEYS.includes(x.criterion) ? { criterion: x.criterion as BasketCriterion } : {}),
       ...(str(x.questionSlug) ? { questionSlug: x.questionSlug } : {}),
-      ...(isPair(x.pairSlugs) ? { pairSlugs: [x.pairSlugs[0], x.pairSlugs[1]] as [string, string] } : {}),
+      ...(isPair(x.pairSlugs) && x.pairSlugs.includes(x.slug) ? { pairSlugs: [x.pairSlugs[0], x.pairSlugs[1]] as [string, string] } : {}),
       ...(str(x.baselineWeek) ? { baselineWeek: x.baselineWeek } : {}),
       ...(str(x.dbSourceDate) ? { dbSourceDate: x.dbSourceDate } : {}),
       ...(str(x.lastCheckedWeek) ? { lastCheckedWeek: x.lastCheckedWeek } : {}),
@@ -114,7 +114,7 @@ export function addBasketItem(item: BasketItem): BasketItem[] {
   return next;
 }
 
-/** v8 — 「뒤집으면 내 선택이 달라진다」 결정을 장바구니에 저장. 같은 제품이 이미 있으면 결정·이유·측정 주를 새 값으로 덮어쓴다. */
+/** 제품별 저장을 유지한다. 같은 질문·짝·기준·주에서 직접 다시 고르면 이전 선택을 대체한다. */
 export function saveDecision(item: BasketItem): BasketItem[] {
   const items = readBasket();
   const existing = items.find((x) => x.slug === item.slug);
@@ -127,12 +127,19 @@ export function saveDecision(item: BasketItem): BasketItem[] {
     ...(item.decision ? { decision: item.decision } : {}),
     ...(item.criterion ? { criterion: item.criterion } : {}),
     ...(item.questionSlug ? { questionSlug: item.questionSlug } : {}),
-    ...(isPair(item.pairSlugs) ? { pairSlugs: item.pairSlugs } : {}),
+    ...(isPair(item.pairSlugs) && item.pairSlugs.includes(item.slug) ? { pairSlugs: item.pairSlugs } : {}),
     ...(item.baselineWeek ? { baselineWeek: item.baselineWeek } : {}),
     ...(item.dbSourceDate ? { dbSourceDate: item.dbSourceDate } : {}),
     // 새 결정을 저장하면 이전 ‘이번 주 다시 확인’ 기록은 지운다 (새 선택에는 새 재확인이 필요).
   };
-  const next = existing ? items.map((x) => (x.slug === item.slug ? clean : x)) : [...items, clean];
+  const rest = items.filter((x) => {
+    if (x.slug === clean.slug || !x.decision || !clean.decision || !clean.pairSlugs || !clean.questionSlug ||
+        !clean.baselineWeek || !clean.criterion) return true;
+    return x.questionSlug !== clean.questionSlug || x.criterion !== clean.criterion ||
+      x.baselineWeek !== clean.baselineWeek || x.pairSlugs?.[0] !== clean.pairSlugs[0] ||
+      x.pairSlugs[1] !== clean.pairSlugs[1];
+  });
+  const next = existing ? rest.map((x) => (x.slug === item.slug ? clean : x)) : [...rest, clean];
   writeBasket(next);
   return next;
 }
@@ -176,16 +183,29 @@ export function setBasketCheck(slug: string, patch: BasketCheckPatch): BasketIte
   return next;
 }
 
-/** v8.2 — 재확인 뒤 사용자가 직접 ‘변경/유지/보류’를 다시 정해 저장한다. 이유·확인 기록·짝 필드는 보존. */
+/** 재확인 뒤 직접 고른 경우에만 바꾼다. 다른 제품으로 변경할 때도 처음 쓴 이유·확인 기록·짝은 보존한다. */
 export function updateBasketDecision(
   slug: string,
   decision: BasketDecision,
-  opts: { reason?: string; at?: string; checkedWeek?: string } = {},
+  opts: { reason?: string; at?: string; checkedWeek?: string; target?: { slug: string; name: string } } = {},
 ): BasketItem[] {
   const now = opts.at ?? new Date().toISOString();
-  const next = readBasket().map((x) => {
+  const items = readBasket();
+  const target = opts.target;
+  if (decision === 'change') {
+    const previous = items.find((item) => item.slug === slug);
+    if (!target || !target.name || target.slug === slug || !previous?.pairSlugs?.includes(target.slug)) {
+      throw new Error('저장한 두 제품을 확인해 주세요.');
+    }
+    if (items.some((item) => item.slug === target.slug)) throw new Error('이미 저장한 제품입니다.');
+  }
+  const next = items.map((x) => {
     if (x.slug !== slug) return x;
     const out: BasketItem = { ...x, decision, decidedAgainAt: now };
+    if (decision === 'change' && target) {
+      out.slug = target.slug;
+      out.name = target.name;
+    }
     if (opts.reason !== undefined) {
       const trimmed = opts.reason.trim().slice(0, 80);
       if (trimmed) out.reason = trimmed;

@@ -8,7 +8,8 @@ import type { WeeklyApiResult } from '@/lib/genrankApi';
 import type { FactLine, ShelfTabKey } from '@/lib/aisle';
 import type { SafetyTotals } from '@/lib/parentCheck';
 import { pickPartner } from '@/lib/safetyPin';
-import { V81_COPY, buildDecisionPair } from '@/lib/decision';
+import { validApiRows, validMeasurementWeek } from '@/lib/pairAction';
+import { type CriterionKey, buildDecisionPair } from '@/lib/decision';
 import type { DiscoveryInitial } from '@/lib/liveDiscovery';
 import { genrankQuestionUrl } from '@/lib/slug';
 import { HomeSearch, type Review } from './HomeSearch';
@@ -28,8 +29,6 @@ export interface PosterHomeProps {
   factsByGroup: Record<GroupKey, FactLine>;
   totals: { models: number; questions: number; answers: number };
   dbNote: string;
-  /** v8.1 — 식약처 공개 DB 영양성분 기준일 (snapshot 제품의 sourceDate) */
-  dbSourceDate?: string | null;
   examples: { slug: string; short: string }[];
   questions: Record<string, PinQuestion>;
   /** 질문별 제품 순서(GenRank 응답 순) — A의 비교 상대(B)를 같은 질문 안에서 고르는 데 쓴다 */
@@ -58,7 +57,6 @@ export function PosterHome({
   factsByGroup,
   totals,
   dbNote,
-  dbSourceDate,
   examples,
   questions,
   questionProducts,
@@ -70,6 +68,7 @@ export function PosterHome({
 }: PosterHomeProps) {
   const [aSlug, setASlug] = useState(examples[0]?.slug ?? products[0]?.slug ?? '');
   const [bSlug, setBSlug] = useState<string | null>(null);
+  const [entryCriterion, setEntryCriterion] = useState<CriterionKey>('sugar');
   const [toolsOpen, setToolsOpen] = useState(false);
   const ticketWrap = useRef<HTMLDivElement>(null);
 
@@ -88,6 +87,8 @@ export function PosterHome({
     const qa = sp.get('a');
     const qb = sp.get('b');
     if (qa && products.some((p) => p.slug === qa)) {
+      const key = sp.get('criterion');
+      setEntryCriterion(key === 'kcal' || key === 'sweetener' ? key : 'sugar');
       setASlug(qa);
       setBSlug(qb && qb !== qa && products.some((p) => p.slug === qb) ? qb : null);
     }
@@ -120,13 +121,20 @@ export function PosterHome({
     if (!questionSlug) return;
     const abort = new AbortController();
     let active = true;
+    setLive(null);
     setLiveFailed('');
     const timer = setTimeout(() => abort.abort(), 7000);
     fetch('/api/genrank/' + encodeURIComponent(questionSlug), { signal: abort.signal })
       .then(async (r) => {
         if (!r.ok) throw new Error();
         const payload: WeeklyApiResult = await r.json();
-        if (payload.slug !== questionSlug || !payload.rows?.length) throw new Error();
+        if (payload.slug !== questionSlug || typeof payload.question !== 'string' ||
+            !['live', 'cache', 'snapshot'].includes(payload.source) || !validMeasurementWeek(payload.week) ||
+            !validApiRows(payload.rows) || payload.baseline?.week !== week ||
+            ![payload.baseline.answers, payload.baseline.sugar, payload.baseline.kcal,
+              payload.baseline.sweetener, payload.baseline.sodium, payload.baseline.origin].every(Number.isInteger)) {
+          throw new Error();
+        }
         if (active) setLive(payload);
       })
       .catch(() => {
@@ -138,7 +146,7 @@ export function PosterHome({
       abort.abort();
       clearTimeout(timer);
     };
-  }, [questionSlug, liveAttempt]);
+  }, [questionSlug, liveAttempt, week]);
 
   const liveState: LiveDiscoveryState = useMemo(
     () => ({ live, failed: liveFailed, retry: () => setLiveAttempt((n) => n + 1) }),
@@ -172,12 +180,14 @@ export function PosterHome({
   const pickResult = (p: ShelfProduct) => {
     setASlug(p.slug);
     setBSlug(null);
+    setEntryCriterion('sugar');
     closeToolsIfMobile();
     revealTicket();
   };
   const pickExample = (slug: string) => {
     setASlug(slug);
     setBSlug(null);
+    setEntryCriterion('sugar');
     closeToolsIfMobile();
     revealTicket();
   };
@@ -189,23 +199,15 @@ export function PosterHome({
   };
 
   return (
-    <div className="v8-home v5-home v81-home" data-testid="v5-home">
+    <div className="v8-home v5-home v81-home peel-home" data-testid="v5-home">
       <section className="v8-hero" data-testid="v5-hero" aria-labelledby="v5-hero-title">
         <div className="v8-paper">
           <div className="v8-lead">
-            <p className="v8-overline">
-              GenRank.com {week} 측정 · 식약처 DB{dbSourceDate ? ` 기준일 ${dbSourceDate}` : ''}
-            </p>
+            <p className="v8-overline" data-testid="v5-hero-sub">뒤집으면, 내 선택이 달라진다</p>
             <h1 className="v8-title" id="v5-hero-title" data-testid="v5-hero-title">
-              뒤집으면,{' '}
-              <br className="v81-br" />
-              내 선택이 달라진다
+              {questionSlug.startsWith('food-frozen-') ? <>냉동고 앞에서 <br />아이 간식 <em>하나만</em> 고른다면?</> : <>매대 앞에서 <br />먹거리 <em>하나만</em> 고른다면?</>}
             </h1>
-            <p className="v8-sub v81-copy" data-testid="v5-hero-sub">
-              {V81_COPY}
-            </p>
-
-            {/* v8.1 — 390×844 첫 폴드에는 설명 한 줄·기준 탭·빈칸 둘·결정 CTA만. 검색·예시는 접기(토글 44px) */}
+            <p className="peel-intro">AI 답변에서 빠진 정보를 식약처 공개 DB로 확인해 보세요.</p>
             <details
               className="v81-more"
               data-testid="more-tools"
@@ -214,7 +216,7 @@ export function PosterHome({
             >
               <summary className="v81-more-toggle" data-testid="more-toggle">
                 <span className="v81-more-label">
-                  다른 간식 찾기 <i>검색 · 예시 {examples.length}개 · 매대 {products.length.toLocaleString()}개</i>
+                  다른 간식 찾기
                 </span>
                 <span className="v81-more-caret" aria-hidden="true">
                   ▾
@@ -263,7 +265,10 @@ export function PosterHome({
           <div className="v8-ticket-wrap" ref={ticketWrap} tabIndex={-1}>
             {pair ? (
               <DecisionSticker
+                key={JSON.stringify([pair.questionSlug, a.slug, pair.b.slug, entryCriterion])}
                 pair={pair}
+                initialCriterion={entryCriterion}
+                expectedAnswers={fallback.answers}
                 week={week}
                 siteUrl={siteUrl}
                 onSwap={swap}

@@ -65,13 +65,6 @@ export default function HomePage() {
   const unmatched = new Set(products.filter((p) => !isDbVerified(p)).map((p) => p.slug));
   const defaultQuestion = snapshot.questions.find((q) => q.slug === 'food-frozen-best-general') ?? snapshot.questions[0];
   const discoveryInitial = defaultQuestion ? buildDiscoveryInitial(defaultQuestion) : null;
-  // v8.1 — 식약처 공개 DB 영양성분 기준일(제품별 sourceDate 중 가장 최근 값 그대로)
-  const dbSourceDate =
-    snapshot.products
-      .map((p) => p.mfds.nutrition?.sourceDate)
-      .filter((d): d is string => Boolean(d))
-      .sort()
-      .at(-1) ?? null;
   const review: Record<string, 'short' | 'candidate'> = {};
   for (const { slug, reason } of report.unmatched) {
     if (!unmatched.has(slug) || reason === 'no-name-match') continue;
@@ -90,7 +83,6 @@ export default function HomePage() {
         answers: snapshot.meta.totals.answers,
       }}
       dbNote={db.note}
-      dbSourceDate={dbSourceDate}
       examples={HERO_SLUGS.filter(({ slug }) => products.some((p) => p.slug === slug))}
       questions={questions}
       questionProducts={questionProducts}

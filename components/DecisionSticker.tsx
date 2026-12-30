@@ -1,29 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { ShelfProduct } from '@/lib/snapshot';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { StickerPair } from './StickerPair';
+import { pairAction } from '@/lib/pairAction';
 import type { WeeklyApiResult } from '@/lib/genrankApi';
 import {
   CRITERIA,
   DECISION_LABEL,
-  LOWER_DISCLAIMER,
   comparableLine,
   criterionDef,
   dbDateOf,
   decisionHeadline,
   decisionTarget,
-  defaultReason,
+  choiceReason,
   lowerLine,
   lowerSide,
-  nextWeekLine,
   openQuestion,
   reversalText,
-  stateLabel,
   type CriterionKey,
   type DecisionChoice,
   type DecisionPair,
-  type DecisionSide,
   type Side,
 } from '@/lib/decision';
 import { BASKET_EVENT, readBasket, saveDecision, type BasketItem } from '@/lib/basket';
@@ -33,8 +30,10 @@ interface Props {
   pair: DecisionPair;
   week: string;
   siteUrl: string;
+  initialCriterion: CriterionKey;
+  expectedAnswers: number;
   onSwap: () => void;
-  /** v8.1 — PosterHome이 조회한 이번 주 실시간 응답(있으면 이번 주 엔티티 언급 횟수를 스티커에 표시) */
+  /** 검색과 스티커가 같은 주간 조회 한 건을 공유한다. */
   live?: WeeklyApiResult | null;
   /** v8.1 — 이번 주 응답을 불러오지 못했는지 */
   liveFailed?: boolean;
@@ -66,16 +65,6 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-function matchLabel(side: DecisionSide): string {
-  if (side.dbMatch === 'exact') return '이름 정확 일치';
-  if (side.dbMatch === 'contains') return '이름 포함 일치 · 제조사 확인';
-  return '공개 DB 미확인';
-}
-
-function SideTag({ side }: { side: 'A' | 'B' }) {
-  return <span className={`v8-side-tag v8-side-tag--${side.toLowerCase()}`}>{side}</span>;
-}
-
 function whenSaved(item: BasketItem): string {
   const d = new Date(item.addedAt);
   if (Number.isNaN(d.getTime())) return '';
@@ -86,16 +75,9 @@ function whenSaved(item: BasketItem): string {
   }
 }
 
-/**
- * v8.1 「뒤집으면 내 선택이 달라진다」 — 기준 하나를 고르고, 스티커 빈칸을 눌러 뒤집어
- * 같은 질문·측정 주의 GenRank 원문 인용과 식약처 공개값을 확인한 뒤
- * 후보 변경 / 유지 / 확인 보류를 이유와 함께 장바구니에 저장한다.
- *
- * v8.1 변경: 기준을 바꿔도 뒤집힌 칸은 그대로 두고 값만 바꿔 보여 주어 '수치가 낮은 쪽'이
- * 실제로 뒤집히는 순간을 강조한다. 저장하면 첫 화면에 '내 결정 카드'가 드러난다.
- */
-export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed }: Props) {
-  const [criterion, setCriterion] = useState<CriterionKey>('sugar');
+/** PosterHome keys this component by question, ordered pair and shared entry criterion. */
+export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed, initialCriterion, expectedAnswers }: Props) {
+  const [criterion, setCriterion] = useState<CriterionKey>(initialCriterion);
   const [flipped, setFlipped] = useState<Record<Side, boolean>>({ A: false, B: false });
   const [choice, setChoice] = useState<DecisionChoice | null>(null);
   const [reason, setReason] = useState('');
@@ -110,23 +92,16 @@ export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed 
   const b = cur.b;
   const anyFlipped = flipped.A || flipped.B;
   const bothFlipped = flipped.A && flipped.B;
-  const slugKey = `${pair.questionSlug}|${a.slug}|${b.slug}`;
-
-  // 질문·제품 짝이 바뀌면 빈칸과 결정을 처음 상태로 되돌린다.
-  useEffect(() => {
-    setFlipped({ A: false, B: false });
-    setChoice(null);
-    setReason('');
-    setSaveMsg('');
-    setCopyMsg('');
-    setReversal(null);
-  }, [slugKey]);
+  const sourceRef = useRef<HTMLDetailsElement>(null);
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
 
   const syncSaved = useCallback(() => {
     try {
       const items = readBasket();
       const mine = items.filter(
-        (it) => it.decision && it.savedWeek === week && (it.slug === a.slug || it.slug === b.slug),
+        (it) => it.decision && it.savedWeek === week && (it.slug === a.slug || it.slug === b.slug) &&
+          (!it.questionSlug || it.questionSlug === pair.questionSlug) &&
+          (!it.pairSlugs || (it.pairSlugs[0] === a.slug && it.pairSlugs[1] === b.slug)),
       );
       const forCriterion = mine.find((it) => it.criterion === criterion) ?? null;
       const latest = [...mine].sort((x, y) => (x.addedAt < y.addedAt ? 1 : -1))[0] ?? null;
@@ -134,7 +109,7 @@ export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed 
     } catch {
       setSaved(null);
     }
-  }, [criterion, week, a.slug, b.slug]);
+  }, [criterion, week, a.slug, b.slug, pair.questionSlug]);
 
   useEffect(() => {
     syncSaved();
@@ -148,8 +123,9 @@ export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed 
 
   const changeCriterion = (key: CriterionKey) => {
     if (key === criterion) return;
-    // v8.1 — 뒤집힘은 유지하고 값만 바꾼다. 수치가 낮은 쪽이 실제로 바뀌면 그 사실을 적는다.
-    const rev = reversalText(pair, criterion, key);
+    // 두 칸을 이미 확인한 경우에만 이전 기준과 지금 기준을 비교한다.
+    const rev = bothFlipped && reversalText(pair, criterion, key);
+    setEvidenceOpen(false);
     setReversal(rev ? { from: criterion, to: key } : null);
     setCriterion(key);
     setChoice(null);
@@ -158,18 +134,27 @@ export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed 
     setCopyMsg('');
   };
 
-  const toggle = (side: Side) => setFlipped((f) => ({ ...f, [side]: !f[side] }));
+  const toggle = (side: Side) => {
+    setFlipped((f) => ({ ...f, [side]: !f[side] }));
+    setReversal(null);
+    setChoice(null);
+    setReason('');
+    setSaveMsg('');
+  };
+
+  const draft = (c: DecisionChoice) =>
+    choiceReason(pair, c, 'A', criterion, flipped[decisionTarget(pair, c, 'A', criterion).side]);
 
   const pickChoice = (c: DecisionChoice) => {
     setChoice(c);
-    setReason(defaultReason(pair, c, 'A', criterion));
+    setReason(draft(c));
     setSaveMsg('');
   };
 
   const save = () => {
     if (!choice) return;
     const target = decisionTarget(pair, choice, 'A', criterion);
-    const finalReason = (reason.trim() || defaultReason(pair, choice, 'A', criterion)).slice(0, 80);
+    const finalReason = (reason.trim() || draft(choice)).slice(0, 80);
     try {
       saveDecision({
         slug: target.slug,
@@ -185,22 +170,25 @@ export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed 
         baselineWeek: week,
         ...(dbDate ? { dbSourceDate: dbDate } : {}),
       });
+      setChoice(null);
       setReason(finalReason);
-      setSaveMsg(`장바구니에 저장했어요 — ${DECISION_LABEL[choice]} · ${target.name}`);
+      setSaveMsg('');
+      requestAnimationFrame(() => document.getElementById('next-shop')?.focus({ preventScroll: true }));
       syncSaved();
     } catch {
       setSaveMsg('장바구니에 저장하지 못했어요. 브라우저의 저장 공간을 확인해 주세요.');
     }
   };
 
-  const question = openQuestion(pair, criterion);
+  const question = bothFlipped ? openQuestion(pair, criterion) :
+    (criterion === 'sweetener' ? '포장 원재료명에 감미료 이름이 있나요?' : '두 제품의 영양정보가 같은 기준량으로 적혀 있나요?');
   const copyQuestion = async () => {
     const ok = await copyText(`아직 확인해야 할 질문: ${question}`);
     setCopyMsg(ok ? '질문을 복사했어요' : '복사하지 못했어요 — 문장을 길게 눌러 복사해 주세요');
     if (ok) window.setTimeout(() => setCopyMsg(''), 2500);
   };
 
-  const shareUrl = `${siteUrl.replace(/\/$/, '')}/?${new URLSearchParams({ a: a.slug, b: b.slug }).toString()}`;
+  const shareUrl = `${siteUrl.replace(/\/$/, '')}/?${new URLSearchParams({ a: a.slug, b: b.slug, criterion }).toString()}`;
   const copyShare = async () => {
     const ok = await copyText(shareUrl);
     setCopyMsg(ok ? '링크를 복사했어요' : '복사하지 못했어요');
@@ -209,382 +197,185 @@ export function DecisionSticker({ pair, week, siteUrl, onSwap, live, liveFailed 
 
   const lower = lowerSide(pair, criterion);
   const revText = reversal && bothFlipped ? reversalText(pair, reversal.from, reversal.to) : null;
-  const weekNote = useMemo(
-    () =>
-      nextWeekLine(
-        pair,
-        live && live.slug === pair.questionSlug ? { week: live.week, rows: live.rows } : null,
-        Boolean(liveFailed),
-      ),
-    [pair, live, liveFailed],
-  );
-
-  const genrankUrl = pair.genrankUrl || genrankQuestionUrl(pair.questionSlug);
   const dbDate = dbDateOf(pair);
-  const revealHint = (s: DecisionSide) =>
-    s.cell.state === 'ai-stated' ? 'AI가 말한 값 — 눌러서 확인' : `AI 답변에 ${def.short} 없음 — 눌러서 뒤집기`;
-
-  const renderReveal = (s: DecisionSide) => {
-    const side = s.side;
-    const lowerSideKey = side.toLowerCase();
-    const badge = stateLabel(s);
-    return (
-      <div className="v8-back" data-testid={`reveal-${lowerSideKey}`} hidden={!flipped[side]} data-state={s.cell.state}>
-        {s.cell.state === 'ai-stated' && s.aiValue ? (
-          <p className="v8-back-ai">
-            AI 답변 값 <b>{s.aiValue}</b> <span className="v8-stamp">{badge}</span>
-          </p>
-        ) : null}
-        {s.dbValue ? (
-          <>
-            <p className="v8-back-val" data-testid={`value-${lowerSideKey}`}>
-              {s.dbValue} <span className="v8-stamp">식약처 확인됨</span>
-            </p>
-            <p className="v8-back-meta" data-testid={`meta-${lowerSideKey}`}>
-              {s.dbBasis ?? '기준량'} 기준 · 식약처 DB {s.dbRows}건
-              {s.dbConflicts ? ' · 범위' : ''}
-              {s.dbSourceDate ? ` · 식약처 DB 기준일 ${s.dbSourceDate}` : ''}
-              {s.dbMatch !== 'exact' ? ` · ${matchLabel(s)}` : ''}
-            </p>
-          </>
-        ) : s.cell.state === 'scan-needed' ? (
-          <>
-            <p className="v8-back-val" data-testid={`value-${lowerSideKey}`}>
-              감미료 이름은 라벨에서 <span className="v8-stamp">{badge}</span>
-            </p>
-            <p className="v8-back-meta" data-testid={`meta-${lowerSideKey}`}>
-              {s.cell.value} — {s.cell.source}
-            </p>
-          </>
-        ) : s.cell.state === 'ai-omitted' ? (
-          <>
-            <p className="v8-back-val" data-testid={`value-${lowerSideKey}`}>
-              공개 DB에도 없음 <span className="v8-stamp">{badge}</span>
-            </p>
-            <p className="v8-back-meta" data-testid={`meta-${lowerSideKey}`}>
-              {s.cell.source}
-            </p>
-          </>
-        ) : null}
-        {s.aiValue && s.dbValue ? (
-          <p className="v8-back-meta">AI 답변 값과 식약처 공개 DB 값은 기준량({s.dbBasis ?? '기준량'})이 다를 수 있습니다.</p>
-        ) : null}
-      </div>
-    );
+  const genrankUrl = pair.genrankUrl || genrankQuestionUrl(pair.questionSlug);
+  const action = pairAction({
+    live: liveFailed ? null : live, questionSlug: pair.questionSlug, pairSlugs: [a.slug, b.slug],
+    criterion, comparable: pair.comparable && !!a.dbValue && !!b.dbValue,
+    expectedAnswers, baselineWeek: week,
+  });
+  const pending = !live && !liveFailed;
+  const next = criterion === 'sugar' ? 'kcal' : 'sugar';
+  const missing = action.missing.find((s) => !flipped[s]);
+  const swapCriterion = bothFlipped && lower && lowerSide(pair, next);
+  const originalPair = lowerSide(pair, 'sugar')?.name === '라라스윗 저당 멜론바' && lowerSide(pair, 'kcal')?.name === '빠삐코';
+  const showBaseline = () => {
+    const panel = sourceRef.current;
+    if (!panel) return;
+    panel.open = true;
+    panel.querySelector('summary')?.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'nearest' });
+  };
+  const selectMissing = (side: Side) => {
+    if (flipped[side]) return;
+    toggle(side);
+    document.getElementById('peel-toggle-' + side)?.focus();
   };
 
   return (
-    <div
-      className="v8-ticket v81-ticket"
-      data-testid="hero-card"
-      data-slug={a.slug}
-      data-b-slug={b.slug}
-      data-criterion={criterion}
+    <section className="peel-sheet" aria-label="두 제품의 뒷면 비교" data-testid="hero-card"
+      data-slug={a.slug} data-b-slug={b.slug} data-criterion={criterion}
       data-comparable={pair.comparable ? '1' : '0'}
-      data-lower={bothFlipped ? (lower?.side ?? '') : ''}
-      data-reversed={revText ? '1' : '0'}
-    >
-      <div className="v8-ticket-head">
-        <span className="v8-ticket-title">뒷면 스티커</span>
-        <span className="v8-ticket-week" data-testid="hero-week">
-          GenRank.com {week} 측정 · AI 6곳
-        </span>
-      </div>
-
-      {/* v8.1 — 저장 후 첫 화면에 드러나는 「내 결정 카드」. 저장 전에는 선택처럼 보이지 않게 한 줄 안내만. */}
-      {saved ? (
-        <section className="v81-mycard" data-testid="my-decision-card" data-decision={saved.decision ?? ''} data-criterion={saved.criterion ?? ''} aria-label="내 결정 카드">
-          <div className="v81-mycard-head">
-            <span className="v81-mycard-k">내 결정 카드</span>
-            <span className="v81-mycard-stamp">저장됨</span>
-          </div>
-          <p className="v81-mycard-title" data-testid="my-decision-title">
-            {saved.decision ? DECISION_LABEL[saved.decision] : '선택'} · {saved.name}
-          </p>
-          <p className="v81-mycard-meta">
-            기준: {criterionDef((saved.criterion as CriterionKey) ?? 'sugar').label}
-            {saved.savedWeek ? ` · 비교 기준 주 ${saved.savedWeek}` : ''}
-            {whenSaved(saved) ? ` · ${whenSaved(saved)} 저장` : ''}
-          </p>
-          {saved.reason ? (
-            <p className="v81-mycard-reason" data-testid="my-decision-reason">
-              이유: “{saved.reason}”
-            </p>
-          ) : null}
-          <Link href="/basket" className="v81-mycard-link" data-testid="my-decision-card-link">
-            장바구니에서 보기 →
-          </Link>
-        </section>
-      ) : (
-        <p className="v81-mycard-empty" data-testid="my-decision-empty">
-          내 결정 카드 — 아직 저장한 결정이 없습니다. 빈칸을 뒤집고 아래에서 고르면 여기에 남습니다.
-        </p>
-      )}
-
-      {/* v8.1 — 날짜 3분리: 비교 기준 주(12-20) / 이번 주 실시간 응답 언급 / 식약처 DB 기준일(12-23) */}
-      <p className="v81-nextweek" data-testid="next-week-note" data-state={weekNote.state}>
-        {weekNote.text}
-      </p>
-      <p className="v8-comparable" data-testid="comparable-line">
-        {comparableLine(pair)}
-      </p>
-
-      {/* v8.2 — 수치/비교 카드 바로 옆 가시 절대 URL (모바일 줄바꿈 유지) */}
-      <p className="v82-genrank-url" data-testid="hero-genrank-url">
-        <span className="v82-genrank-k">GenRank 원문</span>{' '}
-        <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
-          {genrankUrl}
-        </a>
-      </p>
-
-      <p className="v8-q" data-testid="hero-question">
-        <span className="v8-q-k">Q.</span> “{pair.questionText}”{' '}
-        <a href={genrankUrl} target="_blank" rel="noopener noreferrer" className="v7-gr-link" data-testid="hero-genrank">
-          GenRank 원문 질문 보기 ↗
-        </a>
-      </p>
-
-      <div className="v8-pair" data-testid="pair">
-        {[a, b].map((s) => (
-          <div key={s.side} className={`v8-pair-side v8-pair-side--${s.side.toLowerCase()}`}>
-            <SideTag side={s.side} />
-            <div className="v8-pair-names">
-              <b className="v8-pair-name" data-testid={s.side === 'A' ? 'hero-card-name' : 'pin-b-name'}>
-                <Link href={productPath(s.slug)} prefetch={false}>
-                  {s.name}
-                </Link>
-              </b>
-              <a href={genrankUrl} target="_blank" rel="noopener noreferrer" className="v7-gr-link v7-gr-link--sm" data-testid={`pair-genrank-${s.side.toLowerCase()}`}>
-                GenRank 원문 ↗
-              </a>
-            </div>
-          </div>
+      data-lower={bothFlipped ? (lower?.side ?? '') : ''} data-reversed={revText ? '1' : '0'}>
+      <div className="peel-options" data-testid="criterion-tabs" role="radiogroup" aria-label="확인할 기준">
+        {CRITERIA.map((c, index) => (
+          <button key={c.key} type="button" role="radio" aria-checked={criterion === c.key}
+            data-testid={`criterion-${c.key}`} onClick={() => changeCriterion(c.key)}
+            onKeyDown={(e) => {
+              const step = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0;
+              if (!step) return;
+              e.preventDefault();
+              const idx = (index + step + CRITERIA.length) % CRITERIA.length;
+              changeCriterion(CRITERIA[idx].key);
+              e.currentTarget.parentElement?.querySelectorAll('button')[idx]?.focus();
+            }}>
+            {c.label}
+          </button>
         ))}
       </div>
+      <StickerPair pair={pair} criterion={criterion} flipped={flipped} toggle={toggle} />
+      <div className="peel-result" aria-live="polite" aria-atomic="true"
+        data-testid={bothFlipped ? 'lower-banner' : 'flip-hint'}>
+        {!bothFlipped ? (
+          <span>{!anyFlipped
+            ? 'AI 답변과 식약처 DB를 대조해 보세요.'
+            : `${flipped.A ? 'B' : 'A'}도 뒤집어 ${def.short} 표기를 확인해 보세요.`}</span>
+        ) : revText && originalPair ? (
+          <strong data-testid="reversal-line">당류가 낮은 건 라라스윗, 열량이 낮은 건 빠삐코예요.</strong>
+        ) : lower ? (
+          <strong data-testid="lower-caption">{def.short}{criterion === 'sugar' ? '가' : '이'} 낮은 쪽은 {lower.side} · {lower.name}</strong>
+        ) : (
+          <span>{criterion === 'sweetener' ? '감미료 이름은 포장 원재료명에서 확인하세요.' : '값이 겹치거나 비교 기준이 달라 낮은 쪽을 표시할 수 없어요.'}</span>
+        )}
+        {swapCriterion && (
+          <button type="button" className="peel-switch" data-testid="criterion-switch" onClick={() => changeCriterion(next)}>
+            {next === 'kcal' ? '열량으로 보면?' : '당류로 보면?'} <span aria-hidden="true">↔</span>
+          </button>
+        )}
+      </div>
+      <noscript>
+        <p>비교 기준 주 {week} · 식약처 공개 DB{dbDate && ` 기준일 ${dbDate}`}</p>
+        {(['a','b'] as const).map((side) => (
+          <p key={side}>{pair[side].name} · {pair.cells.sugar[side].dbBasis}당 당류 {pair.cells.sugar[side].dbValue ?? '포장 확인'} ·
+            열량 {pair.cells.kcal[side].dbValue ?? '포장 확인'}</p>
+        ))}
+        <p>감미료는 포장 원재료명에서 확인하세요. 뒤집기와 저장은 자바스크립트를 켜면 사용할 수 있어요.</p>
+      </noscript>
 
-      <div className="v8-criterion" data-testid="criterion-tabs" role="radiogroup" aria-label="내가 중요하게 보는 기준">
-        <p className="v8-step-k">
-          <span className="v8-step-no">1</span> 내가 중요하게 보는 기준은?
-        </p>
-        <div className="v8-criterion-btns">
-          {CRITERIA.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              role="radio"
-              aria-checked={criterion === c.key}
-              data-testid={`criterion-${c.key}`}
-              className={`v8-criterion-btn${criterion === c.key ? ' is-on' : ''}`}
-              onClick={() => changeCriterion(c.key)}
-            >
-              {c.label}
+      <div className="peel-decide" data-testid="decision">
+        <h2 id="choice-heading">무슨 기준으로 남길까요?</h2>
+        <div className="peel-choices" role="group" aria-labelledby="choice-heading">
+          {(['change', 'keep', 'hold'] as const).map((c) => (
+            <button type="button" key={c} data-testid={`decision-${c}`}
+              disabled={!anyFlipped} aria-pressed={choice === c} onClick={() => pickChoice(c)}>
+              {c === 'change' ? 'B로 변경' : c === 'keep' ? 'A 유지' : '보류'}
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="v8-sticker" data-testid="sticker" data-flipped-a={flipped.A ? '1' : '0'} data-flipped-b={flipped.B ? '1' : '0'}>
-        <p className="v8-step-k">
-          <span className="v8-step-no">2</span> 스티커 빈칸을 눌러 뒤집어 보세요 — {def.label}
-        </p>
-        <div className="v8-sticker-cols">
-          {[a, b].map((s) => {
-            const side = s.side;
-            const sideKey = side.toLowerCase();
-            const isFlip = flipped[side];
-            const isLower = bothFlipped && lower?.side === side;
-            return (
-              <div key={side} className={`v8-col v8-col--${sideKey}${isFlip ? ' is-flipped' : ''}${isLower ? ' is-lower' : ''}`} data-lower={isLower ? '1' : '0'}>
-                <div className="v8-col-head">
-                  <SideTag side={side} />
-                  <b>{s.name}</b>
-                </div>
-                <button
-                  type="button"
-                  className="v8-blank"
-                  data-testid={`blank-${sideKey}`}
-                  aria-expanded={isFlip}
-                  onClick={() => toggle(side)}
-                >
-                  <span className="v8-blank-tag">뒷면 · {def.short}</span>
-                  <span className="v8-blank-word">{isFlip ? '뒤집힘 ✓' : '빈칸'}</span>
-                  <span className="v8-blank-hint">{isFlip ? '눌러서 빈칸으로 되돌리기' : revealHint(s)}</span>
-                </button>
-                {renderReveal(s)}
-                {isLower ? (
-                  <span className="v81-lower-tag" data-testid={`lower-${sideKey}`}>
-                    {def.short} 수치 낮은 쪽
-                  </span>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* v8.1 — 두 빈칸을 다 뒤집으면: 지금 기준에서 수치가 낮은 쪽 + 기준을 바꿔 역전된 사실 */}
-      {bothFlipped ? (
-        <div className="v81-lower" data-testid="lower-banner" data-lower={lower?.side ?? ''} data-reversed={revText ? '1' : '0'}>
-          {revText ? (
-            <p className="v81-reversal" data-testid="reversal-line">
-              {revText}
-            </p>
-          ) : null}
-          <p className="v81-lower-line" data-testid="lower-line">
-            {lowerLine(pair, criterion)}
-          </p>
-          <p className="v81-lower-note">{LOWER_DISCLAIMER}</p>
-        </div>
-      ) : null}
-
-      <div className="v8-decide" data-testid="decision">
-        <p className="v8-step-k">
-          <span className="v8-step-no">3</span> 뒤집어 본 뒤, 어떻게 할까요?
-        </p>
-        {!anyFlipped ? (
-          <p className="v8-decide-hint" data-testid="decision-hint">
-            먼저 위 빈칸을 눌러 A·B의 뒷면을 확인하세요.
-          </p>
-        ) : null}
-        <div className="v8-decide-btns" role="group" aria-label="장보기 결정">
-          <button
-            type="button"
-            className={`v8-decide-btn v8-decide-btn--change${choice === 'change' ? ' is-on' : ''}`}
-            data-testid="decision-change"
-            aria-pressed={choice === 'change'}
-            disabled={!anyFlipped}
-            onClick={() => pickChoice('change')}
-          >
-            후보 변경 → {b.name}
-          </button>
-          <button
-            type="button"
-            className={`v8-decide-btn${choice === 'keep' ? ' is-on' : ''}`}
-            data-testid="decision-keep"
-            aria-pressed={choice === 'keep'}
-            disabled={!anyFlipped}
-            onClick={() => pickChoice('keep')}
-          >
-            유지 → {a.name}
-          </button>
-          <button
-            type="button"
-            className={`v8-decide-btn${choice === 'hold' ? ' is-on' : ''}`}
-            data-testid="decision-hold"
-            aria-pressed={choice === 'hold'}
-            disabled={!anyFlipped}
-            onClick={() => pickChoice('hold')}
-          >
-            확인 보류
-          </button>
-        </div>
-
-        {choice ? (
-          <div className="v8-reason" data-testid="decision-form">
-            <p className="v8-reason-head" data-testid="decision-headline">
-              {decisionHeadline(pair, choice, 'A', criterion)}
-            </p>
-            <label htmlFor="v8-reason-input">이유 (한 줄 · 장바구니에 함께 저장)</label>
-            <div className="v8-reason-row">
-              <input
-                id="v8-reason-input"
-                data-testid="decision-reason"
-                type="text"
-                maxLength={80}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="예: 당류 4.29g(100ml) 확인하고 바꿈"
-              />
-              <button type="button" className="v8-save-btn" data-testid="decision-save" onClick={save}>
-                장바구니에 저장
-              </button>
-            </div>
-            <span role="status" className="v8-save-msg" data-testid="decision-save-msg">
-              {saveMsg}
-            </span>
+        {choice && (
+          <div className="peel-form" data-testid="decision-form">
+            <label htmlFor="peel-reason" data-testid="decision-headline">{decisionHeadline(pair, choice, 'A', criterion)} · 이유 수정</label>
+            <textarea id="peel-reason" rows={2} data-testid="decision-reason" maxLength={80}
+              value={reason} onChange={(e) => setReason(e.target.value)} />
+            {choice === 'hold' && <Link href={scanPath(a.slug)}>포장 확인하기 →</Link>}
+            <button type="button" data-testid="decision-save" onClick={save}>장바구니에 저장</button>
+            <span role="status" data-testid="decision-save-msg">{saveMsg}</span>
           </div>
-        ) : null}
-
-        {saved ? (
-          <p className="v8-saved" data-testid="decision-saved" role="status">
-            장바구니에 저장됨 — <b>{saved.decision ? DECISION_LABEL[saved.decision] : '선택'}</b> · {saved.name}
-            {saved.reason ? ` · 이유 “${saved.reason}”` : ''}{' '}
-            <Link href="/basket" data-testid="decision-saved-link">
-              장바구니 보기 →
-            </Link>
-          </p>
-        ) : null}
+        )}
+        {saved && !choice ? (
+          <section className="peel-saved" data-testid="my-decision-card" data-decision={saved.decision}
+            data-criterion={saved.criterion} aria-label="내 결정 카드" role="status">
+            <b>내 결정 카드 · {whenSaved(saved)} 저장</b>
+            <p data-testid="decision-saved">
+              <strong data-testid="my-decision-title">{saved.decision && DECISION_LABEL[saved.decision]} · {saved.decision === 'hold' ? '포장 확인' : saved.name}</strong>
+              <span data-testid="my-decision-reason">{saved.decidedAgainAt && '처음 고른 이유 · '}{saved.reason}</span>
+            </p>
+            <small>기준: {criterionDef((saved.criterion as CriterionKey) ?? 'sugar').label} · 비교 기준 주 {saved.savedWeek}</small>
+            <Link id="next-shop" href="/basket" data-testid="my-decision-card-link">다음 장보기 때 이 기준 다시 확인 →</Link>
+          </section>
+        ) : !saved && !choice && <p data-testid="my-decision-empty" className="peel-note">
+          {anyFlipped ? '고른 기준과 이유를 이 기기에 저장해요.' : '한쪽을 뒤집으면 직접 고를 수 있어요.'}
+        </p>}
       </div>
 
-      {/* v8.1 — 같은 질문·측정 주의 GenRank 원문 인용과 출처 (첫 폴드 아래) */}
-      {anyFlipped ? (
-        <div className="v81-quotes" data-testid="quotes-block">
-          <p className="v81-quotes-k">같은 질문 · GenRank.com {week} 측정 원문 인용 — AI가 {def.short}을 어떻게 말했나</p>
+      <div className="peel-week" data-testid="weekly-action" data-action={pending ? 'pending' : action.kind}>
+        <div className="peel-week-row">
+          <p data-testid="next-week-note" role="status">
+            {pending ? 'GenRank 기준 주 답변으로 비교해요.' : action.kind === 'unavailable' && criterion !== 'sweetener' && pair.comparable ? '이번 주 응답으로 비교할 수 없어 기준 주를 유지해요.' : action.message}
+          </p>
+          {!pending && (action.kind === 'unavailable' ? (
+            <Link href={scanPath(a.slug)} data-testid="weekly-cta">{action.label}</Link>
+          ) : action.kind === 'evidence' ? (
+            <button type="button" data-testid="weekly-cta" aria-expanded={evidenceOpen}
+              onClick={() => setEvidenceOpen((open) => !open)}>{evidenceOpen ? '근거 접기' : action.label}</button>
+          ) : action.kind === 'flip' && missing ? (
+            <button type="button" data-testid="weekly-cta" aria-label={`${action.label} · ${missing} ${def.short}`}
+              onClick={() => selectMissing(missing)}>{action.label} · {missing}</button>
+          ) : (
+            <button type="button" data-testid="weekly-cta" onClick={showBaseline}>기준 주 비교 보기</button>
+          ))}
+        </div>
+        {action.kind === 'evidence' && evidenceOpen && (
+          <div data-testid="current-quotes">
+            <p>GenRank.com {live?.week} 응답 · 식약처 DB와 기준량이 다를 수 있어요.</p>
+            {action.evidence.map((entry) => (
+              <blockquote key={`${entry.model}-${entry.side}`}>{entry.side} · {entry.model} “{entry.text}”</blockquote>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="peel-dates" data-testid="hero-week">
+        <span>{`GenRank 비교 기준 주 ${week}`}</span>{dbDate && <span>{`식약처 DB 기준일 ${dbDate}`}</span>}
+      </div>
+      <p className="peel-url" data-testid="hero-genrank-url">
+        <a href={genrankUrl} target="_blank" rel="noopener noreferrer">{genrankUrl}</a>
+      </p>
+      <details className="peel-source" ref={sourceRef} data-testid="source-details">
+        <summary>AI 원문과 비교 기준 확인</summary>
+        <p data-testid="hero-question">“{pair.questionText}” <a href={genrankUrl} target="_blank" rel="noopener noreferrer" data-testid="hero-genrank">GenRank 원문 질문 보기 ↗</a></p>
+        <p data-testid="comparable-line">{comparableLine(pair)}</p>
+        {action.mentions && <p>{live?.week} 답변에서 {a.name} {action.mentions.a}/{action.mentions.total} · {b.name} {action.mentions.b}/{action.mentions.total} · 함께 {action.mentions.together}/{action.mentions.total}</p>}
+        {bothFlipped && <p data-testid="lower-line">{lowerLine(pair, criterion)}</p>}
+        <p>수치 한 항목만 비교합니다. 건강이나 품질에 대한 판단은 포함하지 않아요.</p>
+        <div data-testid="quotes-block">
           {[a, b].map((s) => {
-            const sideKey = s.side.toLowerCase();
-            const needsScan = s.cell.scan || criterion === 'sweetener';
+            const id = s.side.toLowerCase();
             return (
-              <div key={s.side} className="v81-quote-row" data-side={s.side}>
-                <p className="v81-quote-name">
-                  <SideTag side={s.side} /> <b>{s.name}</b>
-                </p>
-                <blockquote className="v8-quote" data-testid={`quote-${sideKey}`}>
-                  {s.quote ? (
-                    <>
-                      “{s.quote.text}”
-                      <cite>
-                        — {s.quote.model} · GenRank.com {week} 측정 · Q. {pair.questionText}
-                      </cite>
-                    </>
-                  ) : (
-                    <span>
-                      이 질문({pair.questionText})의 {week} 측정 응답에서 {s.name}을(를) 설명한 문장은 확인되지 않습니다.
-                    </span>
-                  )}
+              <div key={s.side}>
+                <b>{s.side} · {s.name}</b>
+                {flipped[s.side] && s.dbValue && <p data-testid={`source-${id}`}>
+                  {s.dbExact ? '식약처 확인됨' : '제조사 확인 필요'} · {s.dbBasis} 기준 · 식약처 DB {s.dbRows}건
+                  {s.dbValue.includes('~') && ' · 범위'}{s.dbSourceDate && ` · 식약처 DB 기준일 ${s.dbSourceDate}`}
+                </p>}
+                <blockquote data-testid={`quote-${id}`}>
+                  {s.quote ? <>“{s.quote.text}” <cite>{s.quote.model} · GenRank.com {week} 측정</cite></> : '기준 주 해당 제품의 인용문을 확인할 수 없어요.'}
                 </blockquote>
-                <p className="v8-back-src">
-                  출처: GenRank.com {week} 측정 · 식약처 공개 DB{dbDate ? ` (기준일 ${dbDate})` : ''} ·{' '}
-                  <a href={genrankUrl} target="_blank" rel="noopener noreferrer" className="v7-gr-link" data-testid={`side-genrank-${sideKey}`}>
-                    GenRank 원문 질문 보기 ↗
-                  </a>
-                </p>
-                {needsScan ? (
-                  <Link href={scanPath(s.slug)} className="v8-scan-link" data-testid={`scan-link-${sideKey}`}>
-                    {s.name} 뒷면 찍어서 확인 → /scan
-                  </Link>
-                ) : null}
+                <a href={genrankUrl} target="_blank" rel="noopener noreferrer" data-testid={`pair-genrank-${id}`}>{s.name} · 질문 원문 ↗</a>
+                {(s.cell.scan || criterion === 'sweetener') && <Link href={scanPath(s.slug)} data-testid={`scan-link-${id}`}>{s.name} 포장 확인 →</Link>}
               </div>
             );
           })}
         </div>
-      ) : null}
-
-      <div className="v8-openq" data-testid="open-question-box">
-        <p className="v8-openq-text" data-testid="open-question">
-          <span className="v8-openq-k">아직 확인해야 할 질문</span> {question}
-        </p>
-        <button type="button" className="v8-mini-btn" data-testid="open-question-copy" onClick={() => void copyQuestion()}>
-          질문 복사
-        </button>
-        <span role="status" className="v8-copy-msg" data-testid="copy-msg">
-          {copyMsg}
-        </span>
+        <p data-testid="open-question"><b>아직 확인해야 할 질문</b> {question}</p>
+        <button type="button" onClick={() => void copyQuestion()} data-testid="open-question-copy">질문 복사</button>
+      </details>
+      <div className="peel-tools">
+        <Link href={scanPath(a.slug)} data-testid="hero-card-cta">{a.name} 뒷면 찍기</Link>
+        <Link href={productPath(a.slug)} data-testid="hero-card-more">상세 보기</Link>
+        <button type="button" data-testid="pin-share-link" onClick={() => void copyShare()}>링크 복사</button>
+        <button type="button" data-testid="pin-swap" onClick={onSwap}>A ↔ B 바꾸기</button>
       </div>
-
-      <div className="v8-ticket-foot">
-        <Link href={scanPath(a.slug)} className="v8-foot-cta" data-testid="hero-card-cta">
-          {a.name} 뒷면 찍기 →
-        </Link>
-        <Link href={productPath(a.slug)} className="v8-foot-link" data-testid="hero-card-more">
-          전체 뒷면 상세 →
-        </Link>
-        <button type="button" className="v8-mini-btn" data-testid="pin-share-link" onClick={() => void copyShare()}>
-          링크 복사
-        </button>
-        <button type="button" className="v8-mini-btn pin-swap" data-testid="pin-swap" onClick={onSwap}>
-          A ↔ B 바꾸기
-        </button>
-      </div>
-    </div>
+      <span role="status" data-testid="copy-msg">{copyMsg}</span>
+    </section>
   );
 }

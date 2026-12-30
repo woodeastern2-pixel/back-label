@@ -14,6 +14,8 @@
  *  - 충분한 표본(응답 수 == 기준 주 응답 수)일 때만 ‘변경 없음’을 말한다.
  */
 
+import { validApiRows, validMeasurementWeek } from './pairAction';
+
 export type RecheckCriterion = 'sugar' | 'kcal' | 'sweetener';
 export type RecheckOutcome = 'same' | 'changed' | 'incomparable';
 export type RecheckFetchError = 'timeout' | 'http' | 'limited' | null;
@@ -46,6 +48,8 @@ export interface RecheckBaseline {
 }
 
 export interface RecheckLive {
+  slug?: string;
+  omitted?: number;
   week: string;
   source?: 'live' | 'cache' | 'snapshot';
   reason?: string;
@@ -71,7 +75,7 @@ export interface RecheckPairInfo {
   comparable?: boolean | null;
   dbSourceDate?: string | null;
   /** 기준 주(2026-12-20) 응답에서 두 제품의 엔티티 언급 답변 수 (서버 catalog에서 계산) */
-  baselineMentions?: { a: number; b: number } | null;
+  baselineMentions?: { a: number; b: number; together?: number } | null;
 }
 
 export interface RecheckInput {
@@ -120,12 +124,6 @@ export interface RecheckResult {
 
 function isCriterion(v: unknown): v is RecheckCriterion {
   return v === 'sugar' || v === 'kcal' || v === 'sweetener';
-}
-
-function isValidWeek(week: string): boolean {
-  if (typeof week !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(week)) return false;
-  const d = new Date(week + 'T00:00:00Z');
-  return d.getUTCDay() === 0 && d.toISOString().slice(0, 10) === week;
 }
 
 /** ISO 시각을 한국 시간(Asia/Seoul) 문자열로 — 머신 타임존과 무관하게 +9시간 고정. */
@@ -185,7 +183,7 @@ export function recheckDecision(input: RecheckInput): RecheckResult {
   const baselineWeek = item.baselineWeek ?? item.savedWeek ?? baseline.week;
   const dbSourceDate = item.dbSourceDate ?? pair?.dbSourceDate ?? null;
   const criterion: RecheckCriterion | null = isCriterion(item.criterion) ? item.criterion : null;
-  const checkedWeek = live && isValidWeek(live.week) ? live.week : null;
+  const checkedWeek = live && validMeasurementWeek(live.week) ? live.week : null;
   const base: Omit<RecheckResult, 'outcome' | 'headline' | 'reasons' | 'fingerprint'> = {
     checkedAt,
     checkedWeek,
@@ -212,20 +210,30 @@ export function recheckDecision(input: RecheckInput): RecheckResult {
   if (!live) return fail(base, REASON_TEXT.unavailable);
   if (live.source === 'snapshot' || live.reason) {
     const key = input.fetchError ?? live.reason ?? 'unavailable';
-    return fail(base, REASON_TEXT[key] ?? REASON_TEXT.unavailable);
+    return fail(base, Object.hasOwn(REASON_TEXT, key) ? REASON_TEXT[key] : REASON_TEXT.unavailable);
   }
   if (!Array.isArray(live.rows) || live.rows.length === 0) return fail(base, REASON_TEXT.empty);
 
   // 5) 측정 주 검증 — 기준 주보다 이전이거나 형식이 틀리면 비교 불가.
-  if (!isValidWeek(live.week)) return fail(base, REASON_TEXT.invalid);
+  // v8.2 내부 축약 행은 slug·omitted·baseline 모두 생략했다. API 객체는 세 필드가 필요하다.
+  const fullPayload = 'slug' in live || 'omitted' in live || 'baseline' in live;
+  if (!checkedWeek || !validMeasurementWeek(baselineWeek) || baselineWeek !== baseline.week ||
+      (live.source !== 'live' && live.source !== 'cache') ||
+      (fullPayload && (!live.slug || (item.questionSlug && live.slug !== item.questionSlug) ||
+        live.omitted === undefined || live.baseline?.week !== baselineWeek || live.baseline.answers !== baseline.answers)) ||
+      !validApiRows(live.rows)) return fail(base, REASON_TEXT.invalid);
   if (live.week < baselineWeek) return fail(base, '이번 주 응답의 측정 주가 기준 주보다 이전입니다.');
 
   // 6) 충분한 표본일 때만 ‘변경 없음’을 말한다. 부분 응답은 비교 불가.
-  if (baseline.answers > 0 && live.rows.length < baseline.answers) {
+  if (live.rows.length < baseline.answers) {
     return fail(
       base,
       `표본이 부분(${live.rows.length}/${baseline.answers}개 응답)이라 같은 기준으로 비교할 수 없습니다.`,
     );
+  }
+
+  if (live.rows.length !== baseline.answers || (live.omitted ?? 0) !== 0) {
+    return fail(base, '일부 응답이 제외되었거나 기준 주와 전체 응답 수가 다릅니다.');
   }
 
   // 7) 두 제품의 단위(기준량)·이름 일치가 다르면 수치 비교 불가 (예전 저장으로 모르면 질문 수준만 비교).
@@ -261,17 +269,19 @@ export function recheckDecision(input: RecheckInput): RecheckResult {
       together,
     };
   }
-  const mentionsChanged = Boolean(
-    mentions && (mentions.aBefore !== mentions.aAfter || mentions.bBefore !== mentions.bAfter),
-  );
+  // 각각 한 번씩 나와도 서로 다른 답변 두 개에서 같은 답변 하나로 바뀔 수 있다.
+  const togetherBefore = pair?.baselineMentions?.together;
+  const togetherChanged = mentions && togetherBefore !== undefined && togetherBefore !== mentions.together;
+  const mentionsChanged = mentions && (mentions.aBefore !== mentions.aAfter || mentions.bBefore !== mentions.bAfter);
   const questionLevel: RecheckQuestionLevel = { before, after, total, models: ev.models, quotes: ev.quotes };
-  const fingerprint = `${live.week}|${criterion}|q${before}>${after}/${total}|a${mentions?.aBefore ?? '?'}>${mentions?.aAfter ?? '?'}|b${mentions?.bBefore ?? '?'}>${mentions?.bAfter ?? '?'}`;
+  const fingerprint = `${live.week}|${criterion}|q${before}>${after}/${total}|a${mentions?.aBefore ?? '?'}>${mentions?.aAfter ?? '?'}|b${mentions?.bBefore ?? '?'}>${mentions?.bAfter ?? '?'}`
+    + (togetherChanged && mentions ? `|ab${togetherBefore}>${mentions.together}` : '');
 
   const stamp = kstStamp(checkedAt);
   const sameWeek = live.week === baselineWeek;
 
   // 8) 달라진 것이 없고 표본이 충분하면 ‘변경 없음 · 확인 시각’
-  if (!questionChanged && !mentionsChanged) {
+  if (!questionChanged && !mentionsChanged && !togetherChanged) {
     const reasons = [
       `질문 수준 집계(제품별 영양성분 변화 아님): ${label} 말한 답변 ${after}/${total} — 기준 주(${baselineWeek}) ${before}/${baseline.answers}와 같음`,
     ];
@@ -310,6 +320,9 @@ export function recheckDecision(input: RecheckInput): RecheckResult {
     );
   }
   if (mentions) {
+    if (togetherChanged) {
+      reasons.push(`같은 답변에 두 제품이 나온 횟수는 기준 주 ${togetherBefore}/${baseline.answers}에서 이번 주 ${mentions.together}/${total}로 달라졌습니다.`);
+    }
     if (mentions.together === 0) {
       reasons.push(`이번 주(${mmdd(live.week)}) 두 제품 함께 언급 없음 → 비교는 기준 주(${baselineWeek}) 유지`);
     } else {
@@ -326,6 +339,7 @@ export function recheckDecision(input: RecheckInput): RecheckResult {
   const changeBits: string[] = [];
   if (questionChanged) changeBits.push(`질문 수준 ${label} ${before}/${baseline.answers} → ${after}/${total}`);
   if (mentionsChanged) changeBits.push('제품 언급 변화');
+  if (togetherChanged) changeBits.push('두 제품의 동시 언급 변화');
   return {
     ...base,
     outcome: 'changed',

@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { BasketView, type CatalogEntry, type QuestionBaseline } from '@/components/BasketView';
 import { snapshot } from '@/lib/snapshot';
 import { safetyPin } from '@/lib/safetyPin';
+import { nutritionKcalText, nutritionSugarText } from '@/lib/publicDb';
 import { SITE_URL } from '@/lib/site';
+import './basket.css';
 
 export const metadata: Metadata = {
   title: '내 장바구니',
@@ -25,15 +27,16 @@ function fmt(n: number | null): string {
 }
 
 export default function BasketPage() {
-  // v8.2 — 기준 주(2026-12-20) 응답에서 제품 엔티티가 붙은 답변 수 (질문별 · 제품별).
-  // 재확인에서 ‘이번 주 제품 언급’과 비교할 기준 값이다.
-  const entityCounts = new Map<string, Map<string, number>>();
+  // 질문별 답변 번호만 전달한다. 개별 언급이 같아도 두 제품의 동시 언급은 달라질 수 있다.
+  const entityRows = new Map<string, Map<string, number[]>>();
   for (const q of snapshot.questions) {
-    const m = new Map<string, number>();
-    for (const a of q.answers) {
-      for (const e of a.entities) m.set(e.slug, (m.get(e.slug) ?? 0) + 1);
+    const m = new Map<string, number[]>();
+    for (const [index, a] of q.answers.entries()) {
+      for (const slug of new Set(a.entities.map((e) => e.slug))) {
+        m.set(slug, [...(m.get(slug) ?? []), index]);
+      }
     }
-    entityCounts.set(q.slug, m);
+    entityRows.set(q.slug, m);
   }
 
   const catalog: Record<string, CatalogEntry> = {};
@@ -44,11 +47,7 @@ export default function BasketPage() {
     if (p.claims.sugar !== null) bits.push(`당류 ${fmt(p.claims.sugar)}g`);
     const pin = safetyPin(p);
     const n = p.mfds.nutrition;
-    const baselineMentions: Record<string, number> = {};
-    for (const q of p.questions) baselineMentions[q] = entityCounts.get(q)?.get(p.entitySlug) ?? 0;
-    if (p.quote?.questionSlug && baselineMentions[p.quote.questionSlug] === undefined) {
-      baselineMentions[p.quote.questionSlug] = entityCounts.get(p.quote.questionSlug)?.get(p.entitySlug) ?? 0;
-    }
+    const baselineRows = Object.fromEntries(p.questions.map(q => [q, entityRows.get(q)?.get(p.entitySlug) ?? []]));
     catalog[p.slug] = {
       slug: p.slug,
       name: p.name,
@@ -61,7 +60,8 @@ export default function BasketPage() {
       dbSourceDate: n?.sourceDate ?? null,
       dbMatch: n?.match ?? null,
       dbBasis: n?.basis ?? null,
-      baselineMentions,
+      ...(n?.match === 'exact' ? { values: { sugar: nutritionSugarText(n), kcal: nutritionKcalText(n) } } : {}),
+      baselineRows,
     };
   }
 
@@ -79,15 +79,15 @@ export default function BasketPage() {
   }
 
   return (
-    <div className="wrap wrap--narrow v5-basket">
+    <div className="wrap wrap--narrow v5-basket basket83">
       <header className="page-head">
         <p className="kicker">출처: GenRank.com · <time>{snapshot.meta.measuredWeek}</time> 측정</p>
         <h1 className="page-title">우리 집 장바구니</h1>
         <p className="page-lead">
-          저장해 둔 내 결정을 그대로 두고, <b>「이번 주 다시 확인」</b>으로 새 GenRank.com 측정 주에서 근거가 달라졌는지만 대조합니다.
-          결론은 자동으로 바뀌지 않으며 바뀐 근거를 본 뒤 변경·유지·보류를 직접 저장합니다. 이 브라우저에만 저장됩니다.
+          <b>이번 주 다시 확인</b>을 누르면 같은 질문에서 내가 고른 기준을 다시 살펴봐요. 저장한 결정과 영양값은 그대로예요.
         </p>
       </header>
+      <noscript>이 브라우저에 저장한 결정과 이유를 보려면 자바스크립트를 켜 주세요. <a href="/">기준 주 비교로 돌아가기</a></noscript>
       <BasketView catalog={catalog} week={snapshot.meta.measuredWeek} siteUrl={SITE_URL} questionBaseline={questionBaseline} />
     </div>
   );
